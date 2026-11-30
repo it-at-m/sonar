@@ -159,6 +159,7 @@ public class AbrechnungController {
      * Create a new Abrechnung for a Projekt.
      * Creates the Abrechnung in one call. The end of a Zeitraum must not be before its beginn.
      * An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+     * The Berechnung of the Abrechnung is stored with it. It charges up to the end of the Zeitraum.
      *
      * @param projektId the UUID of the Projekt the Abrechnung belongs to
      * @param abrechnungRequestDTO the details of the Abrechnung to create
@@ -179,6 +180,7 @@ public class AbrechnungController {
      * Create the next version of an Abrechnung.
      * The given Abrechnung stays as it is and the details of the request become a version of its own.
      * They may differ from the ones of the Vorgaenger in every field.
+     * The new version gets a Berechnung of its own. It charges up to the end of the Zeitraum.
      * Only the latest version can be carried forward, so an Abrechnung that already has a newer
      * version is refused.
      *
