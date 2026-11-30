@@ -273,6 +273,47 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
     expect(entries[0]?.props("subtitle")).toBe("Container");
   });
 
+  it("givenNutzungsobjektOfAVorgaengerProjekt_thenNameTheProjektInItsTitle", () => {
+    const wrapper = mountPanel(createAbrechnungNutzungsobjekt(), [], false, [
+      {
+        id: NUTZUNGSOBJEKT_ID,
+        art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+        adresse: "Sendlinger Straße",
+        hausnummerVon: "1",
+        hausnummerBis: "",
+        flurstueck: "",
+        gemarkung: "",
+        nutzungen: [ProjektAdresseRequestDTONutzungenEnum.CONTAINER],
+        nutzungSonstiges: "",
+        unerlaubteNutzungVon: "",
+        unerlaubteNutzungBis: "",
+        tageUnerlaubteNutzung: null,
+        bemerkung: "",
+        aufschlag50prozent: false,
+        vorgaengerProjektnummer: "2026-0001",
+      },
+    ]);
+
+    expect(nutzungsobjektEntries(wrapper)[0]?.props("title")).toBe(
+      "Projekt 2026-0001, Sendlinger Straße 1"
+    );
+  });
+
+  it("givenNutzungsobjektTakenOverFromAVorgaengerProjekt_thenSayThatItsFlaechenKeepTheirAge", () => {
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    nutzungsobjekt.uebernahme = {
+      quelle: "NUTZUNGSOBJEKT",
+      nutzungsobjektId: NUTZUNGSOBJEKT_ID,
+      vorgaengerProjektnummer: "2026-0001",
+    };
+
+    const wrapper = mountPanel(nutzungsobjekt);
+
+    expect(wrapper.findComponent({ name: "v-alert" }).props("text")).toBe(
+      "Das Nutzungsobjekt stammt aus dem Vorgängerprojekt 2026-0001. Die Berechnung zählt das Alter seiner Flächen weiter. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung."
+    );
+  });
+
   it("givenTakenOverNutzungsobjekt_thenFillTheEntryAndNameTheBilledOne", async () => {
     const nutzungsobjekt = createAbrechnungNutzungsobjekt();
     const wrapper = mountPanel(nutzungsobjekt, [], false, [

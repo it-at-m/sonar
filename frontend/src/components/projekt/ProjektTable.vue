@@ -33,7 +33,8 @@
           </v-btn>
         </template>
         <template v-if="item.verknuepfungsstatus === 'VERKNUEPFT'">
-          Verknüpfungen: <projektkette-text :kette="item.projektkette" />
+          Verknüpfungen:
+          <linked-projekte-text :linked-projekte="item.linkedProjekte" />
         </template>
         <template v-else>{{
           VERKNUEPFUNG_TEXT[item.verknuepfungsstatus]
@@ -62,7 +63,7 @@ import type { Verknuepfungsstatus } from "@/types/projekt/Verknuepfungsstatus";
 import { mdiLinkVariant, mdiReceiptTextOutline } from "@mdi/js";
 import { computed } from "vue";
 
-import ProjektketteText from "@/components/projekt/ProjektketteText.vue";
+import LinkedProjekteText from "@/components/projekt/LinkedProjekteText.vue";
 
 const VERKNUEPFUNG_TEXT: Record<
   Exclude<Verknuepfungsstatus, "VERKNUEPFT" | "NICHT_MOEGLICH">,

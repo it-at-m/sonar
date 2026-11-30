@@ -14,7 +14,7 @@
     </h1>
 
     <v-progress-circular
-      v-if="loadingVorgaenger"
+      v-if="loading"
       color="primary"
       indeterminate
     />
@@ -30,6 +30,7 @@
         :invalid-nutzungsobjekte="invalidNutzungsobjekte"
         :nutzungsobjekt-suggestions="nutzungsobjektSuggestions"
         :suggestions="suggestions"
+        :zeitraum-von-vorgegeben="zeitraumVonVorgegeben"
       />
 
       <div class="d-flex justify-end mt-6">
@@ -86,7 +87,11 @@ import {
 } from "@/util/abrechnung/abrechnungMapper";
 import { nutzungsobjektOfError } from "@/util/abrechnung/abrechnungTabs";
 import { fetchNutzungsobjektSuggestions } from "@/util/abrechnung/nutzungsobjektSuggestion";
+import { toIsoDateString } from "@/util/formatter";
 import { fetchProjektAdresseSuggestions } from "@/util/projekt/projektAdresseSuggestion";
+
+const VORGAENGER_OHNE_ABRECHNUNG_TEXT =
+  "Das Vorgängerprojekt hat noch keine Abrechnung. Es lässt sich daher keine Abrechnung anlegen.";
 
 const { projektId, vorgaengerAbrechnungId = undefined } = defineProps<{
   projektId: string;
@@ -101,9 +106,15 @@ const tabs = useTemplateRef("tabs");
 const saving = ref(false);
 const suggestions = ref<ProjektAdresseSuggestion[]>([]);
 const nutzungsobjektSuggestions = ref<NutzungsobjektSuggestion[]>([]);
-const loadingVorgaenger = ref(vorgaengerAbrechnungId !== undefined);
+const loading = ref(true);
 
-const { abrechnung, isDirty, uebernehmen } = useAbrechnungForm();
+const {
+  abrechnung,
+  isDirty,
+  uebernehmen,
+  zeitraumVonVorgeben,
+  zeitraumVonVorgegeben,
+} = useAbrechnungForm();
 
 const {
   cancel,
@@ -140,7 +151,9 @@ function errorText(error: unknown): string {
         : "Das Projekt wurde nicht gefunden.";
     }
     if (error.response.status === 409) {
-      return "Zu dieser Abrechnung besteht bereits eine neuere Version.";
+      return isNewVersion
+        ? "Zu dieser Abrechnung besteht bereits eine neuere Version."
+        : VORGAENGER_OHNE_ABRECHNUNG_TEXT;
     }
   }
   return isNewVersion
@@ -235,7 +248,7 @@ async function loadVorgaenger(abrechnungId: string): Promise<void> {
       AbrechnungControllerApi
     ).getAbrechnung(projektId, abrechnungId);
     uebernehmen(toAbrechnungForm(vorgaenger));
-    loadingVorgaenger.value = false;
+    loading.value = false;
   } catch {
     snackbarStore.push({
       text: "Die Abrechnung konnte nicht geladen werden. Es lässt sich daher keine neue Version anlegen.",
@@ -245,10 +258,35 @@ async function loadVorgaenger(abrechnungId: string): Promise<void> {
   }
 }
 
+async function loadAbrechnungsanschluss(): Promise<void> {
+  const abrechnungsanschluss = await ApiFactory.getInstance(
+    AbrechnungControllerApi
+  )
+    .getAbrechnungsanschluss(projektId)
+    .catch(() => undefined);
+  if (!abrechnungsanschluss?.anlegenMoeglich) {
+    snackbarStore.push({
+      text:
+        abrechnungsanschluss === undefined
+          ? "Es konnte nicht geprüft werden, ob sich eine Abrechnung anlegen lässt."
+          : VORGAENGER_OHNE_ABRECHNUNG_TEXT,
+      color: STATUS_INDICATORS.ERROR,
+    });
+    await router.push(`/projekte/${projektId}/abrechnungen`);
+    return;
+  }
+  if (abrechnungsanschluss.zeitraumVon !== undefined) {
+    zeitraumVonVorgeben(toIsoDateString(abrechnungsanschluss.zeitraumVon));
+  }
+  loading.value = false;
+}
+
 onMounted(() => {
   void loadProjektAdressen();
   void loadNutzungsobjekte();
-  if (vorgaengerAbrechnungId !== undefined) {
+  if (vorgaengerAbrechnungId === undefined) {
+    void loadAbrechnungsanschluss();
+  } else {
     void loadVorgaenger(vorgaengerAbrechnungId);
   }
 });

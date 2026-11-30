@@ -165,4 +165,42 @@ describe("abrechnungForm.ts", () => {
       );
     });
   });
+
+  describe("zeitraumVonVorgeben", () => {
+    it("givenNewForm_thenStartTheZeitraumAndTheFirstPositionOnThatDay", () => {
+      const { abrechnung, zeitraumVonVorgeben, zeitraumVonVorgegeben } =
+        useAbrechnungForm();
+
+      zeitraumVonVorgeben("2026-07-01");
+
+      expect(abrechnung.value.zeitraumVon).toBe("2026-07-01");
+      expect(
+        itemAt(itemAt(abrechnung.value.nutzungsobjekte).positionen).beginn
+      ).toBe("2026-07-01");
+      expect(zeitraumVonVorgegeben.value).toBe(true);
+    });
+
+    it("givenNewForm_thenItStaysClean", () => {
+      const { isDirty, zeitraumVonVorgeben } = useAbrechnungForm();
+
+      zeitraumVonVorgeben("2026-07-01");
+
+      expect(isDirty()).toBe(false);
+    });
+
+    it("givenEntryAfterwards_thenReturnDirty", () => {
+      const { abrechnung, isDirty, zeitraumVonVorgeben } = useAbrechnungForm();
+      zeitraumVonVorgeben("2026-07-01");
+
+      abrechnung.value.geschaeftspartnerId = "1000000001";
+
+      expect(isDirty()).toBe(true);
+    });
+
+    it("givenNoVorgabe_thenLeaveZeitraumVonOpen", () => {
+      const { zeitraumVonVorgegeben } = useAbrechnungForm();
+
+      expect(zeitraumVonVorgegeben.value).toBe(false);
+    });
+  });
 });

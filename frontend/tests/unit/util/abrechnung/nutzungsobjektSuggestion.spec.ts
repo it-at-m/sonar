@@ -90,6 +90,23 @@ describe("nutzungsobjektSuggestion.ts", () => {
       expect(suggestions[1]?.flurstueck).toBe("1234/5");
     });
 
+    it("givenNutzungsobjektOfAVorgaengerProjekt_thenKeepItsVorgaengerProjektnummer", async () => {
+      stubFetch(200, [
+        {
+          id: NUTZUNGSOBJEKT_ID,
+          art: "ADRESSE",
+          adresse: "Sendlinger Straße",
+          hausnummerVon: "1",
+          aufschlag50prozent: false,
+          projektnummer: "2026-0001",
+        },
+      ]);
+
+      const suggestions = await fetchNutzungsobjektSuggestions(PROJEKT_ID);
+
+      expect(suggestions[0]?.vorgaengerProjektnummer).toBe("2026-0001");
+    });
+
     it("givenProjektId_thenRequestTheNutzungsobjekteOfThatProjekt", async () => {
       const fetchSpy = stubFetch(200, []);
 
@@ -145,6 +162,35 @@ describe("nutzungsobjektSuggestion.ts", () => {
         quelle: "NUTZUNGSOBJEKT",
         nutzungsobjektId: NUTZUNGSOBJEKT_ID,
       });
+    });
+
+    it("givenSuggestionOfAVorgaengerProjekt_thenNameTheProjektInTheUebernahmeOnly", () => {
+      const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+
+      applyNutzungsobjektSuggestion(nutzungsobjekt, {
+        id: NUTZUNGSOBJEKT_ID,
+        art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+        adresse: "Sendlinger Straße",
+        hausnummerVon: "1",
+        hausnummerBis: "",
+        flurstueck: "",
+        gemarkung: "",
+        nutzungen: [ProjektAdresseRequestDTONutzungenEnum.CONTAINER],
+        nutzungSonstiges: "",
+        unerlaubteNutzungVon: "",
+        unerlaubteNutzungBis: "",
+        tageUnerlaubteNutzung: null,
+        bemerkung: "",
+        aufschlag50prozent: false,
+        vorgaengerProjektnummer: "2026-0001",
+      });
+
+      expect(nutzungsobjekt.uebernahme).toEqual({
+        quelle: "NUTZUNGSOBJEKT",
+        nutzungsobjektId: NUTZUNGSOBJEKT_ID,
+        vorgaengerProjektnummer: "2026-0001",
+      });
+      expect(nutzungsobjekt).not.toHaveProperty("vorgaengerProjektnummer");
     });
 
     it("givenSuggestion_thenKeepTheEntryAndItsPositionen", () => {

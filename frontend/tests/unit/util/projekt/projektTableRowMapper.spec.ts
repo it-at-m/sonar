@@ -48,5 +48,127 @@ describe("projektTableRowMapper.ts", () => {
 
       expect(row.anzahlAdressen).toBe(0);
     });
+
+    it("givenProjektWithVorgaengerAndNachfolger_thenListTheLinkedProjekteInOrderWithTheProjektMarked", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2026-0003",
+        vorgaengerProjektId: "123e4567-e89b-12d3-a456-426614174002",
+        vorgaengerProjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174001",
+            projektnummer: "2026-0001",
+          },
+          {
+            id: "123e4567-e89b-12d3-a456-426614174002",
+            projektnummer: "2026-0002",
+          },
+        ],
+        nachfolgerProjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174004",
+            projektnummer: "2026-0004",
+          },
+        ],
+      });
+
+      expect(row.linkedProjekte).toEqual([
+        { projektnummer: "2026-0001", current: false },
+        { projektnummer: "2026-0002", current: false },
+        { projektnummer: "2026-0003", current: true },
+        { projektnummer: "2026-0004", current: false },
+      ]);
+    });
+
+    it("givenStandaloneProjekt_thenLeaveTheLinkedProjekteEmpty", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2026-0003",
+        vorgaengerProjekte: [],
+        nachfolgerProjekte: [],
+      });
+
+      expect(row.linkedProjekte).toEqual([]);
+    });
+  });
+
+  describe("verknuepfungsstatus", () => {
+    it("givenProjektWithVorgaenger_thenVerknuepft", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174002",
+        projektnummer: "2026-0002",
+        vorgaengerProjektId: "123e4567-e89b-12d3-a456-426614174001",
+        nachfolgerProjekte: [],
+        verknuepfungAbgelehnt: false,
+        verknuepfungMoeglich: false,
+      });
+
+      expect(row.verknuepfungsstatus).toBe("VERKNUEPFT");
+    });
+
+    it("givenAbgelehntProjektThatBecameAVorgaenger_thenVerknuepft", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174001",
+        projektnummer: "2026-0001",
+        nachfolgerProjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174002",
+            projektnummer: "2026-0002",
+          },
+        ],
+        verknuepfungAbgelehnt: true,
+        verknuepfungMoeglich: false,
+      });
+
+      expect(row.verknuepfungsstatus).toBe("VERKNUEPFT");
+    });
+
+    it("givenAbgelehnteVerknuepfung_thenAbgelehnt", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2026-0003",
+        nachfolgerProjekte: [],
+        verknuepfungAbgelehnt: true,
+        verknuepfungMoeglich: true,
+      });
+
+      expect(row.verknuepfungsstatus).toBe("ABGELEHNT");
+    });
+
+    it("givenAbgelehnteVerknuepfungWithoutPossibleVorgaengerLeft_thenAbgelehnt", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2026-0003",
+        nachfolgerProjekte: [],
+        verknuepfungAbgelehnt: true,
+        verknuepfungMoeglich: false,
+      });
+
+      expect(row.verknuepfungsstatus).toBe("ABGELEHNT");
+    });
+
+    it("givenPossibleVorgaengerWithoutDecision_thenOffen", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2026-0003",
+        nachfolgerProjekte: [],
+        verknuepfungAbgelehnt: false,
+        verknuepfungMoeglich: true,
+      });
+
+      expect(row.verknuepfungsstatus).toBe("OFFEN");
+    });
+
+    it("givenNoPossibleVorgaenger_thenNichtMoeglich", () => {
+      const row = toProjektTableRow({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2026-0003",
+        nachfolgerProjekte: [],
+        verknuepfungAbgelehnt: false,
+        verknuepfungMoeglich: false,
+      });
+
+      expect(row.verknuepfungsstatus).toBe("NICHT_MOEGLICH");
+    });
   });
 });

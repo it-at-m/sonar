@@ -1,6 +1,11 @@
-import type { ProjektRequestDTO } from "@/api/generated/sonar-backend";
+import type {
+  ProjektRequestDTO,
+  ProjektResponseDTO,
+} from "@/api/generated/sonar-backend";
 import type { ProjektForm } from "@/types/projekt/ProjektForm";
+import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
 
+import { toDateString } from "@/util/formatter";
 import { toProjektAdresseRequestDTO } from "@/util/projekt/projektAdresseMapper";
 
 export function toProjektRequestDTO(projekt: ProjektForm): ProjektRequestDTO {
@@ -8,7 +13,23 @@ export function toProjektRequestDTO(projekt: ProjektForm): ProjektRequestDTO {
     projektnummer: projekt.projektnummer.trim(),
     abrechnungBeginn: new Date(projekt.abrechnungBeginn),
     abrechnungEnde: new Date(projekt.abrechnungEnde),
-    vorgaengerProjektId: projekt.vorgaengerProjekt?.id,
     adressen: projekt.adressen.map(toProjektAdresseRequestDTO),
+  };
+}
+
+export function toProjektSuggestion(
+  projekt: ProjektResponseDTO & { id: string }
+): ProjektSuggestion {
+  const projektnummer = projekt.projektnummer ?? "";
+  const beginn = projekt.abrechnungBeginn
+    ? toDateString(projekt.abrechnungBeginn)
+    : "";
+  const ende = projekt.abrechnungEnde
+    ? toDateString(projekt.abrechnungEnde)
+    : "";
+  return {
+    id: projekt.id,
+    projektnummer,
+    title: `${projektnummer} (${beginn} bis ${ende})`,
   };
 }

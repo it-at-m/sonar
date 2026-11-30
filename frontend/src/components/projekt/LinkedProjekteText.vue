@@ -1,7 +1,7 @@
 <template>
   <span>
     <template
-      v-for="(eintrag, index) in kette"
+      v-for="(eintrag, index) in linkedProjekte"
       :key="index"
     >
       <template v-if="index > 0"> → </template>
@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjektketteEintrag } from "@/types/projekt/ProjektketteEintrag";
+import type { LinkedProjektEintrag } from "@/types/projekt/LinkedProjektEintrag";
 
-defineProps<{ kette: ProjektketteEintrag[] }>();
+defineProps<{ linkedProjekte: LinkedProjektEintrag[] }>();
 </script>
