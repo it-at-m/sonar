@@ -2,6 +2,7 @@ package de.muenchen.oss.sonar.backend.projekt;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -35,4 +36,5 @@ public interface ProjektRepository extends CrudRepository<ProjektEntity, UUID>, 
     )
     List<VorgaengerVorschlag> findVorgaengerVorschlaege(@Param("projektIds") Collection<UUID> projektIds);
 
+    Optional<ProjektStadtbezirk> findStadtbezirkById(UUID id);
 }

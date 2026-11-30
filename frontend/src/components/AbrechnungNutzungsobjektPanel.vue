@@ -119,7 +119,7 @@
       />
 
       <unerlaubte-nutzung-fields
-        :disabled="uebernommen"
+        :disabled="nutzungsobjektUebernommen"
         :id-prefix="idPrefix"
         :model-value="nutzungsobjekt"
       />
@@ -186,13 +186,17 @@ const uebernommen = computed(() => nutzungsobjekt.value.uebernahme !== null);
 
 function uebernahmeHinweis(uebernahme: Uebernahme): string {
   if (uebernahme.quelle === "PROJEKT") {
-    return "Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.";
+    return "Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die unerlaubte Nutzung, die Positionen und die Masten gehören zu dieser Abrechnung.";
   }
   if (uebernahme.vorgaengerProjektnummer) {
     return `Das Nutzungsobjekt stammt aus dem Vorgängerprojekt ${uebernahme.vorgaengerProjektnummer}. Die Berechnung zählt das Alter seiner Flächen weiter. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.`;
   }
   return "Das Nutzungsobjekt gehört auch zu anderen Abrechnungen. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.";
 }
+
+const nutzungsobjektUebernommen = computed(
+  () => nutzungsobjekt.value.uebernahme?.quelle === "NUTZUNGSOBJEKT"
+);
 
 /**
  * Counted over both tables, because a Nutzungsobjekt has to keep either a Position or a Mast. The

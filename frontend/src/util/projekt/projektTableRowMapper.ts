@@ -4,6 +4,7 @@ import type { Verknuepfungsstatus } from "@/types/projekt/Verknuepfungsstatus";
 
 import { toDateString } from "@/util/formatter";
 import { toLinkedProjekte } from "@/util/projekt/linkedProjektMapper";
+import { stadtbezirkLabel } from "@/util/projekt/stadtbezirk";
 
 export function toProjektTableRow(
   projekt: ProjektResponseDTO
@@ -11,6 +12,7 @@ export function toProjektTableRow(
   return {
     id: projekt.id,
     projektnummer: projekt.projektnummer,
+    stadtbezirk: stadtbezirkLabel(projekt.stadtbezirk),
     abrechnungBeginn: projekt.abrechnungBeginn
       ? toDateString(projekt.abrechnungBeginn)
       : "",

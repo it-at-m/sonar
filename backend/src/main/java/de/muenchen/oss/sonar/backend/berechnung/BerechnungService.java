@@ -28,7 +28,7 @@ public class BerechnungService {
     private final AbrechnungService abrechnungService;
 
     @Transactional(readOnly = true)
-    public Berechnungsergebnis previewBerechnung(final UUID projektId, final UUID abrechnungId, final LocalDate berechnungsdatum) {
+    public Berechnungsergebnis previewBerechnungOfSavedAbrechnung(final UUID projektId, final UUID abrechnungId, final LocalDate berechnungsdatum) {
 
         final Projekt projekt = projektService.getProjekt(projektId);
         final Abrechnung abrechnung = abrechnungService.getAbrechnung(projektId, abrechnungId);
@@ -45,6 +45,27 @@ public class BerechnungService {
 
         log.info("Preview Berechnung of Abrechnung {} of Projekt {}: Flaechen {}, Ueberspannungen {}, Verwaltung {}, Gesamt {}",
                 abrechnungId, projektId, ergebnis.gebuehrFlaechen(), ergebnis.gebuehrUeberspannungen(),
+                ergebnis.gebuehrVerwaltung(), ergebnis.gebuehrGesamt());
+        return ergebnis;
+    }
+
+    @Transactional(readOnly = true)
+    public Berechnungsergebnis previewBerechnungOfUnsavedAbrechnung(final Abrechnung abrechnung, final LocalDate berechnungsdatum) {
+
+        final Projekt projekt = projektService.getProjekt(abrechnung.projektId());
+
+        final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
+                projekt,
+                abrechnungService.resolvePreexistingNutzungsobjekte(abrechnung),
+                vorgaengerProjekteOf(projekt),
+                berechnungsdatum,
+                null,
+                AuthUtils.getUsername());
+
+        final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(berechnungslauf);
+
+        log.info("Preview Berechnung of an unsaved Abrechnung of Projekt {}: Flaechen {}, Ueberspannungen {}, Verwaltung {}, Gesamt {}",
+                abrechnung.projektId(), ergebnis.gebuehrFlaechen(), ergebnis.gebuehrUeberspannungen(),
                 ergebnis.gebuehrVerwaltung(), ergebnis.gebuehrGesamt());
         return ergebnis;
     }
