@@ -37,5 +37,9 @@ export function toProjektSuggestion(
     id: projekt.id,
     projektnummer,
     title: `${projektnummer} (${beginn} bis ${ende})`,
+    zeitraum: beginn && ende ? `${beginn} bis ${ende}` : "",
+    vorgaengerProjektnummern: (projekt.vorgaengerProjekte ?? [])
+      .map((vorgaenger) => vorgaenger.projektnummer)
+      .filter((nummer): nummer is string => Boolean(nummer)),
   };
 }

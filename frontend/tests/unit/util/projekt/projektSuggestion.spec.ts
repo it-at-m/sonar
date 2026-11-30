@@ -59,13 +59,46 @@ describe("projektSuggestion.ts", () => {
           id: "123e4567-e89b-12d3-a456-426614174002",
           projektnummer: "2026-0002",
           title: `2026-0002 (${toDateString(new Date("2026-04-01"))} bis ${toDateString(new Date("2026-06-30"))})`,
+          zeitraum: `${toDateString(new Date("2026-04-01"))} bis ${toDateString(new Date("2026-06-30"))}`,
+          gemeinsameAdressen: [],
+          vorgaengerProjektnummern: [],
         },
         {
           id: "123e4567-e89b-12d3-a456-426614174001",
           projektnummer: "2026-0001",
           title: `2026-0001 (${toDateString(new Date("2026-01-01"))} bis ${toDateString(new Date("2026-03-31"))})`,
+          zeitraum: `${toDateString(new Date("2026-01-01"))} bis ${toDateString(new Date("2026-03-31"))}`,
+          gemeinsameAdressen: [],
+          vorgaengerProjektnummern: [],
         },
       ]);
+    });
+
+    it("zeigt nur tatsächlich gemeinsame Adressen und Flurstücke", async () => {
+      stubFetch(200, [
+        {
+          id: "projekt-1",
+          projektnummer: "1",
+          adressen: [
+            { art: "ADRESSE", adresse: "MUSTERSTRASSE", hausnummerVon: "12" },
+            { art: "ADRESSE", adresse: "Andere Straße", hausnummerVon: "13" },
+            { art: "FLURSTUECK", flurstueck: "123", gemarkung: "MÜNCHEN" },
+          ],
+          vorgaengerProjekte: [{ projektnummer: "0" }],
+        },
+      ]);
+      const result = await fetchVorgaengerSuggestionsSharingAnAdresse(
+        "projekt-2",
+        [
+          { art: "ADRESSE", adresse: "musterstrasse", hausnummerVon: "12" },
+          { art: "FLURSTUECK", flurstueck: "123", gemarkung: "münchen" },
+        ]
+      );
+      expect(result[0]?.gemeinsameAdressen).toEqual([
+        "MUSTERSTRASSE 12",
+        "Flurstück 123, MÜNCHEN",
+      ]);
+      expect(result[0]?.vorgaengerProjektnummern).toEqual(["0"]);
     });
 
     it("givenFailingRequest_thenFailSoTheListCanReportIt", async () => {

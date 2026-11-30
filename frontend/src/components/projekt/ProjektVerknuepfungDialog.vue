@@ -1,18 +1,27 @@
 <template>
   <v-dialog
     v-model="open"
+    :aria-label="`Projektverknüpfung für Projekt ${projekt.projektnummer}`"
     :persistent="saving"
-    width="600"
+    width="680"
   >
     <v-card>
-      <v-card-title>
-        Verknüpfung von Projekt {{ projekt.projektnummer }}
-      </v-card-title>
+      <v-card-title>Projektverknüpfung</v-card-title>
+      <v-card-subtitle>Projekt {{ projekt.projektnummer }}</v-card-subtitle>
       <v-card-text>
-        <p v-if="projekt.linkedProjekte.length > 0">
-          Verknüpfungen:
-          <linked-projekte-text :linked-projekte="projekt.linkedProjekte" />
-        </p>
+        <template v-if="!isStandalone">
+          <p class="text-subtitle-2 font-weight-medium mb-2">
+            Reihenfolge der Projekte
+          </p>
+          <v-card
+            class="pa-3"
+            variant="tonal"
+          >
+            <projekt-verknuepfung-kette
+              :linked-projekte="projekt.linkedProjekte"
+            />
+          </v-card>
+        </template>
         <p
           v-if="hasNachfolger"
           class="mt-2"
@@ -21,33 +30,44 @@
           Vorgänger lösen.
         </p>
         <template v-else-if="isStandalone && projekt.id !== undefined">
-          <p
-            v-if="isAbgelehnt"
-            class="mb-4"
-          >
-            Die Verknüpfung dieses Projekts mit einem Vorgänger ist abgelehnt.
-            Über das Plus lässt es sich trotzdem verknüpfen.
+          <p class="mb-5">
+            Wählen Sie das Projekt, das unmittelbar vor diesem Projekt liegt.
           </p>
           <vorgaenger-projekt-list
+            v-model="auswahl"
+            :adressen="projekt.adressen"
             :disabled="saving"
             :nachfolger-projekt-id="projekt.id"
-            :pending-projekt-id="pendingVorgaengerId"
-            @verknuepfen="verknuepfen"
+          />
+          <section
+            v-if="auswahl !== undefined"
+            class="mt-5"
+            aria-live="polite"
           >
-            <template
-              v-if="!isAbgelehnt"
-              #before-suggestions
+            <v-divider class="mb-4" />
+            <p class="text-subtitle-2 font-weight-medium mb-2">
+              So sieht Ihre Auswahl aus
+            </p>
+            <v-card
+              class="pa-3 text-break"
+              variant="tonal"
             >
-              <v-btn
-                :disabled="pendingVorgaengerId !== undefined"
-                :loading="saving && pendingVorgaengerId === undefined"
-                variant="outlined"
-                @click="nichtVerknuepfen"
+              <projekt-verknuepfung-kette
+                v-if="auswahl"
+                :linked-projekte="vorschau"
+              />
+              <span v-else
+                >Projekt {{ projekt.projektnummer }} bleibt eigenständig.</span
               >
-                Nicht verknüpfen
-              </v-btn>
-            </template>
-          </vorgaenger-projekt-list>
+            </v-card>
+            <p
+              v-if="auswahl"
+              class="text-body-2 text-medium-emphasis mt-2"
+            >
+              Die Flächen des Vorgängers werden bei der Berechnung
+              berücksichtigt.
+            </p>
+          </section>
         </template>
       </v-card-text>
       <v-card-actions>
@@ -57,7 +77,17 @@
           variant="text"
           @click="open = false"
         >
-          Abbrechen
+          {{ isStandalone ? "Abbrechen" : "Schließen" }}
+        </v-btn>
+        <v-btn
+          v-if="isStandalone"
+          color="primary"
+          :disabled="auswahl === undefined || (auswahl === null && isAbgelehnt)"
+          :loading="saving"
+          variant="flat"
+          @click="auswahlSpeichern"
+        >
+          {{ speichernText }}
         </v-btn>
         <v-btn
           v-if="isLastLinkedProjekt"
@@ -65,7 +95,7 @@
           :loading="saving"
           @click="verknuepfungLoesen"
         >
-          Vom Vorgänger lösen
+          Verknüpfung lösen
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -76,14 +106,14 @@
 import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
 import type { ProjektTableRow } from "@/types/projekt/ProjektTableRow";
 
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { ApiFactory } from "@/api/ApiFactory";
 import {
   ProjektControllerApi,
   ResponseError,
 } from "@/api/generated/sonar-backend";
-import LinkedProjekteText from "@/components/projekt/LinkedProjekteText.vue";
+import ProjektVerknuepfungKette from "@/components/projekt/ProjektVerknuepfungKette.vue";
 import VorgaengerProjektList from "@/components/projekt/VorgaengerProjektList.vue";
 import { STATUS_INDICATORS } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
@@ -97,7 +127,7 @@ const emit = defineEmits<{ saved: [] }>();
 const snackbarStore = useSnackbarStore();
 
 const saving = ref(false);
-const pendingVorgaengerId = ref<string>();
+const auswahl = ref<ProjektSuggestion | null>();
 
 const hasNachfolger = computed(
   () => projekt.linkedProjekte.at(-1)?.current === false
@@ -109,6 +139,30 @@ const isLastLinkedProjekt = computed(
   () => projekt.verknuepfungsstatus === "VERKNUEPFT" && !hasNachfolger.value
 );
 const isAbgelehnt = computed(() => projekt.verknuepfungsstatus === "ABGELEHNT");
+const speichernText = computed(() => {
+  if (auswahl.value === null) return "Ohne Vorgänger speichern";
+  if (auswahl.value) return "Vorgänger verknüpfen";
+  return "Auswahl speichern";
+});
+const vorschau = computed(() => {
+  if (!auswahl.value) return [];
+  return [
+    ...(auswahl.value.vorgaengerProjektnummern ?? []).map((projektnummer) => ({
+      projektnummer,
+      current: false,
+    })),
+    { projektnummer: auswahl.value.projektnummer, current: false },
+    { projektnummer: projekt.projektnummer ?? "", current: true },
+  ];
+});
+
+watch(
+  [open, () => projekt.id],
+  ([isOpen]) => {
+    if (isOpen) auswahl.value = isAbgelehnt.value ? null : undefined;
+  },
+  { immediate: true }
+);
 
 function errorText(error: unknown, conflictText: string): string {
   if (error instanceof ResponseError) {
@@ -158,7 +212,6 @@ function verknuepfen(vorgaenger: ProjektSuggestion): void {
   if (projektId === undefined || saving.value) {
     return;
   }
-  pendingVorgaengerId.value = vorgaenger.id;
   void save(
     () =>
       ApiFactory.getInstance(ProjektControllerApi).updateVorgaengerProjekt(
@@ -167,7 +220,15 @@ function verknuepfen(vorgaenger: ProjektSuggestion): void {
       ),
     `Das Projekt ${projekt.projektnummer} folgt jetzt auf Projekt ${vorgaenger.projektnummer}.`,
     "Die Verknüpfungen haben sich inzwischen geändert. Laden Sie die Liste neu und wählen Sie das letzte der verknüpften Projekte."
-  ).finally(() => (pendingVorgaengerId.value = undefined));
+  );
+}
+
+function auswahlSpeichern(): void {
+  if (auswahl.value === null && !isAbgelehnt.value) {
+    nichtVerknuepfen();
+  } else if (auswahl.value) {
+    verknuepfen(auswahl.value);
+  }
 }
 
 function nichtVerknuepfen(): void {

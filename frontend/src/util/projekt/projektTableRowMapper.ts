@@ -20,6 +20,7 @@ export function toProjektTableRow(
       ? toDateString(projekt.abrechnungEnde)
       : "",
     anzahlAdressen: projekt.adressen?.length ?? 0,
+    adressen: projekt.adressen ?? [],
     linkedProjekte: toLinkedProjekte(projekt),
     verknuepfungsstatus: toVerknuepfungsstatus(projekt),
   };
