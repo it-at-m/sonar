@@ -4,8 +4,10 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public record Flaechenadresse(
+        UUID nutzungsobjektId,
         String adressbezeichnung,
         boolean isAufschlag50Prozent,
         List<Flaeche> flaechen,
