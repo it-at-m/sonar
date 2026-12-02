@@ -10,6 +10,7 @@ import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
+import de.muenchen.oss.sonar.backend.projekt.domain.VorgaengerVorschlag;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -35,16 +36,24 @@ public class VorgaengerService {
     private final ProjektEntityMapper projektEntityMapper;
 
     @Transactional(readOnly = true)
-    public List<Projekt> getVorgaengerVorschlaege(final UUID projektId) {
+    public List<VorgaengerVorschlag> getVorgaengerVorschlaege(final UUID projektId) {
         log.info("Get the Projekte that can become the Vorgaenger of Projekt {}", projektId);
         if (!projektRepository.existsById(projektId)) {
             throw new NotFoundException(String.format(MSG_NOT_FOUND, projektId));
         }
-        final List<ProjektEntity> vorschlaege = projektRepository.findVorgaengerVorschlaege(Set.of(projektId)).stream()
-                .map(VorgaengerVorschlag::vorgaenger)
+        final List<VorgaengerAdresseMatch> matches = projektRepository.findVorgaengerAdresseMatches(Set.of(projektId));
+        final Set<UUID> gemeinsameAdresseIds = matches.stream()
+                .map(VorgaengerAdresseMatch::vorgaengerAdresseId)
+                .collect(Collectors.toSet());
+        final List<ProjektEntity> vorschlaege = matches.stream()
+                .map(VorgaengerAdresseMatch::vorgaenger)
                 .distinct()
                 .toList();
-        return toProjekte(vorschlaege);
+        return toProjekte(vorschlaege).stream()
+                .map(vorschlag -> new VorgaengerVorschlag(vorschlag, vorschlag.adressen().stream()
+                        .filter(adresse -> gemeinsameAdresseIds.contains(adresse.id()))
+                        .toList()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -164,8 +173,8 @@ public class VorgaengerService {
         if (unlinkedIds.isEmpty()) {
             return Set.of();
         }
-        return projektRepository.findVorgaengerVorschlaege(unlinkedIds).stream()
-                .map(VorgaengerVorschlag::projektId)
+        return projektRepository.findVorgaengerAdresseMatches(unlinkedIds).stream()
+                .map(VorgaengerAdresseMatch::projektId)
                 .collect(Collectors.toSet());
     }
 

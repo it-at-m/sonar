@@ -1,141 +1,167 @@
+import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
+import type { VorgaengerAuswahl } from "@/types/projekt/VorgaengerAuswahl";
+
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { h } from "vue";
 
 import VorgaengerProjektList from "@/components/projekt/VorgaengerProjektList.vue";
 import vuetify from "@/plugins/vuetify";
-import { toDateString } from "@/util/formatter";
+import { fetchVorgaengerSuggestionsSharingAnAdresse } from "@/util/projekt/projektSuggestion";
 
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+vi.mock("@/util/projekt/projektSuggestion", () => ({
+  fetchVorgaengerSuggestionsSharingAnAdresse: vi.fn(),
+}));
+
+function stubSuggestions(suggestions: ProjektSuggestion[]): void {
+  vi.mocked(fetchVorgaengerSuggestionsSharingAnAdresse).mockResolvedValue(
+    suggestions
+  );
 }
 
-function stubFetch(body: unknown): ReturnType<typeof vi.fn> {
-  const fetchSpy = vi.fn().mockImplementation(() => jsonResponse(body));
-  vi.stubGlobal("fetch", fetchSpy);
-  return fetchSpy;
-}
-
-function deferredFetch() {
-  const requests: {
-    resolve: (response: Response) => void;
-    reject: (error: Error) => void;
-  }[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(
-      () =>
-        new Promise<Response>((resolve, reject) =>
-          requests.push({ resolve, reject })
-        )
-    )
+function deferredSuggestions() {
+  const answers: ((suggestions: ProjektSuggestion[]) => void)[] = [];
+  vi.mocked(fetchVorgaengerSuggestionsSharingAnAdresse).mockImplementation(
+    () => new Promise((resolve) => answers.push(resolve))
   );
   return {
-    async respond(index: number, body: unknown): Promise<void> {
-      requests[index]?.resolve(jsonResponse(body));
+    async respond(
+      index: number,
+      suggestions: ProjektSuggestion[]
+    ): Promise<void> {
+      answers[index]?.(suggestions);
       await flushPromises();
     },
   };
 }
 
-function requestedUrl(fetchSpy: ReturnType<typeof vi.fn>, index: number): URL {
-  return new URL(String(fetchSpy.mock.calls[index]?.[0]), location.href);
-}
-
-function mountList(
-  nachfolgerProjektId: string,
-  pendingProjektId?: string,
-  disabled = false
-) {
-  return mount(VorgaengerProjektList, {
-    props: { nachfolgerProjektId, pendingProjektId, disabled },
+function mountList(props: {
+  nachfolgerProjektId: string;
+  offerKeinVorgaenger?: boolean;
+  disabled?: boolean;
+}) {
+  const wrapper = mount(VorgaengerProjektList, {
+    props: {
+      ...props,
+      modelValue: undefined,
+      "onUpdate:modelValue": (auswahl?: VorgaengerAuswahl): void => {
+        void wrapper.setProps({ modelValue: auswahl });
+      },
+    },
+    // jsdom only turns a click on a radio into its input event when the radio is in the document.
+    attachTo: document.body,
     global: { plugins: [vuetify] },
   });
+  return wrapper;
 }
 
 type List = ReturnType<typeof mountList>;
 
-function plusOf(wrapper: List, projektnummer: string) {
-  return wrapper.find(
-    `button[aria-label="Projekt ${projektnummer} als Vorgänger verknüpfen"]`
-  );
+function radioLabelled(wrapper: List, label: string) {
+  return wrapper.find(`input[type="radio"][aria-label="${label}"]`);
 }
 
 function isLoading(wrapper: List): boolean {
   return wrapper.findComponent({ name: "VProgressLinear" }).exists();
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.mocked(fetchVorgaengerSuggestionsSharingAnAdresse).mockReset();
+  document.body.innerHTML = "";
+});
 
 describe("VorgaengerProjektList.vue", () => {
   describe("loading", () => {
-    it("givenNachfolgerProjekt_thenListTheProjekteSharingAnAdresseWithIt", async () => {
-      const fetchSpy = stubFetch([
+    it("givenNachfolgerProjekt_thenOfferTheProjekteSharingAnAdresseAsRadios", async () => {
+      stubSuggestions([
         {
           id: "123e4567-e89b-12d3-a456-426614174002",
           projektnummer: "2026-0002",
-          abrechnungBeginn: "2026-04-01",
-          abrechnungEnde: "2026-06-30",
+          abrechnungBeginn: "01.04.2026",
+          abrechnungEnde: "30.06.2026",
+          gemeinsameAdressen: "Hauptstraße 7",
+          vorgaengerProjektnummern: [],
         },
         {
           id: "123e4567-e89b-12d3-a456-426614174001",
           projektnummer: "2026-0001",
-          abrechnungBeginn: "2026-01-01",
-          abrechnungEnde: "2026-03-31",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1; Flurstück 123/4, Moosach",
+          vorgaengerProjektnummern: [],
         },
       ]);
-      const wrapper = mountList("123e4567-e89b-12d3-a456-426614174003");
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
 
       await flushPromises();
 
-      expect(requestedUrl(fetchSpy, 0).pathname).toMatch(
-        /\/projekt\/123e4567-e89b-12d3-a456-426614174003\/vorgaenger-vorschlaege$/
+      expect(fetchVorgaengerSuggestionsSharingAnAdresse).toHaveBeenCalledWith(
+        "123e4567-e89b-12d3-a456-426614174003"
       );
       expect(wrapper.text()).toContain(
         "Diese Projekte haben eine Adresse mit diesem Projekt gemeinsam und können sein Vorgänger werden."
       );
       expect(
         wrapper
-          .findAll(".v-list-item-title")
-          .map((title) => title.text().trim())
+          .findAll(".v-radio")
+          .map((radio) => [
+            radio.find(".v-label .font-weight-bold").text(),
+            ...radio
+              .findAll(".v-selection-control__description > div")
+              .map((line) => line.text()),
+          ])
       ).toEqual([
-        `2026-0002 (${toDateString(new Date("2026-04-01"))} bis ${toDateString(new Date("2026-06-30"))})`,
-        `2026-0001 (${toDateString(new Date("2026-01-01"))} bis ${toDateString(new Date("2026-03-31"))})`,
+        [
+          "Projekt 2026-0002",
+          "01.04.2026 bis 30.06.2026",
+          "Gemeinsam: Hauptstraße 7",
+        ],
+        [
+          "Projekt 2026-0001",
+          "01.01.2026 bis 31.03.2026",
+          "Gemeinsam: Musterstraße 1; Flurstück 123/4, Moosach",
+        ],
       ]);
-      expect(plusOf(wrapper, "2026-0002").exists()).toBe(true);
-      expect(plusOf(wrapper, "2026-0001").exists()).toBe(true);
+      expect(radioLabelled(wrapper, "Projekt 2026-0002").exists()).toBe(true);
+      expect(radioLabelled(wrapper, "Projekt 2026-0001").exists()).toBe(true);
     });
 
     it("givenNoProjektSharingAnAdresse_thenSayThatNoneCanBecomeVorgaenger", async () => {
-      stubFetch([]);
-      const wrapper = mountList("123e4567-e89b-12d3-a456-426614174003");
+      stubSuggestions([]);
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
 
       await flushPromises();
 
       expect(wrapper.text()).toContain(
         "Kein Projekt mit einer gemeinsamen Adresse kann Vorgänger dieses Projekts werden."
       );
-      expect(wrapper.find(".v-list").exists()).toBe(false);
+      expect(wrapper.find(".v-radio-group").exists()).toBe(false);
     });
 
     it("givenPendingRequest_thenShowLoadingUntilItAnswers", async () => {
-      const fetchStub = deferredFetch();
-      const wrapper = mountList("123e4567-e89b-12d3-a456-426614174003");
+      const suggestionsStub = deferredSuggestions();
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
       await flushPromises();
 
       expect(isLoading(wrapper)).toBe(true);
 
-      await fetchStub.respond(0, []);
+      await suggestionsStub.respond(0, []);
 
       expect(isLoading(wrapper)).toBe(false);
     });
 
     it("givenFailingRequest_thenSayThatTheProjekteCouldNotBeLoaded", async () => {
-      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-      const wrapper = mountList("123e4567-e89b-12d3-a456-426614174003");
+      vi.mocked(fetchVorgaengerSuggestionsSharingAnAdresse).mockRejectedValue(
+        new Error("offline")
+      );
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
 
       await flushPromises();
 
@@ -146,137 +172,235 @@ describe("VorgaengerProjektList.vue", () => {
     });
 
     it("givenChangedNachfolgerProjektWhileLoading_thenKeepTheListOfTheNewOne", async () => {
-      const fetchStub = deferredFetch();
-      const wrapper = mountList("123e4567-e89b-12d3-a456-426614174003");
+      const suggestionsStub = deferredSuggestions();
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
       await flushPromises();
 
       await wrapper.setProps({
         nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174004",
       });
       await flushPromises();
-      await fetchStub.respond(1, [
+      await suggestionsStub.respond(1, [
         {
           id: "123e4567-e89b-12d3-a456-426614174001",
           projektnummer: "2026-0001",
-          abrechnungBeginn: "2026-01-01",
-          abrechnungEnde: "2026-03-31",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1",
+          vorgaengerProjektnummern: [],
         },
       ]);
-      await fetchStub.respond(0, [
+      await suggestionsStub.respond(0, [
         {
           id: "123e4567-e89b-12d3-a456-426614174002",
           projektnummer: "2026-0002",
-          abrechnungBeginn: "2026-04-01",
-          abrechnungEnde: "2026-06-30",
+          abrechnungBeginn: "01.04.2026",
+          abrechnungEnde: "30.06.2026",
+          gemeinsameAdressen: "Hauptstraße 7",
+          vorgaengerProjektnummern: [],
         },
       ]);
 
-      expect(plusOf(wrapper, "2026-0001").exists()).toBe(true);
-      expect(plusOf(wrapper, "2026-0002").exists()).toBe(false);
+      expect(radioLabelled(wrapper, "Projekt 2026-0001").exists()).toBe(true);
+      expect(radioLabelled(wrapper, "Projekt 2026-0002").exists()).toBe(false);
       expect(isLoading(wrapper)).toBe(false);
     });
   });
 
-  describe("before-suggestions", () => {
-    it("givenNoProjektSharingAnAdresse_thenStillShowTheBeforeSuggestionsSlot", async () => {
-      stubFetch([]);
-      const wrapper = mount(VorgaengerProjektList, {
-        props: { nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003" },
-        slots: { "before-suggestions": () => h("button", "Nicht verknüpfen") },
-        global: { plugins: [vuetify] },
+  describe("keinVorgaenger", () => {
+    it("givenOfferKeinVorgaenger_thenOfferItBelowTheProjekteSeparatedByADivider", async () => {
+      stubSuggestions([
+        {
+          id: "123e4567-e89b-12d3-a456-426614174001",
+          projektnummer: "2026-0001",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1",
+          vorgaengerProjektnummern: [],
+        },
+      ]);
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+        offerKeinVorgaenger: true,
       });
 
       await flushPromises();
 
-      expect(wrapper.text()).toContain("Kein Projekt");
-      expect(wrapper.text()).toContain("Nicht verknüpfen");
+      const radios = wrapper.findAll(".v-radio");
+      expect(
+        radios.map((radio) => radio.find(".v-label .font-weight-bold").text())
+      ).toEqual(["Projekt 2026-0001", "Kein Vorgänger"]);
+      expect(
+        radios.at(-1)?.find(".v-selection-control__description").text()
+      ).toBe("Projekt eigenständig führen");
+      expect(
+        wrapper.find(".v-divider + .v-radio").find(".v-label").text()
+      ).toBe("Kein Vorgänger");
+    });
+
+    it("givenNoProjektSharingAnAdresse_thenStillOfferKeinVorgaenger", async () => {
+      stubSuggestions([]);
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+        offerKeinVorgaenger: true,
+      });
+
+      await flushPromises();
+
+      expect(wrapper.text()).toContain(
+        "Kein Projekt mit einer gemeinsamen Adresse kann Vorgänger dieses Projekts werden."
+      );
+      expect(radioLabelled(wrapper, "Kein Vorgänger").exists()).toBe(true);
+      expect(wrapper.find(".v-divider").exists()).toBe(false);
+      expect(wrapper.text()).not.toContain("Die Berechnung zählt");
+    });
+
+    it("givenClickedKeinVorgaenger_thenChooseIt", async () => {
+      stubSuggestions([
+        {
+          id: "123e4567-e89b-12d3-a456-426614174001",
+          projektnummer: "2026-0001",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1",
+          vorgaengerProjektnummern: [],
+        },
+      ]);
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+        offerKeinVorgaenger: true,
+      });
+      await flushPromises();
+
+      await radioLabelled(wrapper, "Kein Vorgänger").trigger("click");
+
+      expect(wrapper.emitted("update:modelValue")).toEqual([
+        ["KEIN_VORGAENGER"],
+      ]);
     });
   });
 
-  describe("verknuepfen", () => {
-    it("givenPlus_thenEmitVerknuepfenWithThatProjekt", async () => {
-      stubFetch([
+  describe("auswahl", () => {
+    it("givenClickedRadio_thenChooseThatProjektAsVorgaenger", async () => {
+      stubSuggestions([
         {
           id: "123e4567-e89b-12d3-a456-426614174002",
           projektnummer: "2026-0002",
-          abrechnungBeginn: "2026-04-01",
-          abrechnungEnde: "2026-06-30",
+          abrechnungBeginn: "01.04.2026",
+          abrechnungEnde: "30.06.2026",
+          gemeinsameAdressen: "Hauptstraße 7",
+          vorgaengerProjektnummern: [],
         },
         {
           id: "123e4567-e89b-12d3-a456-426614174001",
           projektnummer: "2026-0001",
-          abrechnungBeginn: "2026-01-01",
-          abrechnungEnde: "2026-03-31",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1",
+          vorgaengerProjektnummern: [],
         },
       ]);
-      const wrapper = mountList("123e4567-e89b-12d3-a456-426614174003");
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
       await flushPromises();
 
-      await plusOf(wrapper, "2026-0001").trigger("click");
+      await radioLabelled(wrapper, "Projekt 2026-0001").trigger("click");
 
-      expect(wrapper.emitted("verknuepfen")).toEqual([
+      expect(wrapper.emitted("update:modelValue")).toEqual([
         [
-          expect.objectContaining({
+          {
             id: "123e4567-e89b-12d3-a456-426614174001",
             projektnummer: "2026-0001",
-          }),
+            abrechnungBeginn: "01.01.2026",
+            abrechnungEnde: "31.03.2026",
+            gemeinsameAdressen: "Musterstraße 1",
+            vorgaengerProjektnummern: [],
+          },
         ],
       ]);
+      expect(
+        (
+          radioLabelled(wrapper, "Projekt 2026-0001")
+            .element as HTMLInputElement
+        ).checked
+      ).toBe(true);
+      expect(
+        (
+          radioLabelled(wrapper, "Projekt 2026-0002")
+            .element as HTMLInputElement
+        ).checked
+      ).toBe(false);
     });
 
-    it("givenPendingProjekt_thenShowOnlyItsPlusLoading", async () => {
-      stubFetch([
+    it("givenChangedNachfolgerProjekt_thenDropTheChoiceForThePreviousOne", async () => {
+      stubSuggestions([
+        {
+          id: "123e4567-e89b-12d3-a456-426614174001",
+          projektnummer: "2026-0001",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1",
+          vorgaengerProjektnummern: [],
+        },
+      ]);
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+      });
+      await flushPromises();
+      await radioLabelled(wrapper, "Projekt 2026-0001").trigger("click");
+
+      await wrapper.setProps({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174004",
+      });
+      await flushPromises();
+
+      expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([undefined]);
+      expect(
+        (
+          radioLabelled(wrapper, "Projekt 2026-0001")
+            .element as HTMLInputElement
+        ).checked
+      ).toBe(false);
+    });
+
+    it("givenDisabled_thenDisableEveryRadio", async () => {
+      stubSuggestions([
         {
           id: "123e4567-e89b-12d3-a456-426614174002",
           projektnummer: "2026-0002",
-          abrechnungBeginn: "2026-04-01",
-          abrechnungEnde: "2026-06-30",
+          abrechnungBeginn: "01.04.2026",
+          abrechnungEnde: "30.06.2026",
+          gemeinsameAdressen: "Hauptstraße 7",
+          vorgaengerProjektnummern: [],
         },
         {
           id: "123e4567-e89b-12d3-a456-426614174001",
           projektnummer: "2026-0001",
-          abrechnungBeginn: "2026-01-01",
-          abrechnungEnde: "2026-03-31",
+          abrechnungBeginn: "01.01.2026",
+          abrechnungEnde: "31.03.2026",
+          gemeinsameAdressen: "Musterstraße 1",
+          vorgaengerProjektnummern: [],
         },
       ]);
-      const wrapper = mountList(
-        "123e4567-e89b-12d3-a456-426614174003",
-        "123e4567-e89b-12d3-a456-426614174001"
-      );
+      const wrapper = mountList({
+        nachfolgerProjektId: "123e4567-e89b-12d3-a456-426614174003",
+        offerKeinVorgaenger: true,
+        disabled: true,
+      });
       await flushPromises();
 
-      expect(plusOf(wrapper, "2026-0001").classes()).toContain(
-        "v-btn--loading"
-      );
-      expect(plusOf(wrapper, "2026-0002").classes()).not.toContain(
-        "v-btn--loading"
-      );
-    });
-
-    it("givenDisabled_thenDisableEveryPlus", async () => {
-      stubFetch([
-        {
-          id: "123e4567-e89b-12d3-a456-426614174002",
-          projektnummer: "2026-0002",
-          abrechnungBeginn: "2026-04-01",
-          abrechnungEnde: "2026-06-30",
-        },
-        {
-          id: "123e4567-e89b-12d3-a456-426614174001",
-          projektnummer: "2026-0001",
-          abrechnungBeginn: "2026-01-01",
-          abrechnungEnde: "2026-03-31",
-        },
-      ]);
-      const wrapper = mountList(
-        "123e4567-e89b-12d3-a456-426614174003",
-        undefined,
-        true
-      );
-      await flushPromises();
-
-      expect(plusOf(wrapper, "2026-0001").attributes("disabled")).toBeDefined();
-      expect(plusOf(wrapper, "2026-0002").attributes("disabled")).toBeDefined();
+      expect(
+        radioLabelled(wrapper, "Projekt 2026-0001").attributes("disabled")
+      ).toBeDefined();
+      expect(
+        radioLabelled(wrapper, "Projekt 2026-0002").attributes("disabled")
+      ).toBeDefined();
+      expect(
+        radioLabelled(wrapper, "Kein Vorgänger").attributes("disabled")
+      ).toBeDefined();
     });
   });
 });

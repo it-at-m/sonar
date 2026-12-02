@@ -15,33 +15,52 @@
       Diese Projekte haben eine Adresse mit diesem Projekt gemeinsam und können
       sein Vorgänger werden.
     </p>
-    <div
-      v-if="$slots['before-suggestions']"
-      class="d-flex justify-end mt-2"
-    >
-      <slot name="before-suggestions" />
-    </div>
-    <template v-if="!loading && suggestions.length > 0">
-      <v-list density="compact">
-        <v-list-item
+    <template v-if="!loading">
+      <v-radio-group
+        v-if="suggestions.length > 0 || offerKeinVorgaenger"
+        v-model="auswahl"
+        :disabled="disabled"
+        hide-details
+      >
+        <v-radio
           v-for="suggestion in suggestions"
           :key="suggestion.id"
-          :title="suggestion.title"
+          class="mb-2"
+          :label="`Projekt ${suggestion.projektnummer}`"
+          :value="suggestion"
         >
-          <template #append>
-            <v-btn
-              :aria-label="`Projekt ${suggestion.projektnummer} als Vorgänger verknüpfen`"
-              density="comfortable"
-              :disabled="disabled"
-              :icon="mdiPlus"
-              :loading="suggestion.id === pendingProjektId"
-              variant="text"
-              @click="emit('verknuepfen', suggestion)"
-            />
+          <template #label="{ label }">
+            <span class="font-weight-bold">{{ label }}</span>
           </template>
-        </v-list-item>
-      </v-list>
-      <p class="text-body-small text-medium-emphasis">
+          <template #description>
+            <div>
+              {{ suggestion.abrechnungBeginn }} bis
+              {{ suggestion.abrechnungEnde }}
+            </div>
+            <div>Gemeinsam: {{ suggestion.gemeinsameAdressen }}</div>
+          </template>
+        </v-radio>
+        <v-divider
+          v-if="offerKeinVorgaenger && suggestions.length > 0"
+          class="mt-2 mb-4"
+          thickness="2"
+        />
+        <v-radio
+          v-if="offerKeinVorgaenger"
+          class="mb-2"
+          description="Projekt eigenständig führen"
+          label="Kein Vorgänger"
+          value="KEIN_VORGAENGER"
+        >
+          <template #label="{ label }">
+            <span class="font-weight-bold">{{ label }}</span>
+          </template>
+        </v-radio>
+      </v-radio-group>
+      <p
+        v-if="suggestions.length > 0"
+        class="text-body-small text-medium-emphasis"
+      >
         Die Berechnung zählt die Flächen des Vorgängerprojekts und seiner
         Vorgänger mit.
       </p>
@@ -51,23 +70,23 @@
 
 <script setup lang="ts">
 import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
+import type { VorgaengerAuswahl } from "@/types/projekt/VorgaengerAuswahl";
 
-import { mdiPlus } from "@mdi/js";
 import { ref, watch } from "vue";
 
 import { fetchVorgaengerSuggestionsSharingAnAdresse } from "@/util/projekt/projektSuggestion";
 
+const auswahl = defineModel<VorgaengerAuswahl>();
+
 const {
   nachfolgerProjektId,
-  pendingProjektId = undefined,
+  offerKeinVorgaenger = false,
   disabled = false,
 } = defineProps<{
   nachfolgerProjektId: string;
-  pendingProjektId?: string;
+  offerKeinVorgaenger?: boolean;
   disabled?: boolean;
 }>();
-
-const emit = defineEmits<{ verknuepfen: [vorgaenger: ProjektSuggestion] }>();
 
 const suggestions = ref<ProjektSuggestion[]>([]);
 const loading = ref(false);
@@ -80,6 +99,7 @@ watch(
     let outdated = false;
     onCleanup(() => (outdated = true));
 
+    auswahl.value = undefined;
     loading.value = true;
     failed.value = false;
     try {

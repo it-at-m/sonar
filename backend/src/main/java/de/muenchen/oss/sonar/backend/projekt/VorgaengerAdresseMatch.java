@@ -9,5 +9,5 @@ import java.util.UUID;
         justification = "Spring Data fills the record with a managed entity from a query. The caller needs that same entity, not a copy.",
         matchType = SuppressMatchType.EXACT
 )
-public record VorgaengerVorschlag(UUID projektId, ProjektEntity vorgaenger) {
+public record VorgaengerAdresseMatch(UUID projektId, ProjektEntity vorgaenger, UUID vorgaengerAdresseId) {
 }

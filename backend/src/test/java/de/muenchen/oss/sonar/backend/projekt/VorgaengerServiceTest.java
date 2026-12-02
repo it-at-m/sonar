@@ -10,16 +10,21 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.BadRequestException;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
+import de.muenchen.oss.sonar.backend.common.Nutzung;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
+import de.muenchen.oss.sonar.backend.projekt.domain.ProjektAdresse;
+import de.muenchen.oss.sonar.backend.projekt.domain.VorgaengerVorschlag;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -129,12 +134,12 @@ class VorgaengerServiceTest {
             vorschlag.setAbrechnungBeginn(BEGINN);
             vorschlag.setAbrechnungEnde(ENDE);
 
-            when(projektRepository.findVorgaengerVorschlaege(Set.of(mitVorgaengerVorschlagId, ohneVorgaengerVorschlagId)))
-                    .thenReturn(List.of(new VorgaengerVorschlag(mitVorgaengerVorschlagId, vorschlag)));
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(mitVorgaengerVorschlagId, ohneVorgaengerVorschlagId)))
+                    .thenReturn(List.of(new VorgaengerAdresseMatch(mitVorgaengerVorschlagId, vorschlag, UUID.randomUUID())));
 
             final List<Projekt> result = unitUnderTest.toProjekte(List.of(mitVorgaengerVorschlag, ohneVorgaengerVorschlag));
 
-            verify(projektRepository, times(1)).findVorgaengerVorschlaege(anyCollection());
+            verify(projektRepository, times(1)).findVorgaengerAdresseMatches(anyCollection());
             assertThat(result.get(0).verknuepfungMoeglich()).isTrue();
             assertThat(result.get(1).verknuepfungMoeglich()).isFalse();
         }
@@ -157,7 +162,7 @@ class VorgaengerServiceTest {
 
             final List<Projekt> result = unitUnderTest.toProjekte(List.of(nachfolger, vorgaenger));
 
-            verify(projektRepository, never()).findVorgaengerVorschlaege(anyCollection());
+            verify(projektRepository, never()).findVorgaengerAdresseMatches(anyCollection());
             assertThat(result).noneMatch(Projekt::verknuepfungMoeglich);
         }
 
@@ -270,14 +275,15 @@ class VorgaengerServiceTest {
             vorschlag0002.setAbrechnungEnde(ENDE);
 
             when(projektRepository.existsById(projektId)).thenReturn(true);
-            when(projektRepository.findVorgaengerVorschlaege(Set.of(projektId))).thenReturn(List.of(
-                    new VorgaengerVorschlag(projektId, vorschlag0003),
-                    new VorgaengerVorschlag(projektId, vorschlag0002)));
-            when(projektRepository.findVorgaengerVorschlaege(Set.of(vorschlag0003Id, vorschlag0002Id))).thenReturn(List.of());
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(projektId))).thenReturn(List.of(
+                    new VorgaengerAdresseMatch(projektId, vorschlag0003, UUID.randomUUID()),
+                    new VorgaengerAdresseMatch(projektId, vorschlag0002, UUID.randomUUID())));
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(vorschlag0003Id, vorschlag0002Id))).thenReturn(List.of());
 
-            final List<Projekt> result = unitUnderTest.getVorgaengerVorschlaege(projektId);
+            final List<VorgaengerVorschlag> result = unitUnderTest.getVorgaengerVorschlaege(projektId);
 
-            assertThat(result).extracting(Projekt::projektnummer).containsExactly("2026-0003", "2026-0002");
+            assertThat(result).extracting(vorgaengerVorschlag -> vorgaengerVorschlag.projekt().projektnummer())
+                    .containsExactly("2026-0003", "2026-0002");
         }
 
         @Test
@@ -292,14 +298,70 @@ class VorgaengerServiceTest {
             vorschlag.setAbrechnungEnde(ENDE);
 
             when(projektRepository.existsById(projektId)).thenReturn(true);
-            when(projektRepository.findVorgaengerVorschlaege(Set.of(projektId))).thenReturn(List.of(
-                    new VorgaengerVorschlag(projektId, vorschlag),
-                    new VorgaengerVorschlag(projektId, vorschlag)));
-            when(projektRepository.findVorgaengerVorschlaege(Set.of(vorschlagId))).thenReturn(List.of());
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(projektId))).thenReturn(List.of(
+                    new VorgaengerAdresseMatch(projektId, vorschlag, UUID.randomUUID()),
+                    new VorgaengerAdresseMatch(projektId, vorschlag, UUID.randomUUID())));
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(vorschlagId))).thenReturn(List.of());
 
-            final List<Projekt> result = unitUnderTest.getVorgaengerVorschlaege(projektId);
+            final List<VorgaengerVorschlag> result = unitUnderTest.getVorgaengerVorschlaege(projektId);
 
-            assertThat(result).extracting(Projekt::projektnummer).containsExactly("2026-0002");
+            assertThat(result).extracting(vorgaengerVorschlag -> vorgaengerVorschlag.projekt().projektnummer())
+                    .containsExactly("2026-0002");
+        }
+
+        @Test
+        void givenVorschlagWithSeveralAdressen_thenNameOnlyTheGemeinsamenInItsOrder() {
+            final UUID projektId = UUID.randomUUID();
+
+            final UUID sendlingerStrasseId = UUID.randomUUID();
+            final ProjektAdresseEntity sendlingerStrasse = new ProjektAdresseEntity();
+            sendlingerStrasse.setId(sendlingerStrasseId);
+            sendlingerStrasse.setAnzahlMahnungen(0);
+            sendlingerStrasse.getAdressdaten().setArt(Adressart.ADRESSE);
+            sendlingerStrasse.getAdressdaten().setAdresse("Sendlinger Straße");
+            sendlingerStrasse.getAdressdaten().setHausnummerVon("1");
+            sendlingerStrasse.addNutzung(Nutzung.BAUZAUN);
+
+            final ProjektAdresseEntity hauptstrasse = new ProjektAdresseEntity();
+            hauptstrasse.setId(UUID.randomUUID());
+            hauptstrasse.setAnzahlMahnungen(0);
+            hauptstrasse.getAdressdaten().setArt(Adressart.ADRESSE);
+            hauptstrasse.getAdressdaten().setAdresse("Hauptstraße");
+            hauptstrasse.getAdressdaten().setHausnummerVon("7");
+            hauptstrasse.addNutzung(Nutzung.BAUZAUN);
+
+            final UUID marienplatzId = UUID.randomUUID();
+            final ProjektAdresseEntity marienplatz = new ProjektAdresseEntity();
+            marienplatz.setId(marienplatzId);
+            marienplatz.setAnzahlMahnungen(0);
+            marienplatz.getAdressdaten().setArt(Adressart.ADRESSE);
+            marienplatz.getAdressdaten().setAdresse("Marienplatz");
+            marienplatz.getAdressdaten().setHausnummerVon("8");
+            marienplatz.addNutzung(Nutzung.BAUZAUN);
+
+            final UUID vorschlagId = UUID.randomUUID();
+            final ProjektEntity vorschlag = new ProjektEntity();
+            vorschlag.setId(vorschlagId);
+            vorschlag.setProjektnummer("2026-0002");
+            vorschlag.setAbrechnungBeginn(BEGINN);
+            vorschlag.setAbrechnungEnde(ENDE);
+            vorschlag.addAdresse(sendlingerStrasse);
+            vorschlag.addAdresse(hauptstrasse);
+            vorschlag.addAdresse(marienplatz);
+
+            when(projektRepository.existsById(projektId)).thenReturn(true);
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(projektId))).thenReturn(List.of(
+                    new VorgaengerAdresseMatch(projektId, vorschlag, marienplatzId),
+                    new VorgaengerAdresseMatch(projektId, vorschlag, sendlingerStrasseId)));
+            when(projektRepository.findVorgaengerAdresseMatches(Set.of(vorschlagId))).thenReturn(List.of());
+
+            final List<VorgaengerVorschlag> result = unitUnderTest.getVorgaengerVorschlaege(projektId);
+
+            assertThat(result).singleElement()
+                    .extracting(VorgaengerVorschlag::gemeinsameAdressen)
+                    .asInstanceOf(InstanceOfAssertFactories.list(ProjektAdresse.class))
+                    .extracting(ProjektAdresse::adresse)
+                    .containsExactly("Sendlinger Straße", "Marienplatz");
         }
 
         @Test
@@ -310,7 +372,7 @@ class VorgaengerServiceTest {
             assertThatExceptionOfType(NotFoundException.class)
                     .isThrownBy(() -> unitUnderTest.getVorgaengerVorschlaege(projektId))
                     .withMessageContaining(projektId.toString());
-            verify(projektRepository, never()).findVorgaengerVorschlaege(any());
+            verify(projektRepository, never()).findVorgaengerAdresseMatches(any());
         }
     }
 

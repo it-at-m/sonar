@@ -19,7 +19,7 @@ public interface ProjektRepository extends CrudRepository<ProjektEntity, UUID>, 
 
     @Query(
         """
-                select projekt.id, vorgaenger
+                select projekt.id, vorgaenger, vorgaengerAdresse.id
                 from ProjektEntity projekt join projekt.adressen adresse,
                     ProjektEntity vorgaenger join vorgaenger.adressen vorgaengerAdresse
                 where projekt.id in :projektIds
@@ -34,7 +34,7 @@ public interface ProjektRepository extends CrudRepository<ProjektEntity, UUID>, 
                 order by vorgaenger.projektnummer desc, vorgaenger.id desc
                 """
     )
-    List<VorgaengerVorschlag> findVorgaengerVorschlaege(@Param("projektIds") Collection<UUID> projektIds);
+    List<VorgaengerAdresseMatch> findVorgaengerAdresseMatches(@Param("projektIds") Collection<UUID> projektIds);
 
     Optional<ProjektStadtbezirk> findStadtbezirkById(UUID id);
 }

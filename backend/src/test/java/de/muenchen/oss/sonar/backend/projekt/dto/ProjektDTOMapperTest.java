@@ -8,6 +8,7 @@ import de.muenchen.oss.sonar.backend.common.Nutzung;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.ProjektAdresse;
+import de.muenchen.oss.sonar.backend.projekt.domain.VorgaengerVorschlag;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.time.LocalDate;
 import java.util.List;
@@ -79,6 +80,26 @@ class ProjektDTOMapperTest {
                     new LinkedProjektResponseDTO(ersterId, "2026-0001"),
                     new LinkedProjektResponseDTO(zweiterId, "2026-0002"));
             assertThat(result.nachfolgerProjekte()).containsExactly(new LinkedProjektResponseDTO(vierterId, "2026-0004"));
+        }
+
+        @Test
+        void givenVorgaengerVorschlag_thenReturnsDTOWithTheProjektAndItsGemeinsamenAdressen() {
+            final ProjektAdresse gemeinsameAdresse = new ProjektAdresse(
+                    UUID.randomUUID(), Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, 0, false);
+            final ProjektAdresse andereAdresse = new ProjektAdresse(
+                    UUID.randomUUID(), Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, 0, false);
+            final Projekt projekt = new Projekt(
+                    UUID.randomUUID(), "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+                    List.of(andereAdresse, gemeinsameAdresse), null, List.of(), List.of(), false, false);
+
+            final VorgaengerVorschlagResponseDTO result = projektDTOMapper.toDTO(new VorgaengerVorschlag(projekt, List.of(gemeinsameAdresse)));
+
+            assertThat(result.projekt().id()).isEqualTo(projekt.id());
+            assertThat(result.projekt().projektnummer()).isEqualTo("2026-0002");
+            assertThat(result.gemeinsameAdressen()).extracting(ProjektAdresseResponseDTO::id).containsExactly(gemeinsameAdresse.id());
+            assertThat(result.gemeinsameAdressen()).extracting(ProjektAdresseResponseDTO::adresse).containsExactly("Marienplatz");
         }
     }
 

@@ -9,13 +9,13 @@
         Verknüpfung von Projekt {{ projekt.projektnummer }}
       </v-card-title>
       <v-card-text>
-        <p v-if="projekt.linkedProjekte.length > 0">
-          Verknüpfungen:
-          <linked-projekte-text :linked-projekte="projekt.linkedProjekte" />
-        </p>
+        <template v-if="projekt.linkedProjekte.length > 0">
+          <h3 class="text-title-small mb-2">Verknüpfungen</h3>
+          <linked-projekte-list :linked-projekte="projekt.linkedProjekte" />
+        </template>
         <p
           v-if="hasNachfolger"
-          class="mt-2"
+          class="mt-4"
         >
           Nur das letzte der verknüpften Projekte lässt sich von seinem
           Vorgänger lösen.
@@ -26,28 +26,21 @@
             class="mb-4"
           >
             Die Verknüpfung dieses Projekts mit einem Vorgänger ist abgelehnt.
-            Über das Plus lässt es sich trotzdem verknüpfen.
+            Sie können das rückgängig machen, indem Sie unten einen Vorgänger
+            auswählen und speichern.
           </p>
           <vorgaenger-projekt-list
+            v-model="vorgaengerAuswahl"
             :disabled="saving"
             :nachfolger-projekt-id="projekt.id"
-            :pending-projekt-id="pendingVorgaengerId"
-            @verknuepfen="verknuepfen"
-          >
-            <template
-              v-if="!isAbgelehnt"
-              #before-suggestions
-            >
-              <v-btn
-                :disabled="pendingVorgaengerId !== undefined"
-                :loading="saving && pendingVorgaengerId === undefined"
-                variant="outlined"
-                @click="nichtVerknuepfen"
-              >
-                Nicht verknüpfen
-              </v-btn>
-            </template>
-          </vorgaenger-projekt-list>
+            :offer-kein-vorgaenger="!isAbgelehnt"
+          />
+          <template v-if="linkedProjektePreview.length > 0">
+            <h3 class="text-title-small mt-4 mb-2">
+              So sieht Ihre Auswahl aus
+            </h3>
+            <linked-projekte-list :linked-projekte="linkedProjektePreview" />
+          </template>
         </template>
       </v-card-text>
       <v-card-actions>
@@ -67,14 +60,25 @@
         >
           Vom Vorgänger lösen
         </v-btn>
+        <v-btn
+          v-if="isStandalone && projekt.id !== undefined"
+          color="primary"
+          :disabled="vorgaengerAuswahl === undefined"
+          :loading="saving"
+          @click="saveAuswahl"
+        >
+          Speichern
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script setup lang="ts">
+import type { LinkedProjektEintrag } from "@/types/projekt/LinkedProjektEintrag";
 import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
 import type { ProjektTableRow } from "@/types/projekt/ProjektTableRow";
+import type { VorgaengerAuswahl } from "@/types/projekt/VorgaengerAuswahl";
 
 import { computed, ref } from "vue";
 
@@ -83,7 +87,7 @@ import {
   ProjektControllerApi,
   ResponseError,
 } from "@/api/generated/sonar-backend";
-import LinkedProjekteText from "@/components/projekt/LinkedProjekteText.vue";
+import LinkedProjekteList from "@/components/projekt/LinkedProjekteList.vue";
 import VorgaengerProjektList from "@/components/projekt/VorgaengerProjektList.vue";
 import { STATUS_INDICATORS } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
@@ -97,7 +101,7 @@ const emit = defineEmits<{ saved: [] }>();
 const snackbarStore = useSnackbarStore();
 
 const saving = ref(false);
-const pendingVorgaengerId = ref<string>();
+const vorgaengerAuswahl = ref<VorgaengerAuswahl>();
 
 const hasNachfolger = computed(
   () => projekt.linkedProjekte.at(-1)?.current === false
@@ -109,6 +113,21 @@ const isLastLinkedProjekt = computed(
   () => projekt.verknuepfungsstatus === "VERKNUEPFT" && !hasNachfolger.value
 );
 const isAbgelehnt = computed(() => projekt.verknuepfungsstatus === "ABGELEHNT");
+
+const linkedProjektePreview = computed<LinkedProjektEintrag[]>(() => {
+  const auswahl = vorgaengerAuswahl.value;
+  if (auswahl === undefined || auswahl === "KEIN_VORGAENGER") {
+    return [];
+  }
+  return [
+    ...auswahl.vorgaengerProjektnummern.map((projektnummer) => ({
+      projektnummer,
+      current: false,
+    })),
+    { projektnummer: auswahl.projektnummer, current: false },
+    { projektnummer: projekt.projektnummer ?? "", current: true },
+  ];
+});
 
 function errorText(error: unknown, conflictText: string): string {
   if (error instanceof ResponseError) {
@@ -153,12 +172,20 @@ async function save(
   }
 }
 
+function saveAuswahl(): void {
+  const auswahl = vorgaengerAuswahl.value;
+  if (auswahl === "KEIN_VORGAENGER") {
+    nichtVerknuepfen();
+  } else if (auswahl !== undefined) {
+    verknuepfen(auswahl);
+  }
+}
+
 function verknuepfen(vorgaenger: ProjektSuggestion): void {
   const projektId = projekt.id;
-  if (projektId === undefined || saving.value) {
+  if (projektId === undefined) {
     return;
   }
-  pendingVorgaengerId.value = vorgaenger.id;
   void save(
     () =>
       ApiFactory.getInstance(ProjektControllerApi).updateVorgaengerProjekt(
@@ -167,7 +194,7 @@ function verknuepfen(vorgaenger: ProjektSuggestion): void {
       ),
     `Das Projekt ${projekt.projektnummer} folgt jetzt auf Projekt ${vorgaenger.projektnummer}.`,
     "Die Verknüpfungen haben sich inzwischen geändert. Laden Sie die Liste neu und wählen Sie das letzte der verknüpften Projekte."
-  ).finally(() => (pendingVorgaengerId.value = undefined));
+  );
 }
 
 function nichtVerknuepfen(): void {

@@ -1,10 +1,11 @@
-import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
 import type { ProjektTableRow } from "@/types/projekt/ProjektTableRow";
+import type { VorgaengerAuswahl } from "@/types/projekt/VorgaengerAuswahl";
 
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import LinkedProjekteList from "@/components/projekt/LinkedProjekteList.vue";
 import ProjektVerknuepfungDialog from "@/components/projekt/ProjektVerknuepfungDialog.vue";
 import VorgaengerProjektList from "@/components/projekt/VorgaengerProjektList.vue";
 import { STATUS_INDICATORS } from "@/constants";
@@ -76,11 +77,11 @@ async function click(text: string): Promise<void> {
 
 async function chooseVorgaenger(
   wrapper: Dialog,
-  vorgaenger: ProjektSuggestion
+  auswahl: VorgaengerAuswahl
 ): Promise<void> {
   wrapper
     .findComponent(VorgaengerProjektList)
-    .vm.$emit("verknuepfen", vorgaenger);
+    .vm.$emit("update:modelValue", auswahl);
   await flushPromises();
 }
 
@@ -120,11 +121,16 @@ describe("ProjektVerknuepfungDialog.vue", () => {
         ],
       });
 
-      expect(document.body.textContent).toContain(
-        "Verknüpfungen: 2026-0001 → 2026-0002 → 2027-0003"
-      );
+      expect(document.body.textContent).toContain("Verknüpfungen");
+      expect(
+        wrapper.findComponent(LinkedProjekteList).props("linkedProjekte")
+      ).toEqual([
+        { projektnummer: "2026-0001", current: false },
+        { projektnummer: "2026-0002", current: false },
+        { projektnummer: "2027-0003", current: true },
+      ]);
       expect(button("Vom Vorgänger lösen")).toBeDefined();
-      expect(button("Nicht verknüpfen")).toBeUndefined();
+      expect(button("Speichern")).toBeUndefined();
       expect(wrapper.findComponent(VorgaengerProjektList).exists()).toBe(false);
     });
 
@@ -144,18 +150,23 @@ describe("ProjektVerknuepfungDialog.vue", () => {
         ],
       });
 
-      expect(document.body.textContent).toContain(
-        "Verknüpfungen: 2026-0001 → 2026-0002 → 2027-0003"
-      );
+      expect(document.body.textContent).toContain("Verknüpfungen");
+      expect(
+        wrapper.findComponent(LinkedProjekteList).props("linkedProjekte")
+      ).toEqual([
+        { projektnummer: "2026-0001", current: false },
+        { projektnummer: "2026-0002", current: true },
+        { projektnummer: "2027-0003", current: false },
+      ]);
       expect(document.body.textContent).toContain(
         "Nur das letzte der verknüpften Projekte lässt sich von seinem Vorgänger lösen."
       );
       expect(button("Vom Vorgänger lösen")).toBeUndefined();
-      expect(button("Nicht verknüpfen")).toBeUndefined();
+      expect(button("Speichern")).toBeUndefined();
       expect(wrapper.findComponent(VorgaengerProjektList).exists()).toBe(false);
     });
 
-    it("givenStandaloneProjekt_thenHandItToTheVorgaengerListAndOfferNichtVerknuepfen", () => {
+    it("givenStandaloneProjekt_thenHandItToTheVorgaengerListWithKeinVorgaenger", () => {
       stubFetch(200);
       const wrapper = mountDialog({
         id: "123e4567-e89b-12d3-a456-426614174003",
@@ -172,13 +183,20 @@ describe("ProjektVerknuepfungDialog.vue", () => {
           .findComponent(VorgaengerProjektList)
           .props("nachfolgerProjektId")
       ).toBe("123e4567-e89b-12d3-a456-426614174003");
-      const nichtVerknuepfen = button("Nicht verknüpfen");
-      expect(nichtVerknuepfen).toBeDefined();
-      expect(nichtVerknuepfen?.closest(".v-card-actions")).toBeNull();
+      expect(
+        wrapper
+          .findComponent(VorgaengerProjektList)
+          .props("offerKeinVorgaenger")
+      ).toBe(true);
+      expect(button("Nicht verknüpfen")).toBeUndefined();
+      const speichern = button("Speichern");
+      expect(speichern?.closest(".v-card-actions")).not.toBeNull();
+      expect(speichern?.disabled).toBe(true);
       expect(button("Abbrechen")).toBeDefined();
       expect(document.body.textContent).not.toContain("Verknüpfungen");
       expect(document.body.textContent).not.toContain("abgelehnt");
       expect(button("Vom Vorgänger lösen")).toBeUndefined();
+      expect(wrapper.findComponent(LinkedProjekteList).exists()).toBe(false);
     });
 
     it("givenAbgelehnteVerknuepfung_thenExplainTheDecisionAndStillHandItToTheVorgaengerList", () => {
@@ -194,15 +212,72 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       });
 
       expect(document.body.textContent).toContain(
-        "Die Verknüpfung dieses Projekts mit einem Vorgänger ist abgelehnt. Über das Plus lässt es sich trotzdem verknüpfen."
+        "Die Verknüpfung dieses Projekts mit einem Vorgänger ist abgelehnt. Sie können das rückgängig machen, indem Sie unten einen Vorgänger auswählen und speichern."
       );
       expect(
         wrapper
           .findComponent(VorgaengerProjektList)
           .props("nachfolgerProjektId")
       ).toBe("123e4567-e89b-12d3-a456-426614174003");
-      expect(button("Nicht verknüpfen")).toBeUndefined();
+      expect(
+        wrapper
+          .findComponent(VorgaengerProjektList)
+          .props("offerKeinVorgaenger")
+      ).toBe(false);
       expect(button("Abbrechen")).toBeDefined();
+    });
+  });
+
+  describe("preview", () => {
+    it("givenChosenVorgaenger_thenPreviewTheChainTheProjektWouldJoin", async () => {
+      stubFetch(200);
+      const wrapper = mountDialog({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2027-0003",
+        abrechnungBeginn: "01.01.2027",
+        abrechnungEnde: "31.03.2027",
+        anzahlAdressen: 1,
+        verknuepfungsstatus: "OFFEN",
+        linkedProjekte: [],
+      });
+
+      await chooseVorgaenger(wrapper, {
+        id: "123e4567-e89b-12d3-a456-426614174004",
+        projektnummer: "2026-0004",
+        abrechnungBeginn: "01.07.2026",
+        abrechnungEnde: "30.09.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: ["2026-0001"],
+      });
+
+      expect(document.body.textContent).toContain("So sieht Ihre Auswahl aus");
+      expect(
+        wrapper.findComponent(LinkedProjekteList).props("linkedProjekte")
+      ).toEqual([
+        { projektnummer: "2026-0001", current: false },
+        { projektnummer: "2026-0004", current: false },
+        { projektnummer: "2027-0003", current: true },
+      ]);
+    });
+
+    it("givenKeinVorgaenger_thenShowNoPreview", async () => {
+      stubFetch(200);
+      const wrapper = mountDialog({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2027-0003",
+        abrechnungBeginn: "01.01.2027",
+        abrechnungEnde: "31.03.2027",
+        anzahlAdressen: 1,
+        verknuepfungsstatus: "OFFEN",
+        linkedProjekte: [],
+      });
+
+      await chooseVorgaenger(wrapper, "KEIN_VORGAENGER");
+
+      expect(document.body.textContent).not.toContain(
+        "So sieht Ihre Auswahl aus"
+      );
+      expect(wrapper.findComponent(LinkedProjekteList).exists()).toBe(false);
     });
   });
 
@@ -225,8 +300,12 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174001",
         projektnummer: "2026-0001",
-        title: "2026-0001 (01.01.2026 bis 31.03.2026)",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
       expect(sentRequest(fetchSpy).init.method).toBe("PUT");
       expect(sentRequest(fetchSpy).path).toMatch(
@@ -255,8 +334,12 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174001",
         projektnummer: "2026-0001",
-        title: "2026-0001 (01.01.2026 bis 31.03.2026)",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
       expect(useSnackbarStore().queue).toEqual([
         expect.objectContaining({
@@ -283,8 +366,12 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174001",
         projektnummer: "2026-0001",
-        title: "2026-0001 (01.01.2026 bis 31.03.2026)",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
       expect(useSnackbarStore().queue).toEqual([
         expect.objectContaining({
@@ -311,8 +398,12 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174001",
         projektnummer: "2026-0001",
-        title: "2026-0001 (01.01.2026 bis 31.03.2026)",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
       expect(useSnackbarStore().queue[0]?.text).toBe(
         "Das Projekt wurde nicht gefunden."
@@ -334,8 +425,12 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174003",
         projektnummer: "2027-0003",
-        title: "2027-0003 (01.01.2027 bis 31.03.2027)",
+        abrechnungBeginn: "01.01.2027",
+        abrechnungEnde: "31.03.2027",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
       expect(useSnackbarStore().queue[0]?.text).toBe(
         "Ein Projekt kann nicht sein eigener Vorgänger sein."
@@ -357,8 +452,12 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174001",
         projektnummer: "2026-0001",
-        title: "2026-0001 (01.01.2026 bis 31.03.2026)",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
       expect(useSnackbarStore().queue[0]?.text).toBe(
         "Die Verknüpfung konnte nicht gespeichert werden."
@@ -367,7 +466,7 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       expect(wrapper.emitted("saved")).toBeUndefined();
     });
 
-    it("givenRunningRequest_thenMarkTheChosenVorgaengerAsPendingUntilItAnswers", async () => {
+    it("givenRunningRequest_thenShowSpeichernLoadingAndDisableTheListUntilItAnswers", async () => {
       let answer: (response: Response) => void = () => undefined;
       vi.stubGlobal(
         "fetch",
@@ -391,38 +490,84 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await chooseVorgaenger(wrapper, {
         id: "123e4567-e89b-12d3-a456-426614174001",
         projektnummer: "2026-0001",
-        title: "2026-0001 (01.01.2026 bis 31.03.2026)",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
       });
+      await click("Speichern");
 
-      expect(
-        wrapper.findComponent(VorgaengerProjektList).props("pendingProjektId")
-      ).toBe("123e4567-e89b-12d3-a456-426614174001");
+      expect(button("Speichern")?.classList.contains("v-btn--loading")).toBe(
+        true
+      );
       expect(
         wrapper.findComponent(VorgaengerProjektList).props("disabled")
       ).toBe(true);
-      expect(button("Nicht verknüpfen")?.disabled).toBe(true);
 
       answer(new Response(null, { status: 409 }));
       await flushPromises();
 
-      expect(
-        wrapper.findComponent(VorgaengerProjektList).props("pendingProjektId")
-      ).toBeUndefined();
+      expect(button("Speichern")?.classList.contains("v-btn--loading")).toBe(
+        false
+      );
       expect(
         wrapper.findComponent(VorgaengerProjektList).props("disabled")
       ).toBe(false);
-      expect(button("Nicht verknüpfen")?.disabled).toBe(false);
+    });
+
+    it("givenSecondActivationWhileSaving_thenSendOneRequest", async () => {
+      let answer: (response: Response) => void = () => undefined;
+      const fetchSpy = vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve;
+          })
+      );
+      vi.stubGlobal("fetch", fetchSpy);
+      const wrapper = mountDialog({
+        id: "123e4567-e89b-12d3-a456-426614174003",
+        projektnummer: "2027-0003",
+        abrechnungBeginn: "01.01.2027",
+        abrechnungEnde: "31.03.2027",
+        anzahlAdressen: 1,
+        verknuepfungsstatus: "OFFEN",
+        linkedProjekte: [],
+      });
+      await chooseVorgaenger(wrapper, {
+        id: "123e4567-e89b-12d3-a456-426614174001",
+        projektnummer: "2026-0001",
+        abrechnungBeginn: "01.01.2026",
+        abrechnungEnde: "31.03.2026",
+        gemeinsameAdressen: "Musterstraße 1",
+        vorgaengerProjektnummern: [],
+      });
+
+      await click("Speichern");
+      await click("Speichern");
+      answer(
+        new Response(
+          JSON.stringify({
+            id: "123e4567-e89b-12d3-a456-426614174003",
+            projektnummer: "2027-0003",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+      await flushPromises();
+
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(wrapper.emitted("saved")).toHaveLength(1);
     });
   });
 
   describe("nichtVerknuepfen", () => {
-    it("givenNichtVerknuepfen_thenStoreTheDecision", async () => {
+    it("givenKeinVorgaenger_thenStoreTheDecision", async () => {
       const fetchSpy = stubFetch(200, {
         id: "123e4567-e89b-12d3-a456-426614174003",
         projektnummer: "2027-0003",
         verknuepfungAbgelehnt: true,
       });
-      mountDialog({
+      const wrapper = mountDialog({
         id: "123e4567-e89b-12d3-a456-426614174003",
         projektnummer: "2027-0003",
         abrechnungBeginn: "01.01.2027",
@@ -432,7 +577,8 @@ describe("ProjektVerknuepfungDialog.vue", () => {
         linkedProjekte: [],
       });
 
-      await click("Nicht verknüpfen");
+      await chooseVorgaenger(wrapper, "KEIN_VORGAENGER");
+      await click("Speichern");
 
       expect(sentRequest(fetchSpy).init.method).toBe("PUT");
       expect(sentRequest(fetchSpy).path).toMatch(
@@ -456,7 +602,8 @@ describe("ProjektVerknuepfungDialog.vue", () => {
         linkedProjekte: [],
       });
 
-      await click("Nicht verknüpfen");
+      await chooseVorgaenger(wrapper, "KEIN_VORGAENGER");
+      await click("Speichern");
 
       expect(useSnackbarStore().queue).toEqual([
         expect.objectContaining({
@@ -480,7 +627,8 @@ describe("ProjektVerknuepfungDialog.vue", () => {
         linkedProjekte: [],
       });
 
-      await click("Nicht verknüpfen");
+      await chooseVorgaenger(wrapper, "KEIN_VORGAENGER");
+      await click("Speichern");
 
       expect(useSnackbarStore().queue).toEqual([
         expect.objectContaining({
@@ -492,7 +640,7 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       expect(wrapper.emitted("saved")).toBeUndefined();
     });
 
-    it("givenRunningDecision_thenDisableTheListUntilItAnswers", async () => {
+    it("givenRunningDecision_thenShowSpeichernLoadingAndDisableTheListUntilItAnswers", async () => {
       let answer: (response: Response) => void = () => undefined;
       vi.stubGlobal(
         "fetch",
@@ -513,18 +661,22 @@ describe("ProjektVerknuepfungDialog.vue", () => {
         linkedProjekte: [],
       });
 
-      await click("Nicht verknüpfen");
+      await chooseVorgaenger(wrapper, "KEIN_VORGAENGER");
+      await click("Speichern");
 
+      expect(button("Speichern")?.classList.contains("v-btn--loading")).toBe(
+        true
+      );
       expect(
         wrapper.findComponent(VorgaengerProjektList).props("disabled")
       ).toBe(true);
-      expect(
-        wrapper.findComponent(VorgaengerProjektList).props("pendingProjektId")
-      ).toBeUndefined();
 
       answer(new Response(null, { status: 409 }));
       await flushPromises();
 
+      expect(button("Speichern")?.classList.contains("v-btn--loading")).toBe(
+        false
+      );
       expect(
         wrapper.findComponent(VorgaengerProjektList).props("disabled")
       ).toBe(false);

@@ -12,7 +12,11 @@ export async function fetchVorgaengerSuggestionsSharingAnAdresse(
     await ApiFactory.getInstance(ProjektControllerApi).getVorgaengerVorschlaege(
       nachfolgerProjektId
     );
-  return vorschlaege.filter(hasId).map(toProjektSuggestion);
+  return vorschlaege.flatMap(({ projekt, gemeinsameAdressen }) =>
+    projekt !== undefined && hasId(projekt)
+      ? [toProjektSuggestion(projekt, gemeinsameAdressen ?? [])]
+      : []
+  );
 }
 
 function hasId(

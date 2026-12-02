@@ -1,12 +1,17 @@
 import type {
+  ProjektAdresseResponseDTO,
   ProjektRequestDTO,
   ProjektResponseDTO,
 } from "@/api/generated/sonar-backend";
 import type { ProjektForm } from "@/types/projekt/ProjektForm";
 import type { ProjektSuggestion } from "@/types/projekt/ProjektSuggestion";
 
+import { adresseTitle } from "@/util/common/adresseLabel";
 import { toDateString } from "@/util/formatter";
-import { toProjektAdresseRequestDTO } from "@/util/projekt/projektAdresseMapper";
+import {
+  toProjektAdresseRequestDTO,
+  toProjektAdresseSuggestion,
+} from "@/util/projekt/projektAdresseMapper";
 
 export function toProjektRequestDTO(projekt: ProjektForm): ProjektRequestDTO {
   const stadtbezirk = projekt.stadtbezirk;
@@ -24,18 +29,23 @@ export function toProjektRequestDTO(projekt: ProjektForm): ProjektRequestDTO {
 }
 
 export function toProjektSuggestion(
-  projekt: ProjektResponseDTO & { id: string }
+  projekt: ProjektResponseDTO & { id: string },
+  gemeinsameAdressen: ProjektAdresseResponseDTO[]
 ): ProjektSuggestion {
-  const projektnummer = projekt.projektnummer ?? "";
-  const beginn = projekt.abrechnungBeginn
-    ? toDateString(projekt.abrechnungBeginn)
-    : "";
-  const ende = projekt.abrechnungEnde
-    ? toDateString(projekt.abrechnungEnde)
-    : "";
   return {
     id: projekt.id,
-    projektnummer,
-    title: `${projektnummer} (${beginn} bis ${ende})`,
+    projektnummer: projekt.projektnummer ?? "",
+    abrechnungBeginn: projekt.abrechnungBeginn
+      ? toDateString(projekt.abrechnungBeginn)
+      : "",
+    abrechnungEnde: projekt.abrechnungEnde
+      ? toDateString(projekt.abrechnungEnde)
+      : "",
+    gemeinsameAdressen: gemeinsameAdressen
+      .map((adresse) => adresseTitle(toProjektAdresseSuggestion(adresse)))
+      .join("; "),
+    vorgaengerProjektnummern: (projekt.vorgaengerProjekte ?? []).map(
+      (vorgaenger) => vorgaenger.projektnummer ?? ""
+    ),
   };
 }

@@ -858,14 +858,15 @@ paths:
         "404":
           description: the Projekt does not exist
         "200":
-          description: "the Projekte that can become its Vorgaenger, represented as\
-            \ DTOs"
+          description: |-
+            the Projekte that can become its Vorgaenger, each with the Adressen it shares with the
+                     Projekt, represented as DTOs
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ProjektResponseDTO"
+                  $ref: "#/components/schemas/VorgaengerVorschlagResponseDTO"
       security:
       - bearerAuth: []
   /projekt/{projektId}/abrechnung/{abrechnungId}:
@@ -1959,6 +1960,18 @@ components:
             $ref: "#/components/schemas/ProjektResponseDTO"
         page:
           $ref: "#/components/schemas/PageMetadata"
+    VorgaengerVorschlagResponseDTO:
+      type: object
+      properties:
+        projekt:
+          $ref: "#/components/schemas/ProjektResponseDTO"
+        gemeinsameAdressen:
+          type: array
+          description: |-
+            the Adressen of that Projekt which the Projekt looking for its
+                        Vorgaenger shares, in the order of that Projekt
+          items:
+            $ref: "#/components/schemas/ProjektAdresseResponseDTO"
     PagedModelAbrechnungResponseDTO:
       required:
       - content

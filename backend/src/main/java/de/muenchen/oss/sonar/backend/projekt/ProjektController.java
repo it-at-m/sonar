@@ -5,6 +5,7 @@ import de.muenchen.oss.sonar.backend.projekt.dto.ProjektDTOMapper;
 import de.muenchen.oss.sonar.backend.projekt.dto.ProjektRequestDTO;
 import de.muenchen.oss.sonar.backend.projekt.dto.ProjektResponseDTO;
 import de.muenchen.oss.sonar.backend.projekt.dto.VorgaengerProjektRequestDTO;
+import de.muenchen.oss.sonar.backend.projekt.dto.VorgaengerVorschlagResponseDTO;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -105,12 +106,13 @@ public class ProjektController {
      * first.
      *
      * @param projektId the UUID of the Projekt that looks for its Vorgaenger
-     * @return the Projekte that can become its Vorgaenger, represented as DTOs
+     * @return the Projekte that can become its Vorgaenger, each with the Adressen it shares with the
+     *         Projekt, represented as DTOs
      */
     @GetMapping("{projektId}/vorgaenger-vorschlaege")
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = STATUS_NOT_FOUND, description = PROJEKT_NOT_FOUND, content = @Content)
-    public List<ProjektResponseDTO> getVorgaengerVorschlaege(@PathVariable(PROJEKT_ID) final UUID projektId) {
+    public List<VorgaengerVorschlagResponseDTO> getVorgaengerVorschlaege(@PathVariable(PROJEKT_ID) final UUID projektId) {
         return vorgaengerService.getVorgaengerVorschlaege(projektId).stream()
                 .map(projektDTOMapper::toDTO)
                 .toList();

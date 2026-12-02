@@ -1145,9 +1145,12 @@ class ProjektIntegrationTest {
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath("$[*].projektnummer")
+                    .jsonPath("$[*].projekt.projektnummer")
                     .value(new ParameterizedTypeReference<List<String>>() {
-                    }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0002"));
+                    }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0002"))
+                    .jsonPath("$[0].gemeinsameAdressen[*].adresse")
+                    .value(new ParameterizedTypeReference<List<String>>() {
+                    }, adressen -> assertThat(adressen).containsExactly("Marienplatz"));
         }
 
         @Test
@@ -1176,7 +1179,7 @@ class ProjektIntegrationTest {
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath("$[*].projektnummer")
+                    .jsonPath("$[*].projekt.projektnummer")
                     .value(new ParameterizedTypeReference<List<String>>() {
                     }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0002"));
         }
@@ -1243,7 +1246,7 @@ class ProjektIntegrationTest {
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath("$[*].projektnummer")
+                    .jsonPath("$[*].projekt.projektnummer")
                     .value(new ParameterizedTypeReference<List<String>>() {
                     }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0003"));
         }
@@ -1311,7 +1314,7 @@ class ProjektIntegrationTest {
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath("$[*].projektnummer")
+                    .jsonPath("$[*].projekt.projektnummer")
                     .value(new ParameterizedTypeReference<List<String>>() {
                     }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0004"));
         }
@@ -1360,7 +1363,7 @@ class ProjektIntegrationTest {
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath("$[*].projektnummer")
+                    .jsonPath("$[*].projekt.projektnummer")
                     .value(new ParameterizedTypeReference<List<String>>() {
                     }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0003", "2026-0002"));
         }
@@ -1431,7 +1434,7 @@ class ProjektIntegrationTest {
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath("$[*].projektnummer")
+                    .jsonPath("$[*].projekt.projektnummer")
                     .value(new ParameterizedTypeReference<List<String>>() {
                     }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0003", "2026-0001"));
         }
