@@ -14,6 +14,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungVersion;
+import de.muenchen.oss.sonar.backend.berechnung.BerechnungService;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
@@ -62,6 +63,9 @@ class AbrechnungServiceTest {
 
     @Mock
     private NutzungsobjektService nutzungsobjektService;
+
+    @Mock
+    private BerechnungService berechnungService;
 
     @Spy
     private final AbrechnungEntityMapper abrechnungEntityMapper = Mappers.getMapper(AbrechnungEntityMapper.class);
@@ -466,6 +470,29 @@ class AbrechnungServiceTest {
         }
 
         @Test
+        void givenAbrechnung_thenCreateTheBerechnungOfTheSavedAbrechnung() {
+            final AbrechnungPosition position = new AbrechnungPosition(null, VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    null, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false, List.of(position), List.of());
+            final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+
+            when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
+                final AbrechnungEntity toSave = invocation.getArgument(0);
+                toSave.setId(UUID.randomUUID());
+                toSave.getNutzungsobjekte().forEach(gespeichertesNutzungsobjekt -> gespeichertesNutzungsobjekt.setId(UUID.randomUUID()));
+                toSave.getPositionen().forEach(gespeichertePosition -> gespeichertePosition.setId(UUID.randomUUID()));
+                return toSave;
+            });
+
+            final Abrechnung result = unitUnderTest.createAbrechnung(abrechnung);
+
+            verify(berechnungService).createBerechnung(result);
+        }
+
+        @Test
         void givenUebernommenesNutzungsobjekt_thenBillTheStoredOneInsteadOfACopy() {
             final UUID nutzungsobjektId = UUID.randomUUID();
             final NutzungsobjektEntity gespeichertesNutzungsobjekt = new NutzungsobjektEntity();
@@ -552,6 +579,7 @@ class AbrechnungServiceTest {
             assertThatThrownBy(() -> unitUnderTest.createAbrechnung(abrechnung))
                     .isInstanceOf(ForbiddenException.class);
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
+            verify(berechnungService, never()).createBerechnung(any());
         }
     }
 
@@ -900,6 +928,42 @@ class AbrechnungServiceTest {
         }
 
         @Test
+        void givenVorgaenger_thenCreateTheBerechnungOfTheNextVersion() {
+            final UUID vorgaengerId = UUID.randomUUID();
+            final AbrechnungEntity vorgaenger = new AbrechnungEntity();
+            vorgaenger.setId(vorgaengerId);
+            vorgaenger.setProjektId(PROJEKT_ID);
+            vorgaenger.setVersionsnummer(1);
+            vorgaenger.setGeschaeftspartnerId("1000000001");
+            vorgaenger.setZeitraumVon(VON);
+            vorgaenger.setZeitraumBis(BIS);
+            vorgaenger.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+
+            final AbrechnungPosition position = new AbrechnungPosition(null, VON, BIS, new BigDecimal("15.00"),
+                    new BigDecimal("3.00"), new BigDecimal("45.00"));
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    null, Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false, List.of(position), List.of());
+            final Abrechnung geaenderteAbrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null,
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+
+            when(abrechnungRepository.findByIdAndProjektId(vorgaengerId, PROJEKT_ID)).thenReturn(Optional.of(vorgaenger));
+            when(abrechnungRepository.existsByVorgaengerAbrechnungId(vorgaengerId)).thenReturn(false);
+            when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
+                final AbrechnungEntity toSave = invocation.getArgument(0);
+                toSave.setId(UUID.randomUUID());
+                // Saving hands out the ids, and the Positionen are read back below the Nutzungsobjekt they name.
+                toSave.getNutzungsobjekte().forEach(gespeichertesNutzungsobjekt -> gespeichertesNutzungsobjekt.setId(UUID.randomUUID()));
+                toSave.getPositionen().forEach(gespeichertePosition -> gespeichertePosition.setId(UUID.randomUUID()));
+                return toSave;
+            });
+
+            final Abrechnung result = unitUnderTest.createNextVersion(vorgaengerId, geaenderteAbrechnung);
+
+            verify(berechnungService).createBerechnung(result);
+        }
+
+        @Test
         void givenVorgaengerThatAlreadyHasANachfolger_thenThrowConflict() {
             final UUID vorgaengerId = UUID.randomUUID();
             final AbrechnungEntity vorgaenger = new AbrechnungEntity();
@@ -921,6 +985,7 @@ class AbrechnungServiceTest {
                     .isInstanceOf(ConflictException.class)
                     .hasMessageContaining(vorgaengerId.toString());
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
+            verify(berechnungService, never()).createBerechnung(any());
         }
 
         @Test

@@ -16,6 +16,11 @@ import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungPositionRequestDTO
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungRequestDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungResponseDTO;
 import de.muenchen.oss.sonar.backend.berechnung.dto.BerechnungResponseDTO;
+import de.muenchen.oss.sonar.backend.berechnung.dto.UeberspannungsadressabrechnungResponseDTO;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Mastzahlstufe;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Mastzeitindex;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
@@ -25,6 +30,7 @@ import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +45,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -53,7 +60,6 @@ class BerechnungIntegrationTest {
 
     private static final LocalDate BEGINN = LocalDate.of(2025, 1, 6);
     private static final LocalDate ENDE = LocalDate.of(2025, 1, 26);
-    private static final String BERECHNUNGSDATUM = "2025-12-31";
 
     private static final String ABRECHNUNG_PATH = "/projekt/{projektId}/abrechnung";
     private static final String UNSAVED_PREVIEW_PATH = "/projekt/{projektId}/abrechnung/berechnung/preview";
@@ -72,12 +78,19 @@ class BerechnungIntegrationTest {
     private AbrechnungRepository abrechnungRepository;
 
     @Autowired
+    private BerechnungRepository berechnungRepository;
+
+    @Autowired
     private ProjektRepository projektRepository;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     private UUID projektId;
 
     @BeforeEach
     public void setUp() {
+        berechnungRepository.deleteAll();
         abrechnungRepository.deleteAll();
         projektRepository.deleteAll();
 
@@ -115,10 +128,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -132,6 +142,7 @@ class BerechnungIntegrationTest {
                     });
 
             assertThat(abrechnungRepository.count()).isZero();
+            assertThat(berechnungRepository.count()).isZero();
         }
 
         @Test
@@ -181,10 +192,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(uebernommenesNutzungsobjekt, newNutzungsobjekt));
 
             final BerechnungResponseDTO beforeSaving = restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -207,10 +215,7 @@ class BerechnungIntegrationTest {
             assertThat(saved).isNotNull();
 
             final BerechnungResponseDTO afterSaving = restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(STORED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId, saved.id()))
+                    .uri(STORED_PREVIEW_PATH, projektId, saved.id())
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .accept(MediaType.APPLICATION_JSON)
                     .exchange()
@@ -240,10 +245,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -263,10 +265,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(UUID.randomUUID()))
+                    .uri(UNSAVED_PREVIEW_PATH, UUID.randomUUID())
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -286,10 +285,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Nord")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -309,10 +305,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -321,12 +314,12 @@ class BerechnungIntegrationTest {
         }
 
         @Test
-        void givenNoBerechnungsdatum_thenReturnBadRequest() {
+        void givenPositionRunningBeyondTheZeitraumBis_thenChargeOnlyUpToIt() {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, null, false,
-                    List.of(new AbrechnungPositionRequestDTO(BEGINN, ENDE, new BigDecimal("10.00"), new BigDecimal("5.00"),
-                            new BigDecimal("50.00"))),
+                    List.of(new AbrechnungPositionRequestDTO(BEGINN, LocalDate.of(2025, 3, 30), new BigDecimal("10.00"),
+                            new BigDecimal("5.00"), new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
@@ -337,7 +330,96 @@ class BerechnungIntegrationTest {
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
                     .exchange()
-                    .expectStatus().isBadRequest();
+                    .expectStatus().isOk()
+                    .expectBody(BerechnungResponseDTO.class)
+                    .value(ergebnis -> {
+                        assertThat(ergebnis.abrechnungszeitraumBis()).isEqualTo(ENDE);
+                        assertThat(ergebnis.gebuehrFlaechen()).isEqualByComparingTo("225");
+                    });
+        }
+
+        @Test
+        void givenFlaecheAndMast_thenSavingStoresTheBerechnungThePreviewShowed() {
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(BEGINN, ENDE, new BigDecimal("10.00"), new BigDecimal("5.00"),
+                            new BigDecimal("50.00"))),
+                    List.of(new AbrechnungMastRequestDTO(BEGINN, ENDE)));
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            final BerechnungResponseDTO preview = restTestClient.post()
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody(BerechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+
+            final AbrechnungResponseDTO saved = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+
+            assertThat(preview).isNotNull();
+            assertThat(saved).isNotNull();
+            transactionTemplate.executeWithoutResult(status -> {
+                final List<BerechnungEntity> berechnungen = new ArrayList<>();
+                berechnungRepository.findAll().forEach(berechnungen::add);
+                assertThat(berechnungen).singleElement().satisfies(berechnung -> {
+                    assertThat(berechnung.getAbrechnungId()).isEqualTo(saved.id());
+                    assertThat(berechnung.getAbrechnungszeitraumVon()).isEqualTo(preview.abrechnungszeitraumVon());
+                    assertThat(berechnung.getAbrechnungszeitraumBis()).isEqualTo(preview.abrechnungszeitraumBis());
+                    assertThat(berechnung.getGebuehrFlaechen()).isEqualByComparingTo(preview.gebuehrFlaechen());
+                    assertThat(berechnung.getGebuehrUeberspannungen()).isEqualByComparingTo(preview.gebuehrUeberspannungen());
+                    assertThat(berechnung.getGebuehrVerwaltung()).isEqualByComparingTo(preview.gebuehrVerwaltung());
+                    assertThat(berechnung.getGebuehrGesamt()).isEqualByComparingTo(preview.gebuehrGesamt());
+                    assertThat(berechnung.getGebuehrZahlung()).isEqualByComparingTo(preview.gebuehrZahlung());
+                    assertThat(berechnung.getFlaechenabschnitte())
+                            .usingRecursiveComparison()
+                            .comparingOnlyFields("wocheBeginn", "wocheEnde", "wocheDauer", "gebuehr")
+                            .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                            .isEqualTo(preview.bescheiddatenFlaechen());
+                    assertThat(berechnung.getFlaechenabschnitte()).singleElement().satisfies(flaechenabschnitt -> assertThat(
+                            flaechenabschnitt.getPosten()).singleElement().satisfies(flaechenposten -> {
+                                assertThat(flaechenposten.getGebuehrenstufe()).isEqualTo(Flaechengroessenstufe.STUFE_1);
+                                assertThat(flaechenposten.getZeitindex()).isEqualTo(Flaechenzeitindex.ZEITINDEX_1);
+                                assertThat(flaechenposten.isAufschlag50prozent()).isFalse();
+                                assertThat(flaechenposten.getFlaecheQm()).isEqualTo(50);
+                                assertThat(flaechenposten.getGebuehr()).isEqualByComparingTo(preview.bescheiddatenFlaechen().getFirst().gebuehr());
+                                assertThat(flaechenposten.getVerteilung()).singleElement().satisfies(flaechenverteilung -> {
+                                    assertThat(flaechenverteilung.getNutzungsobjektId()).isEqualTo(saved.nutzungsobjekte().getFirst().id());
+                                    assertThat(flaechenverteilung.getFlaecheQm()).isEqualByComparingTo("50");
+                                });
+                            }));
+                    assertThat(berechnung.getUeberspannungsadressen()).singleElement().satisfies(ueberspannungsadresse -> {
+                        final UeberspannungsadressabrechnungResponseDTO previewAdresse = preview.abrechnungenUeberspannungen().getFirst();
+                        assertThat(ueberspannungsadresse.getNutzungsobjektId()).isEqualTo(saved.nutzungsobjekte().getFirst().id());
+                        assertThat(ueberspannungsadresse.getGebuehr()).isEqualByComparingTo(previewAdresse.gebuehr());
+                        assertThat(ueberspannungsadresse.getAbschnitte())
+                                .usingRecursiveComparison()
+                                .comparingOnlyFields("monatBeginn", "monatEnde", "monatDauer", "gebuehr")
+                                .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                                .isEqualTo(previewAdresse.abschnitte());
+                        assertThat(ueberspannungsadresse.getAbschnitte()).singleElement().satisfies(abschnitt -> assertThat(
+                                abschnitt.getPosten()).singleElement().satisfies(mastposten -> {
+                                    assertThat(mastposten.getGebuehrenstufe()).isEqualTo(Mastzahlstufe.ERSTER_MAST);
+                                    assertThat(mastposten.getZeitindex()).isEqualTo(Mastzeitindex.ZEITINDEX_1);
+                                    assertThat(mastposten.getGebuehr()).isEqualByComparingTo(previewAdresse.gebuehr());
+                                }));
+                    });
+                });
+            });
         }
     }
 }

@@ -22,12 +22,12 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "berechnungsergebnis")
+@Table(name = "berechnung")
 @Getter
 @Setter
 @ToString(callSuper = true)
 @NoArgsConstructor
-public class BerechnungsergebnisEntity extends BaseEntity {
+public class BerechnungEntity extends BaseEntity {
 
     private static final long serialVersionUID = 1L;
 
@@ -56,14 +56,14 @@ public class BerechnungsergebnisEntity extends BaseEntity {
     @NotNull private BigDecimal gebuehrZahlung;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "berechnungsergebnis_id", nullable = false)
+    @JoinColumn(name = "berechnung_id", nullable = false)
     @OrderColumn(name = "sort_order", nullable = false)
     @Setter(AccessLevel.NONE)
     @ToString.Exclude
     private List<BerechnungFlaechenabschnittEntity> flaechenabschnitte = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "berechnungsergebnis_id", nullable = false)
+    @JoinColumn(name = "berechnung_id", nullable = false)
     @OrderColumn(name = "sort_order", nullable = false)
     @Setter(AccessLevel.NONE)
     @ToString.Exclude

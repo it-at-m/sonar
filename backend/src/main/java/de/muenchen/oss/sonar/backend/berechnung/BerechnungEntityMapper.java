@@ -11,12 +11,12 @@ import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(collectionMappingStrategy = CollectionMappingStrategy.ADDER_PREFERRED, unmappedTargetPolicy = ReportingPolicy.ERROR)
-public interface BerechnungsergebnisEntityMapper {
+public interface BerechnungEntityMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "flaechenabschnitte", source = "berechnungsergebnis.bescheiddatenFlaechen")
     @Mapping(target = "ueberspannungsadressen", source = "berechnungsergebnis.abrechnungenUeberspannungen")
-    BerechnungsergebnisEntity toEntity(UUID abrechnungId, Berechnungsergebnis berechnungsergebnis);
+    BerechnungEntity toEntity(UUID abrechnungId, Berechnungsergebnis berechnungsergebnis);
 
     @Mapping(target = "id", ignore = true)
     BerechnungFlaechenabschnittEntity toEntity(BescheiddatenFlaeche bescheiddatenFlaeche);

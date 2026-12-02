@@ -18,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BerechnungService {
 
     private final ProjektService projektService;
-    private final BerechnungsergebnisRepository berechnungsergebnisRepository;
-    private final BerechnungsergebnisEntityMapper berechnungsergebnisEntityMapper;
+    private final BerechnungRepository berechnungRepository;
+    private final BerechnungEntityMapper berechnungEntityMapper;
 
     @Transactional
     public void createBerechnung(final Abrechnung abrechnung) {
@@ -36,6 +36,6 @@ public class BerechnungService {
         log.info("Create Berechnung of Abrechnung {} of Projekt {}: Flaechen {}, Ueberspannungen {}, Verwaltung {}, Gesamt {}",
                 abrechnung.id(), abrechnung.projektId(), ergebnis.gebuehrFlaechen(), ergebnis.gebuehrUeberspannungen(),
                 ergebnis.gebuehrVerwaltung(), ergebnis.gebuehrGesamt());
-        berechnungsergebnisRepository.save(berechnungsergebnisEntityMapper.toEntity(abrechnung.id(), ergebnis));
+        berechnungRepository.save(berechnungEntityMapper.toEntity(abrechnung.id(), ergebnis));
     }
 }
