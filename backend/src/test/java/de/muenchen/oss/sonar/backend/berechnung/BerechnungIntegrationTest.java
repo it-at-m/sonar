@@ -53,7 +53,6 @@ class BerechnungIntegrationTest {
 
     private static final LocalDate BEGINN = LocalDate.of(2025, 1, 6);
     private static final LocalDate ENDE = LocalDate.of(2025, 1, 26);
-    private static final String BERECHNUNGSDATUM = "2025-12-31";
 
     private static final String ABRECHNUNG_PATH = "/projekt/{projektId}/abrechnung";
     private static final String UNSAVED_PREVIEW_PATH = "/projekt/{projektId}/abrechnung/berechnung/preview";
@@ -115,10 +114,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -181,10 +177,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(uebernommenesNutzungsobjekt, newNutzungsobjekt));
 
             final BerechnungResponseDTO beforeSaving = restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -207,10 +200,7 @@ class BerechnungIntegrationTest {
             assertThat(saved).isNotNull();
 
             final BerechnungResponseDTO afterSaving = restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(STORED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId, saved.id()))
+                    .uri(STORED_PREVIEW_PATH, projektId, saved.id())
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .accept(MediaType.APPLICATION_JSON)
                     .exchange()
@@ -240,10 +230,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -263,10 +250,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(UUID.randomUUID()))
+                    .uri(UNSAVED_PREVIEW_PATH, UUID.randomUUID())
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -286,10 +270,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Nord")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -309,10 +290,7 @@ class BerechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             restTestClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(UNSAVED_PREVIEW_PATH)
-                            .queryParam("berechnungsdatum", BERECHNUNGSDATUM)
-                            .build(projektId))
+                    .uri(UNSAVED_PREVIEW_PATH, projektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -321,12 +299,12 @@ class BerechnungIntegrationTest {
         }
 
         @Test
-        void givenNoBerechnungsdatum_thenReturnBadRequest() {
+        void givenPositionRunningBeyondTheZeitraumBis_thenChargeOnlyUpToIt() {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, null, false,
-                    List.of(new AbrechnungPositionRequestDTO(BEGINN, ENDE, new BigDecimal("10.00"), new BigDecimal("5.00"),
-                            new BigDecimal("50.00"))),
+                    List.of(new AbrechnungPositionRequestDTO(BEGINN, LocalDate.of(2025, 3, 30), new BigDecimal("10.00"),
+                            new BigDecimal("5.00"), new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
@@ -337,7 +315,12 @@ class BerechnungIntegrationTest {
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
                     .exchange()
-                    .expectStatus().isBadRequest();
+                    .expectStatus().isOk()
+                    .expectBody(BerechnungResponseDTO.class)
+                    .value(ergebnis -> {
+                        assertThat(ergebnis.abrechnungszeitraumBis()).isEqualTo(ENDE);
+                        assertThat(ergebnis.gebuehrFlaechen()).isEqualByComparingTo("225");
+                    });
         }
     }
 }
