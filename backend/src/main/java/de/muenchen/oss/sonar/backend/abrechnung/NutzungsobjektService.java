@@ -9,6 +9,7 @@ import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,15 +35,30 @@ public class NutzungsobjektService {
     public List<NutzungsobjektSuggestion> getNutzungsobjekteOfProjekt(final UUID projektId) {
         final Projekt projekt = projektService.getProjekt(projektId);
         log.info("Get the Nutzungsobjekte of Projekt {} and of its Vorgaenger", projektId);
-        final Map<NutzungsobjektEntity, Set<UUID>> projektIdsJeNutzungsobjekt = abrechnungRepository
-                .findNutzungsobjekteImProjektByProjektIdIn(projektIdsOf(projekt)).stream()
-                .collect(Collectors.groupingBy(NutzungsobjektImProjekt::nutzungsobjekt, LinkedHashMap::new,
-                        Collectors.mapping(NutzungsobjektImProjekt::projektId, Collectors.toSet())));
+        final List<NutzungsobjektImProjekt> nutzungsobjekteImProjekt = abrechnungRepository
+                .findNutzungsobjekteImProjektByProjektIdIn(projektIdsOf(projekt));
+        final Map<NutzungsobjektEntity, Set<UUID>> projektIdsJeNutzungsobjekt = groupProjektIdsByNutzungsobjekt(nutzungsobjekteImProjekt);
         return projektIdsJeNutzungsobjekt.entrySet().stream()
-                .map(entry -> new NutzungsobjektSuggestion(
-                        abrechnungEntityMapper.toNutzungsobjekt(entry.getKey(), List.of(), List.of()),
-                        vorgaengerProjektnummer(projekt, entry.getValue())))
+                .map(entry -> toNutzungsobjektSuggestion(projekt, entry.getKey(), entry.getValue()))
                 .toList();
+    }
+
+    private static Map<NutzungsobjektEntity, Set<UUID>> groupProjektIdsByNutzungsobjekt(
+            final List<NutzungsobjektImProjekt> nutzungsobjekteImProjekt) {
+        final Map<NutzungsobjektEntity, Set<UUID>> projektIdsJeNutzungsobjekt = new LinkedHashMap<>();
+        for (final NutzungsobjektImProjekt nutzungsobjektImProjekt : nutzungsobjekteImProjekt) {
+            final NutzungsobjektEntity nutzungsobjekt = nutzungsobjektImProjekt.nutzungsobjekt();
+            projektIdsJeNutzungsobjekt.putIfAbsent(nutzungsobjekt, new HashSet<>());
+            projektIdsJeNutzungsobjekt.get(nutzungsobjekt).add(nutzungsobjektImProjekt.projektId());
+        }
+        return projektIdsJeNutzungsobjekt;
+    }
+
+    private NutzungsobjektSuggestion toNutzungsobjektSuggestion(final Projekt projekt, final NutzungsobjektEntity nutzungsobjektEntity,
+            final Set<UUID> projektIdsOfNutzungsobjekt) {
+        final AbrechnungNutzungsobjekt nutzungsobjekt = abrechnungEntityMapper.toNutzungsobjekt(nutzungsobjektEntity, List.of(), List.of());
+        final String vorgaengerProjektnummer = vorgaengerProjektnummer(projekt, projektIdsOfNutzungsobjekt);
+        return new NutzungsobjektSuggestion(nutzungsobjekt, vorgaengerProjektnummer);
     }
 
     public Map<UUID, NutzungsobjektEntity> selectedPreexistingNutzungsobjekte(final Abrechnung abrechnung) {
