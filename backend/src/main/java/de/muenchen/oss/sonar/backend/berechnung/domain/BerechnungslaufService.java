@@ -31,7 +31,8 @@ public final class BerechnungslaufService {
                 .flatMap(vorgaengerProjekt -> vorgaengerProjekt.nutzungsobjekte().stream())
                 .toList();
 
-        final LocalDate beginnWochenlauf = startOfWochenlauf(concat(abrechnung.nutzungsobjekte(), vorgaengerNutzungsobjekte));
+        final LocalDate beginnWochenlauf = startOfWochenlauf(
+                Stream.concat(abrechnung.nutzungsobjekte().stream(), vorgaengerNutzungsobjekte.stream()).toList());
 
         final Set<UUID> eigeneNutzungsobjektIds = abrechnung.nutzungsobjekte().stream()
                 .map(AbrechnungNutzungsobjekt::id)
@@ -57,8 +58,8 @@ public final class BerechnungslaufService {
         final List<Ueberspannungsadresse> vorgaengerUeberspannungsadressen = adressenMitMasten(vorgaengerNutzungsobjekte, berechnungsdatum);
 
         final Massnahmezeitraum zeitraum = MassnahmezeitraumService.berechne(
-                concat(flaechenadressen, vorgaengerFlaechenadressen),
-                concat(ueberspannungsadressen, vorgaengerUeberspannungsadressen));
+                Stream.concat(flaechenadressen.stream(), vorgaengerFlaechenadressen.stream()).toList(),
+                Stream.concat(ueberspannungsadressen.stream(), vorgaengerUeberspannungsadressen.stream()).toList());
 
         return new Berechnungslauf(projekt, username, vorabrechnung, flaechenadressen, ueberspannungsadressen,
                 vorgaengerFlaechenadressen, zeitraum);
@@ -90,10 +91,6 @@ public final class BerechnungslaufService {
     private static Flaechenadresse mitProjektnummer(final String projektnummer, final Flaechenadresse adresse) {
         return new Flaechenadresse("Projekt " + projektnummer + ", " + adresse.adressbezeichnung(), adresse.isAufschlag50Prozent(),
                 adresse.flaechen(), adresse.letzteWoche());
-    }
-
-    private static <T> List<T> concat(final List<T> eigene, final List<T> vorgaenger) {
-        return Stream.concat(eigene.stream(), vorgaenger.stream()).toList();
     }
 
     private static LocalDate startOfWochenlauf(final List<AbrechnungNutzungsobjekt> nutzungsobjekte) {
