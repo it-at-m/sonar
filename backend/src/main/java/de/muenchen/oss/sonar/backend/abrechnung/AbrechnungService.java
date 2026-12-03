@@ -137,13 +137,13 @@ public class AbrechnungService {
         final UUID vorgaengerProjektId = vorgaengerService.getVorgaengerProjektId(projektId);
         // Only the first Abrechnung of a Projekt continues where its Vorgaenger stops. Later ones and new versions start on any day.
         if (vorgaengerProjektId == null || abrechnungRepository.existsByProjektId(projektId)) {
-            return Abrechnungsanschluss.FREI;
+            return new Abrechnungsanschluss(true, null);
         }
         final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, AbrechnungSortBy.ZEITRAUM_BIS.getEntityAttribute()));
         return abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis).stream()
                 .findFirst()
-                .map(abrechnung -> Abrechnungsanschluss.beginntAm(abrechnung.getZeitraumBis().plusDays(1)))
-                .orElse(Abrechnungsanschluss.NICHT_MOEGLICH);
+                .map(abrechnung -> new Abrechnungsanschluss(true, abrechnung.getZeitraumBis().plusDays(1)))
+                .orElse(new Abrechnungsanschluss(false, null));
     }
 
     @Transactional
