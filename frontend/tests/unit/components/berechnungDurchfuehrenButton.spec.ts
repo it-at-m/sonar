@@ -534,6 +534,46 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     expect(document.body.textContent).not.toContain("Sendlinger Straße");
   });
 
+  it("givenAFormChangedWhileThePreviewIsRunning_thenShowTheKontrolldatenOfThePostedForm", async () => {
+    let answerPreview: (response: Response) => void = () => undefined;
+    const fetchSpy = stubFetch(
+      () =>
+        new Promise<Response>((resolve) => {
+          answerPreview = resolve;
+        })
+    );
+    const { abrechnung } = useAbrechnungForm();
+    abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
+    abrechnung.value.zeitraumVon = "2026-01-05";
+    abrechnung.value.zeitraumBis = "2026-01-25";
+    abrechnung.value.abrechnungsArt =
+      AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+    nutzungsobjekt.adresse = "Marienplatz";
+    nutzungsobjekt.hausnummerVon = "8";
+    const position = itemAt(nutzungsobjekt.positionen);
+    position.beginn = "2026-01-05";
+    position.ende = "2026-01-25";
+    position.laenge = 12;
+    position.breite = 3;
+    position.flaeche = 36;
+    const wrapper = mountButtonWithActivator(abrechnung.value);
+
+    await clickActivator(wrapper);
+    itemAt(abrechnung.value.nutzungsobjekte).adresse = "Sendlinger Straße";
+    answerPreview(jsonResponse(ERGEBNIS));
+    await flushPromises();
+
+    const [, init] = lastPreviewRequest(fetchSpy) ?? [];
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      nutzungsobjekte: [{ adresse: "Marienplatz", hausnummerVon: "8" }],
+    });
+    expect(document.body.textContent).toContain(
+      "Marienplatz 8 (Aufschlag: false)"
+    );
+    expect(document.body.textContent).not.toContain("Sendlinger Straße");
+  });
+
   it("givenACalculationAfterAChange_thenPostAndShowTheChangedAbrechnung", async () => {
     const fetchSpy = stubFetch();
     const { abrechnung } = useAbrechnungForm();
