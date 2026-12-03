@@ -76,7 +76,13 @@ describe("ProjektTable.vue", () => {
         "Verknüpfungen: 2026-0001 → 2026-0002 → 2026-0003 → 2026-0004"
       );
       expect(tooltip?.querySelector("strong")?.textContent).toBe("2026-0003");
-      expect(button.find(".verknuepfung-offen").exists()).toBe(false);
+      expect(
+        wrapper
+          .find(
+            '[role="status"][aria-label="Verknüpfung möglich, noch nicht entschieden"]'
+          )
+          .isVisible()
+      ).toBe(false);
     });
 
     it("givenAbgelehnteVerknuepfung_thenSaySoInTheTooltip", () => {
@@ -99,7 +105,13 @@ describe("ProjektTable.vue", () => {
       expect(tooltipOf(button)?.textContent?.trim()).toBe(
         "Verknüpfung abgelehnt"
       );
-      expect(button.find(".verknuepfung-offen").exists()).toBe(false);
+      expect(
+        wrapper
+          .find(
+            '[role="status"][aria-label="Verknüpfung möglich, noch nicht entschieden"]'
+          )
+          .isVisible()
+      ).toBe(false);
     });
 
     it("givenPossibleVerknuepfungWithoutDecision_thenMarkTheButtonAndSaySoInTheTooltip", () => {
@@ -119,7 +131,11 @@ describe("ProjektTable.vue", () => {
         '[aria-label="Verknüpfung von Projekt 2027-0003 bearbeiten"]'
       );
 
-      expect(button.find(".verknuepfung-offen").text()).toBe("!");
+      const mark = wrapper.find(
+        '[role="status"][aria-label="Verknüpfung möglich, noch nicht entschieden"]'
+      );
+      expect(mark.isVisible()).toBe(true);
+      expect(mark.text()).toBe("!");
       expect(tooltipOf(button)?.textContent?.trim()).toBe(
         "Verknüpfung möglich, noch nicht entschieden"
       );

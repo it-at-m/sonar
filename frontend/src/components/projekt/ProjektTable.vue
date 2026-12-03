@@ -16,21 +16,22 @@
         v-if="item.id && item.verknuepfungsstatus !== 'NICHT_MOEGLICH'"
       >
         <template #activator="{ props: activatorProps }">
-          <v-btn
-            v-bind="activatorProps"
-            :aria-label="`Verknüpfung von Projekt ${item.projektnummer} bearbeiten`"
-            density="comfortable"
-            icon
-            variant="text"
-            @click="emit('verknuepfen', item)"
+          <v-badge
+            :model-value="item.verknuepfungsstatus === 'OFFEN'"
+            bordered
+            color="warning"
+            content="!"
+            :label="VERKNUEPFUNG_TEXT.OFFEN"
           >
-            <v-icon :icon="mdiLinkVariant" />
-            <span
-              v-if="item.verknuepfungsstatus === 'OFFEN'"
-              class="verknuepfung-offen bg-warning"
-              >!</span
-            >
-          </v-btn>
+            <v-btn
+              v-bind="activatorProps"
+              :aria-label="`Verknüpfung von Projekt ${item.projektnummer} bearbeiten`"
+              density="comfortable"
+              :icon="mdiLinkVariant"
+              variant="text"
+              @click="emit('verknuepfen', item)"
+            />
+          </v-badge>
         </template>
         <template v-if="item.verknuepfungsstatus === 'VERKNUEPFT'">
           Verknüpfungen:
@@ -102,20 +103,3 @@ const noDataText = computed(() =>
   props.filtered ? "Keine Projekte gefunden." : "Keine Projekte sichtbar."
 );
 </script>
-
-<style scoped>
-/* The round button clips everything outside its circle, so the mark sits inside it instead of in a v-badge. */
-.verknuepfung-offen {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px rgb(var(--v-theme-surface));
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-}
-</style>
