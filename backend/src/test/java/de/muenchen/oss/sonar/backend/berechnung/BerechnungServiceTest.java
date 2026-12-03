@@ -57,7 +57,7 @@ class BerechnungServiceTest {
     private BerechnungService unitUnderTest;
 
     @Nested
-    class CreateBerechnung {
+    class CalculateAndSave {
 
         @Test
         void givenAbrechnungWithFlaecheAndMast_thenStoreTheResultForThatAbrechnung() {
@@ -72,7 +72,7 @@ class BerechnungServiceTest {
             when(projektService.getProjekt(PROJEKT_ID))
                     .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, new BigDecimal("42"), List.of()));
 
-            unitUnderTest.createBerechnung(abrechnung);
+            unitUnderTest.calculateAndSave(abrechnung);
 
             final ArgumentCaptor<BerechnungEntity> savedCaptor = ArgumentCaptor.forClass(BerechnungEntity.class);
             verify(berechnungRepository).save(savedCaptor.capture());
@@ -130,7 +130,7 @@ class BerechnungServiceTest {
             when(projektService.getProjekt(PROJEKT_ID)).thenReturn(
                     new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30), BigDecimal.ZERO, List.of()));
 
-            unitUnderTest.createBerechnung(abrechnung);
+            unitUnderTest.calculateAndSave(abrechnung);
 
             final ArgumentCaptor<BerechnungEntity> savedCaptor = ArgumentCaptor.forClass(BerechnungEntity.class);
             verify(berechnungRepository).save(savedCaptor.capture());
@@ -144,7 +144,7 @@ class BerechnungServiceTest {
                     BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of());
             when(projektService.getProjekt(PROJEKT_ID)).thenThrow(new NotFoundException("not found"));
 
-            assertThatThrownBy(() -> unitUnderTest.createBerechnung(abrechnung))
+            assertThatThrownBy(() -> unitUnderTest.calculateAndSave(abrechnung))
                     .isInstanceOf(NotFoundException.class);
             verify(berechnungRepository, never()).save(any());
         }

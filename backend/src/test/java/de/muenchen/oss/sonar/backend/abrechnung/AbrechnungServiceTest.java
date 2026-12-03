@@ -489,7 +489,7 @@ class AbrechnungServiceTest {
 
             final Abrechnung result = unitUnderTest.createAbrechnung(abrechnung);
 
-            verify(berechnungService).createBerechnung(result);
+            verify(berechnungService).calculateAndSave(result);
         }
 
         @Test
@@ -579,7 +579,7 @@ class AbrechnungServiceTest {
             assertThatThrownBy(() -> unitUnderTest.createAbrechnung(abrechnung))
                     .isInstanceOf(ForbiddenException.class);
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
-            verify(berechnungService, never()).createBerechnung(any());
+            verify(berechnungService, never()).calculateAndSave(any());
         }
     }
 
@@ -960,7 +960,7 @@ class AbrechnungServiceTest {
 
             final Abrechnung result = unitUnderTest.createNextVersion(vorgaengerId, geaenderteAbrechnung);
 
-            verify(berechnungService).createBerechnung(result);
+            verify(berechnungService).calculateAndSave(result);
         }
 
         @Test
@@ -985,7 +985,7 @@ class AbrechnungServiceTest {
                     .isInstanceOf(ConflictException.class)
                     .hasMessageContaining(vorgaengerId.toString());
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
-            verify(berechnungService, never()).createBerechnung(any());
+            verify(berechnungService, never()).calculateAndSave(any());
         }
 
         @Test

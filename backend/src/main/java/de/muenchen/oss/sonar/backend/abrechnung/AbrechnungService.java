@@ -143,7 +143,7 @@ public class AbrechnungService {
 
     private Abrechnung saveWithBerechnung(final AbrechnungEntity abrechnungEntity) {
         final Abrechnung savedAbrechnung = toAbrechnung(abrechnungRepository.save(abrechnungEntity), false);
-        berechnungService.createBerechnung(savedAbrechnung);
+        berechnungService.calculateAndSave(savedAbrechnung);
         return savedAbrechnung;
     }
 
