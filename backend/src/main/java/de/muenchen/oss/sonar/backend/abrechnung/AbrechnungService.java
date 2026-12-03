@@ -3,7 +3,7 @@ package de.muenchen.oss.sonar.backend.abrechnung;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_NEWER_VERSION_ALREADY_EXISTS;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_NOT_FOUND;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_VORGAENGER_WITHOUT_ABRECHNUNG;
-import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_ZEITRAUM_VON_NOT_AFTER_VORGAENGER;
+import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER;
 
 import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
@@ -145,21 +145,21 @@ public class AbrechnungService {
     @Transactional
     public Abrechnung createAbrechnung(final Abrechnung abrechnung) {
         projektZugriffService.checkZugriffOnProjekt(abrechnung.projektId());
-        checkAbrechnungsanschluss(abrechnung);
+        checkContinuesVorgaengerProjekt(abrechnung);
         final AbrechnungEntity abrechnungEntity = toAbrechnungEntity(abrechnung);
         abrechnungEntity.setVersionsnummer(FIRST_VERSION_NUMBER);
         log.debug("Create Abrechnung {}", abrechnungEntity);
         return toAbrechnung(abrechnungRepository.save(abrechnungEntity), false);
     }
 
-    private void checkAbrechnungsanschluss(final Abrechnung abrechnung) {
+    private void checkContinuesVorgaengerProjekt(final Abrechnung abrechnung) {
         final Abrechnungsanschluss abrechnungsanschluss = getAbrechnungsanschluss(abrechnung.projektId());
         if (!abrechnungsanschluss.anlegenMoeglich()) {
             throw new ConflictException(String.format(MSG_VORGAENGER_WITHOUT_ABRECHNUNG, abrechnung.projektId()));
         }
         if (abrechnungsanschluss.zeitraumVon() != null && !abrechnungsanschluss.zeitraumVon().equals(abrechnung.zeitraumVon())) {
             throw new BadRequestException(
-                    String.format(MSG_ZEITRAUM_VON_NOT_AFTER_VORGAENGER, abrechnung.projektId(), abrechnungsanschluss.zeitraumVon()));
+                    String.format(MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER, abrechnung.projektId(), abrechnungsanschluss.zeitraumVon()));
         }
     }
 

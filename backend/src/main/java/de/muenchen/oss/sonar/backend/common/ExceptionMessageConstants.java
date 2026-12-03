@@ -13,6 +13,6 @@ public class ExceptionMessageConstants {
     public static final String MSG_PROJEKT_ALREADY_LINKED = "The Projekt with id %s is already linked to another Projekt";
     public static final String MSG_PROJEKT_HAS_NACHFOLGER = "The Projekt with id %s already has a Nachfolger";
     public static final String MSG_VORGAENGER_WITHOUT_ABRECHNUNG = "The Vorgaenger of the Projekt with id %s has no Abrechnung yet";
-    public static final String MSG_ZEITRAUM_VON_NOT_AFTER_VORGAENGER = "The first Abrechnung of the Projekt with id %s has to start on %s";
+    public static final String MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER = "The first Abrechnung of the Projekt with id %s has to start on %s";
     public static final String MSG_STADTBEZIRK_FORBIDDEN = "The Stadtbezirk %s is not one of the Stadtbezirke of the user";
 }
