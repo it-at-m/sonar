@@ -8,6 +8,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungVersion;
+import de.muenchen.oss.sonar.backend.berechnung.BerechnungService;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
@@ -47,6 +48,7 @@ public class AbrechnungService {
     private final ProjektZugriffService projektZugriffService;
     private final AbrechnungEntityMapper abrechnungEntityMapper;
     private final NutzungsobjektService nutzungsobjektService;
+    private final BerechnungService berechnungService;
 
     @Transactional(readOnly = true)
     public Page<Abrechnung> getAbrechnungenOfProjekt(final UUID projektId, final int pageNumber, final int pageSize,
@@ -117,7 +119,7 @@ public class AbrechnungService {
         final AbrechnungEntity abrechnungEntity = toAbrechnungEntity(abrechnung);
         abrechnungEntity.setVersionsnummer(FIRST_VERSION_NUMBER);
         log.debug("Create Abrechnung {}", abrechnungEntity);
-        return toAbrechnung(abrechnungRepository.save(abrechnungEntity), false);
+        return saveWithBerechnung(abrechnungEntity);
     }
 
     /**
@@ -136,7 +138,13 @@ public class AbrechnungService {
         nextVersion.setVersionsnummer(vorgaenger.getVersionsnummer() + 1);
         nextVersion.setVorgaengerAbrechnungId(vorgaengerAbrechnungId);
         log.debug("Create next version of Abrechnung {}: {}", vorgaengerAbrechnungId, nextVersion);
-        return toAbrechnung(abrechnungRepository.save(nextVersion), false);
+        return saveWithBerechnung(nextVersion);
+    }
+
+    private Abrechnung saveWithBerechnung(final AbrechnungEntity abrechnungEntity) {
+        final Abrechnung savedAbrechnung = toAbrechnung(abrechnungRepository.save(abrechnungEntity), false);
+        berechnungService.calculateAndSave(savedAbrechnung);
+        return savedAbrechnung;
     }
 
     @Transactional(readOnly = true)
