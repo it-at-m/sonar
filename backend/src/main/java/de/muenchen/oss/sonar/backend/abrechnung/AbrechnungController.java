@@ -101,14 +101,16 @@ public class AbrechnungController {
     }
 
     /**
-     * Retrieve the Nutzungsobjekte that an Abrechnung of a Projekt can take over.
-     * Fetches every Nutzungsobjekt that an Abrechnung of the Projekt or of one of its Vorgaenger
-     * bills, each of them once. A Nutzungsobjekt that only Vorgaenger bill names the nearest of them
-     * in projektnummer. Once taken over, its Flächen keep their age in the Berechnung. The order is by
-     * Adresse and Flurstueck.
+     * Retrieve the Nutzungsobjekte that a new Abrechnung can take over.
+     * These are all Nutzungsobjekte that an Abrechnung of the Projekt or of one of its Vorgaenger
+     * already bills. Each one appears once, sorted by Adresse and Flurstueck.
+     * The field projektnummer is empty when the Projekt bills the Nutzungsobjekt itself. Otherwise it
+     * names the Vorgaenger that bills it. When several Vorgaenger do, it names the closest one.
+     * Taking a Nutzungsobjekt over instead of entering it again keeps the age of its Flächen in the
+     * Berechnung.
      *
-     * @param projektId the UUID of the Projekt the Nutzungsobjekte belong to
-     * @return the Nutzungsobjekte of the Projekt represented as DTOs
+     * @param projektId the UUID of the Projekt the new Abrechnung belongs to
+     * @return the Nutzungsobjekte that can be taken over, represented as DTOs
      */
     @GetMapping("/nutzungsobjekt")
     @ResponseStatus(HttpStatus.OK)
@@ -121,13 +123,12 @@ public class AbrechnungController {
     }
 
     /**
-     * Retrieve what a new Abrechnung of a Projekt has to keep to.
-     * The first Abrechnung of a Projekt with a Vorgaenger continues where the Vorgaenger stops. It has
-     * to start the day after the latest zeitraumBis of the Abrechnungen of the Vorgaenger. Only the
-     * newest version of each of these Abrechnungen counts. While the Vorgaenger has no Abrechnung, the
-     * Projekt cannot get one either.
-     * Any other Abrechnung may start on any day. This holds for the first Abrechnung of a Projekt
-     * without Vorgaenger, for every later Abrechnung of a Projekt, and for every new version.
+     * Retrieve whether a new Abrechnung can be created and on which day it has to start.
+     * Only the first Abrechnung of a Projekt with a Vorgaenger is bound to a day. It has to start the
+     * day after the last Abrechnung of the Vorgaenger ends. Only the newest version of each Abrechnung
+     * counts.
+     * As long as the Vorgaenger has no Abrechnung, the Projekt cannot get one either.
+     * Every other Abrechnung and every new version may start on any day.
      *
      * @param projektId the UUID of the Projekt the new Abrechnung belongs to
      * @return whether an Abrechnung can be created, and the day it has to start, if any
