@@ -100,7 +100,7 @@ class FlaechenadresseServiceTest {
         void givenSingleFlaeche_thenContributeItsFlaechenaenderung() {
             final Flaeche flaeche = new Flaeche("Position 1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), 1,
                     new BigDecimal("100"), new BigDecimal("100"));
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 5);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 5);
 
             assertThat(FlaechenadresseService.beitraege(adresse, 1)).extracting(beitrag -> beitrag.flaecheQm().toString())
                     .containsExactly("100");
@@ -112,7 +112,7 @@ class FlaechenadresseServiceTest {
                     new BigDecimal("100"), new BigDecimal("100"));
             final Flaeche reduzierende = new Flaeche("Position 2", LocalDate.of(2026, 1, 29), LocalDate.of(2026, 3, 31), 5,
                     new BigDecimal("60"), new BigDecimal("-40"));
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(fruehere, reduzierende), 13);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(fruehere, reduzierende), 13);
 
             assertThat(FlaechenadresseService.beitraege(adresse, 5)).extracting(beitrag -> beitrag.flaecheQm().toString())
                     .containsExactly("60", "0");
@@ -126,7 +126,7 @@ class FlaechenadresseServiceTest {
                     new BigDecimal("100"), new BigDecimal("60"));
             final Flaeche reduzierende = new Flaeche("Position 3", LocalDate.of(2026, 1, 29), LocalDate.of(2026, 3, 31), 5,
                     new BigDecimal("20"), new BigDecimal("-80"));
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(erste, zweite, reduzierende), 13);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(erste, zweite, reduzierende), 13);
 
             assertThat(FlaechenadresseService.beitraege(adresse, 5)).extracting(beitrag -> beitrag.flaecheQm().toString())
                     .containsExactly("0", "20", "0");
@@ -138,7 +138,7 @@ class FlaechenadresseServiceTest {
                     new BigDecimal("100"), new BigDecimal("100"));
             final Flaeche reduzierende = new Flaeche("Position 2", LocalDate.of(2026, 1, 29), LocalDate.of(2026, 3, 31), 5,
                     new BigDecimal("60"), new BigDecimal("-40"));
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(fruehere, reduzierende), 13);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(fruehere, reduzierende), 13);
 
             assertThat(FlaechenadresseService.beitraege(adresse, 4)).extracting(beitrag -> beitrag.flaecheQm().toString())
                     .containsExactly("100", "-40");
@@ -148,7 +148,7 @@ class FlaechenadresseServiceTest {
         void givenWoche_thenPassItAndTheLetzteWocheOfTheAdresseOn() {
             final Flaeche flaeche = new Flaeche("Position 1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), 1,
                     new BigDecimal("100"), new BigDecimal("100"));
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 5);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 5);
 
             assertThat(FlaechenadresseService.beitraege(adresse, 3)).extracting(Flaechenbeitrag::woche, Flaechenbeitrag::letzteWocheAdresse)
                     .containsExactly(tuple(3, 5));

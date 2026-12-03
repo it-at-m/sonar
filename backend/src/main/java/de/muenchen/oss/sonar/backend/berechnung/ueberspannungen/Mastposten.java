@@ -6,7 +6,15 @@ import java.math.BigDecimal;
 
 public record Mastposten(int rang, Mast mast, int alterInMonaten) {
 
+    public Mastzahlstufe mastzahlstufe() {
+        return Mastzahlstufe.from(rang);
+    }
+
+    public Mastzeitindex mastzeitindex() {
+        return Mastzeitindex.from(alterInMonaten);
+    }
+
     public BigDecimal gebuehr() {
-        return Mastzahlstufe.from(rang).gebuehrensatzProMonat(Mastzeitindex.from(alterInMonaten));
+        return mastzahlstufe().gebuehrensatzProMonat(mastzeitindex());
     }
 }
