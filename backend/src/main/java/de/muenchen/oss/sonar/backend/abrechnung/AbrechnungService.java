@@ -130,10 +130,6 @@ public class AbrechnungService {
     public Abrechnungsanschluss getAbrechnungsanschluss(final UUID projektId) {
         projektZugriffService.checkZugriffOnProjekt(projektId);
         log.info("Get the Abrechnungsanschluss of Projekt {}", projektId);
-        return abrechnungsanschlussOf(projektId);
-    }
-
-    private Abrechnungsanschluss abrechnungsanschlussOf(final UUID projektId) {
         final UUID vorgaengerProjektId = vorgaengerService.getVorgaengerProjektId(projektId);
         // Only the first Abrechnung of a Projekt continues where its Vorgaenger stops. Later ones and new versions start on any day.
         if (vorgaengerProjektId == null || abrechnungRepository.existsByProjektId(projektId)) {
@@ -157,7 +153,7 @@ public class AbrechnungService {
     }
 
     private void checkAbrechnungsanschluss(final Abrechnung abrechnung) {
-        final Abrechnungsanschluss abrechnungsanschluss = abrechnungsanschlussOf(abrechnung.projektId());
+        final Abrechnungsanschluss abrechnungsanschluss = getAbrechnungsanschluss(abrechnung.projektId());
         if (!abrechnungsanschluss.anlegenMoeglich()) {
             throw new ConflictException(String.format(MSG_VORGAENGER_WITHOUT_ABRECHNUNG, abrechnung.projektId()));
         }
