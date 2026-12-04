@@ -4,8 +4,10 @@
     "get-uri": {
       "basic-ftp": "6.2.4"
     },
-    "glob": "14.0.2",
-    "minimatch": "11.0.1",
+    "cross-spawn": "7.1.0",
+    "glob": "14.0.6",
+    "minimatch": "11.0.8",
+    "tar": "8.0.2",
     "vite": {
       "postcss": {
         "source-map-js": "1.2.2"

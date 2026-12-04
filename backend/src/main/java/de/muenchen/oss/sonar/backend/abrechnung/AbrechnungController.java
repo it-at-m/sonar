@@ -4,6 +4,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungDTOMapper;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungRequestDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungResponseDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungVersionResponseDTO;
+import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungsanschlussResponseDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.NutzungsobjektResponseDTO;
 import de.muenchen.oss.sonar.backend.configuration.OpenAPIDocumentationConfiguration;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -43,6 +44,7 @@ public class AbrechnungController {
     private static final String PROJEKT_ID = "projektId";
     private static final String STATUS_FORBIDDEN = "403";
     private static final String STATUS_NOT_FOUND = "404";
+    private static final String PROJEKT_NOT_FOUND = "the Projekt does not exist";
     private static final String PROJEKT_FORBIDDEN = "the Projekt lies outside the Stadtbezirke of the user";
 
     private final AbrechnungService abrechnungService;
@@ -70,7 +72,7 @@ public class AbrechnungController {
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = "400", description = "the pagination or sort parameters are invalid", content = @Content)
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
-    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt does not exist", content = @Content)
+    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = PROJEKT_NOT_FOUND, content = @Content)
     public Page<AbrechnungResponseDTO> getAbrechnungenByPageAndSize(@PathVariable(PROJEKT_ID) final UUID projektId,
             @RequestParam(defaultValue = "0") @Min(0) final int pageNumber,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) final int pageSize,
@@ -99,21 +101,44 @@ public class AbrechnungController {
     }
 
     /**
-     * Retrieve the Nutzungsobjekte of a Projekt.
-     * Fetches every Nutzungsobjekt that an Abrechnung of the Projekt bills, each of them once.
-     * The order is by Adresse and Flurstueck.
+     * Retrieve the Nutzungsobjekte that a new Abrechnung can take over.
+     * These are all Nutzungsobjekte that an Abrechnung of the Projekt or of one of its Vorgaenger
+     * already bills. Each one appears once, sorted by Adresse and Flurstueck.
+     * The field projektnummer is empty when the Projekt bills the Nutzungsobjekt itself. Otherwise it
+     * names the Vorgaenger that bills it. When several Vorgaenger do, it names the closest one.
+     * Taking a Nutzungsobjekt over instead of entering it again keeps the age of its Flächen in the
+     * Berechnung.
      *
-     * @param projektId the UUID of the Projekt the Nutzungsobjekte belong to
-     * @return the Nutzungsobjekte of the Projekt represented as DTOs
+     * @param projektId the UUID of the Projekt the new Abrechnung belongs to
+     * @return the Nutzungsobjekte that can be taken over, represented as DTOs
      */
     @GetMapping("/nutzungsobjekt")
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
-    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt does not exist", content = @Content)
+    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = PROJEKT_NOT_FOUND, content = @Content)
     public List<NutzungsobjektResponseDTO> getNutzungsobjekte(@PathVariable(PROJEKT_ID) final UUID projektId) {
         return nutzungsobjektService.getNutzungsobjekteOfProjekt(projektId).stream()
                 .map(abrechnungDTOMapper::toDTO)
                 .toList();
+    }
+
+    /**
+     * Retrieve whether a new Abrechnung can be created and on which day it has to start.
+     * Only the first Abrechnung of a Projekt with a Vorgaenger is bound to a day. It has to start the
+     * day after the last Abrechnung of the Vorgaenger ends. Only the newest version of each Abrechnung
+     * counts.
+     * As long as the Vorgaenger has no Abrechnung, the Projekt cannot get one either.
+     * Every other Abrechnung and every new version may start on any day.
+     *
+     * @param projektId the UUID of the Projekt the new Abrechnung belongs to
+     * @return whether an Abrechnung can be created, and the day it has to start, if any
+     */
+    @GetMapping("/anschluss")
+    @ResponseStatus(HttpStatus.OK)
+    @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
+    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = PROJEKT_NOT_FOUND, content = @Content)
+    public AbrechnungsanschlussResponseDTO getAbrechnungsanschluss(@PathVariable(PROJEKT_ID) final UUID projektId) {
+        return abrechnungDTOMapper.toDTO(abrechnungService.getAbrechnungsanschluss(projektId));
     }
 
     /**
@@ -159,6 +184,8 @@ public class AbrechnungController {
      * Create a new Abrechnung for a Projekt.
      * Creates the Abrechnung in one call. The end of a Zeitraum must not be before its beginn.
      * An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+     * The first Abrechnung of a Projekt with a Vorgaenger has to start on the day that
+     * GET /projekt/{projektId}/abrechnung/anschluss names.
      *
      * @param projektId the UUID of the Projekt the Abrechnung belongs to
      * @param abrechnungRequestDTO the details of the Abrechnung to create
@@ -166,9 +193,14 @@ public class AbrechnungController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "400", description = "the details of the Abrechnung are invalid", content = @Content)
+    @ApiResponse(
+            responseCode = "400",
+            description = "the details of the Abrechnung are invalid, or it does not start the day after the Vorgaenger stops",
+            content = @Content
+    )
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
-    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt does not exist", content = @Content)
+    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = PROJEKT_NOT_FOUND, content = @Content)
+    @ApiResponse(responseCode = "409", description = "the Projekt has no Abrechnung yet and its Vorgaenger has none either", content = @Content)
     public AbrechnungResponseDTO saveAbrechnung(@PathVariable(PROJEKT_ID) final UUID projektId,
             @Valid @RequestBody final AbrechnungRequestDTO abrechnungRequestDTO) {
         return abrechnungDTOMapper.toDTO(

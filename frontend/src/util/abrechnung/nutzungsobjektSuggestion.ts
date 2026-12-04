@@ -7,6 +7,7 @@ import {
   AbrechnungControllerApi,
   ProjektAdresseRequestDTOArtEnum,
 } from "@/api/generated/sonar-backend";
+import { adresseTitle } from "@/util/common/adresseLabel";
 import { toIsoDateString } from "@/util/formatter";
 
 export async function fetchNutzungsobjektSuggestions(
@@ -42,17 +43,27 @@ function toNutzungsobjektSuggestion(
     tageUnerlaubteNutzung: nutzungsobjekt.tageUnerlaubteNutzung ?? null,
     bemerkung: nutzungsobjekt.bemerkung ?? "",
     aufschlag50prozent: nutzungsobjekt.aufschlag50prozent ?? false,
+    vorgaengerProjektnummer: nutzungsobjekt.projektnummer,
   };
+}
+
+export function nutzungsobjektSuggestionTitle(
+  suggestion: NutzungsobjektSuggestion
+): string {
+  return suggestion.vorgaengerProjektnummer
+    ? `Projekt ${suggestion.vorgaengerProjektnummer}, ${adresseTitle(suggestion)}`
+    : adresseTitle(suggestion);
 }
 
 export function applyNutzungsobjektSuggestion(
   nutzungsobjekt: AbrechnungNutzungsobjektForm,
   suggestion: NutzungsobjektSuggestion
 ): void {
-  const { id, ...uebernommeneDaten } = suggestion;
+  const { id, vorgaengerProjektnummer, ...uebernommeneDaten } = suggestion;
   Object.assign(nutzungsobjekt, uebernommeneDaten);
   nutzungsobjekt.uebernahme = {
     quelle: "NUTZUNGSOBJEKT",
     nutzungsobjektId: id,
+    vorgaengerProjektnummer,
   };
 }
