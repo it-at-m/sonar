@@ -7,14 +7,16 @@ import {
   isProjektAdresseDirty,
 } from "@/util/projekt/projektAdresseForm";
 
-export function useProjektForm() {
-  const projekt = reactive<ProjektForm>({
-    projektnummer: "",
-    stadtbezirk: null,
-    abrechnungBeginn: "",
-    abrechnungEnde: "",
-    adressen: [createProjektAdresse()],
-  });
+export function useProjektForm(initialProjekt?: ProjektForm) {
+  const projekt = reactive<ProjektForm>(
+    initialProjekt ?? {
+      projektnummer: "",
+      stadtbezirk: null,
+      abrechnungBeginn: "",
+      abrechnungEnde: "",
+      adressen: [createProjektAdresse()],
+    }
+  );
 
   function addAdresse(): void {
     projekt.adressen.push(createProjektAdresse());

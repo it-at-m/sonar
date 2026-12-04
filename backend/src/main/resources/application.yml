@@ -95,6 +95,9 @@ sonar:
       # HTTP Basic Authentication credentials. Supply these through externalized secret configuration, never in this file.
       # username:
       # password:
+  spako:
+    client:
+      # url: https://example.muenchen.de/sonar-rpc-client
   stadtbezirk:
     rollen:
       BEZIRK_01_ALTSTADT_LEHEL: [SB_Mitte]
