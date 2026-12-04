@@ -16,6 +16,7 @@
     </v-card-title>
     <v-card-text>
       <adresse-fields
+        :disabled-fields="disabledFields"
         :id-prefix="idPrefix"
         :model-value="adresse"
       />
@@ -56,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import type { Adresse } from "@/types/common/Adresse";
 import type { ProjektAdresseForm } from "@/types/projekt/ProjektAdresseForm";
 
 import { mdiDelete } from "@mdi/js";
@@ -69,6 +71,7 @@ import { requiredRule } from "@/util/validationRules";
 const adresse = defineModel<ProjektAdresseForm>({ required: true });
 
 const props = defineProps<{
+  disabledFields?: readonly (keyof Adresse)[];
   idPrefix: string;
   position: number;
   removable: boolean;
