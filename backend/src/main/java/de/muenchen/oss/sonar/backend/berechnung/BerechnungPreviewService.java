@@ -8,7 +8,6 @@ import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungslauf;
 import de.muenchen.oss.sonar.backend.berechnung.domain.BerechnungslaufService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.security.AuthUtils;
-import java.time.LocalDate;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,18 +17,19 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class BerechnungService {
+public class BerechnungPreviewService {
 
     private final ProjektService projektService;
     private final AbrechnungService abrechnungService;
 
     @Transactional(readOnly = true)
-    public Berechnungsergebnis previewBerechnungOfSavedAbrechnung(final UUID projektId, final UUID abrechnungId, final LocalDate berechnungsdatum) {
+    public Berechnungsergebnis previewBerechnungOfSavedAbrechnung(final UUID projektId, final UUID abrechnungId) {
 
+        final Abrechnung abrechnung = abrechnungService.getAbrechnung(projektId, abrechnungId);
         final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
                 projektService.getProjekt(projektId),
-                abrechnungService.getAbrechnung(projektId, abrechnungId),
-                berechnungsdatum,
+                abrechnung,
+                abrechnung.zeitraumBis(),
                 null,
                 AuthUtils.getUsername());
 
@@ -42,12 +42,12 @@ public class BerechnungService {
     }
 
     @Transactional(readOnly = true)
-    public Berechnungsergebnis previewBerechnungOfUnsavedAbrechnung(final Abrechnung abrechnung, final LocalDate berechnungsdatum) {
+    public Berechnungsergebnis previewBerechnungOfUnsavedAbrechnung(final Abrechnung abrechnung) {
 
         final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
                 projektService.getProjekt(abrechnung.projektId()),
                 abrechnungService.resolvePreexistingNutzungsobjekte(abrechnung),
-                berechnungsdatum,
+                abrechnung.zeitraumBis(),
                 null,
                 AuthUtils.getUsername());
 

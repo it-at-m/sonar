@@ -40,22 +40,23 @@
         >
           Abbrechen
         </v-btn>
-        <berechnung-durchfuehren-dialog
+        <berechnung-durchfuehren-button
           :projekt-id="projektId"
           :unsaved-abrechnung="abrechnung"
         >
-          <template #activator="{ open }">
+          <template #activator="{ calculate, calculating }">
             <v-btn
               class="mr-2"
               :disabled="saving"
+              :loading="calculating"
               :prepend-icon="mdiCalculator"
               variant="text"
-              @click="openBerechnung(open)"
+              @click="calculateBerechnung(calculate)"
             >
               Berechnen
             </v-btn>
           </template>
-        </berechnung-durchfuehren-dialog>
+        </berechnung-durchfuehren-button>
         <v-btn
           color="primary"
           :loading="saving"
@@ -91,7 +92,7 @@ import {
   ResponseError,
 } from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
-import BerechnungDurchfuehrenDialog from "@/components/berechnung/BerechnungDurchfuehrenDialog.vue";
+import BerechnungDurchfuehrenButton from "@/components/berechnung/BerechnungDurchfuehrenButton.vue";
 import YesNoDialog from "@/components/common/YesNoDialog.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
 import { useSaveLeave } from "@/composables/saveLeave";
@@ -229,9 +230,11 @@ async function save(): Promise<void> {
   }
 }
 
-async function openBerechnung(open: () => void): Promise<void> {
+async function calculateBerechnung(
+  calculate: () => Promise<void>
+): Promise<void> {
   if (await validateForm()) {
-    open();
+    await calculate();
   }
 }
 

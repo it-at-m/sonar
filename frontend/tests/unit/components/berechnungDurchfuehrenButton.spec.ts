@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
 import { AbrechnungRequestDTOAbrechnungsArtEnum } from "@/api/generated/sonar-backend";
-import BerechnungDurchfuehrenDialog from "@/components/berechnung/BerechnungDurchfuehrenDialog.vue";
+import BerechnungDurchfuehrenButton from "@/components/berechnung/BerechnungDurchfuehrenButton.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
 import vuetify from "@/plugins/vuetify";
 import { useSnackbarStore } from "@/stores/snackbar";
@@ -87,8 +87,8 @@ function itemAt<T>(items: readonly T[], index = 0): T {
   return item;
 }
 
-function mountDialog() {
-  return mount(BerechnungDurchfuehrenDialog, {
+function mountButton() {
+  return mount(BerechnungDurchfuehrenButton, {
     props: {
       abrechnungId: ABRECHNUNG_ID,
       geschaeftspartnerId: GESCHAEFTSPARTNER_ID,
@@ -104,17 +104,28 @@ function mountDialog() {
   });
 }
 
-function mountDialogWithActivator(unsavedAbrechnung: AbrechnungForm) {
-  return mount(BerechnungDurchfuehrenDialog, {
+function mountButtonWithActivator(unsavedAbrechnung: AbrechnungForm) {
+  return mount(BerechnungDurchfuehrenButton, {
     props: {
       projektId: PROJEKT_ID,
       unsavedAbrechnung,
     },
     slots: {
-      activator: ({ open }: { open: () => void }) =>
+      activator: ({
+        calculate,
+        calculating,
+      }: {
+        calculate: () => Promise<void>;
+        calculating: boolean;
+      }) =>
         h(
           "button",
-          { id: "berechnen", type: "button", onClick: open },
+          {
+            id: "berechnen",
+            type: "button",
+            "data-calculating": String(calculating),
+            onClick: calculate,
+          },
           "Berechnen"
         ),
     },
@@ -128,12 +139,13 @@ function mountDialogWithActivator(unsavedAbrechnung: AbrechnungForm) {
   });
 }
 
-function isOpen(wrapper: ReturnType<typeof mountDialog>): boolean {
-  return wrapper.findComponent({ name: "VDialog" }).props("modelValue");
+function isErgebnisOpen(wrapper: ReturnType<typeof mountButton>): boolean {
+  const ergebnisDialog = wrapper.findComponent({ name: "VDialog" });
+  return ergebnisDialog.exists() && ergebnisDialog.props("modelValue");
 }
 
-async function openDialog(
-  wrapper: ReturnType<typeof mountDialog>
+async function clickButton(
+  wrapper: ReturnType<typeof mountButton>
 ): Promise<void> {
   await wrapper
     .find('[aria-label*="Berechnung der Abrechnung"]')
@@ -141,48 +153,15 @@ async function openDialog(
   await flushPromises();
 }
 
-async function openDialogThroughActivator(
-  wrapper: ReturnType<typeof mountDialogWithActivator>
+async function clickActivator(
+  wrapper: ReturnType<typeof mountButtonWithActivator>
 ): Promise<void> {
   await wrapper.find("#berechnen").trigger("click");
   await flushPromises();
 }
 
-function abrechnungsdatumInput(): HTMLInputElement {
-  return document.querySelector(
-    "#berechnung-abrechnungsdatum"
-  ) as HTMLInputElement;
-}
-
-async function fillAbrechnungsdatum(
-  wrapper: ReturnType<typeof mountDialog>,
-  datum: Date | null
-): Promise<void> {
-  await wrapper
-    .findComponent({ name: "VDateInput" })
-    .vm.$emit("update:modelValue", datum);
-  await flushPromises();
-}
-
-async function submit(): Promise<void> {
-  const form = document.querySelector("form") as HTMLFormElement;
-  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  await flushPromises();
-}
-
 async function showTab(selector: string): Promise<void> {
   document.querySelector<HTMLElement>(selector)?.click();
-  await flushPromises();
-}
-
-function abbrechenButton(): HTMLButtonElement | undefined {
-  return [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-    (button) => button.textContent?.includes("Abbrechen")
-  );
-}
-
-async function cancel(): Promise<void> {
-  abbrechenButton()?.click();
   await flushPromises();
 }
 
@@ -192,7 +171,7 @@ async function closeErgebnis(): Promise<void> {
   await flushPromises();
 }
 
-describe("BerechnungDurchfuehrenDialog.vue", () => {
+describe("BerechnungDurchfuehrenButton.vue", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "ResizeObserver",
@@ -211,94 +190,45 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     });
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 8, 30, 1, 30));
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
   });
 
   it("givenMount_thenShowOnlyTheButton", () => {
-    stubFetch();
-    const wrapper = mountDialog();
+    const fetchSpy = stubFetch();
+    const wrapper = mountButton();
 
     expect(
       wrapper
         .find('[aria-label*="Berechnung der Abrechnung"]')
         .attributes("aria-label")
     ).toBe("Berechnung der Abrechnung 1000000001 erstellen");
-    expect(isOpen(wrapper)).toBe(false);
-    expect(abrechnungsdatumInput()).toBeNull();
+    expect(isErgebnisOpen(wrapper)).toBe(false);
+    expect(previewUrl(fetchSpy)).toBeUndefined();
   });
 
-  it("givenClickedButton_thenAskForTheAbrechnungsdatum", async () => {
-    stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-
-    expect(isOpen(wrapper)).toBe(true);
-    expect(document.body.textContent).toContain("Berechnung erstellen");
-    expect(abrechnungsdatumInput()).not.toBeNull();
-  });
-
-  it("givenOpenedDialog_thenOfferTodayAsAbrechnungsdatum", async () => {
-    stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-
-    expect(abrechnungsdatumInput().value).toBe("30.09.2026");
-  });
-
-  it("givenAPickedAbrechnungsdatum_thenKeepItAnIsoDate", async () => {
-    stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-
-    expect(
-      wrapper.findComponent({ name: "VDateInput" }).props("modelValue")
-    ).toBe("2026-03-31");
-  });
-
-  it("givenEnteredAbrechnungsdatum_thenRequestThePreviewForThatDay", async () => {
+  it("givenClickedButton_thenRequestThePreviewWithoutAnAbrechnungsdatum", async () => {
     const fetchSpy = stubFetch();
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
 
     expect(previewUrl(fetchSpy)).toContain(
       `/projekt/${PROJEKT_ID}/abrechnung/${ABRECHNUNG_ID}/berechnung/preview`
     );
-    expect(previewUrl(fetchSpy)).toContain("berechnungsdatum=2026-03-31");
-  });
-
-  it("givenEnteredAbrechnungsdatum_thenCloseTheDialog", async () => {
-    stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
-
-    expect(isOpen(wrapper)).toBe(false);
+    expect(previewUrl(fetchSpy)).not.toContain("berechnungsdatum");
   });
 
   it("givenAPreview_thenShowTheErgebnisStartingOnTheKontrolldaten", async () => {
     stubFetch();
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
 
+    expect(isErgebnisOpen(wrapper)).toBe(true);
     expect(document.body.textContent).toContain("Ergebnis der Berechnung");
     expect(document.body.textContent).toContain("Projekt: P-0001");
     expect(document.body.textContent).toContain(
@@ -308,11 +238,9 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
 
   it("givenTheZusammenfassungTab_thenShowTheZusammenfassung", async () => {
     stubFetch();
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
     await showTab("#ergebnis-tab-zusammenfassung");
 
     expect(document.body.textContent).toContain(
@@ -322,11 +250,9 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
 
   it("givenTheBerechnungslogTab_thenShowTheGesamtgebuehren", async () => {
     stubFetch();
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
     await showTab("#ergebnis-tab-berechnungslog");
 
     expect(document.body.textContent).toContain(
@@ -336,28 +262,24 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
 
   it("givenTheBescheiddatenTab_thenShowTheGebuehrenInEuro", async () => {
     stubFetch();
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
     await showTab("#ergebnis-tab-bescheiddaten");
 
     expect(document.body.textContent).toContain("225,00 €");
   });
 
-  it("givenAFailingPreview_thenReportItAndKeepTheDialogOpen", async () => {
+  it("givenAFailingPreview_thenReportItWithoutShowingAnErgebnis", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
 
     expect(useSnackbarStore().queue[0]?.text).toBe(
       "Die Berechnung konnte nicht durchgeführt werden."
     );
-    expect(isOpen(wrapper)).toBe(true);
+    expect(isErgebnisOpen(wrapper)).toBe(false);
   });
 
   it("givenAnUnknownAbrechnung_thenReportItAsNotFound", async () => {
@@ -365,11 +287,9 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
       "fetch",
       vi.fn().mockResolvedValue(new Response("", { status: 404 }))
     );
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
 
     expect(useSnackbarStore().queue[0]?.text).toBe(
       "Die Abrechnung wurde nicht gefunden."
@@ -381,53 +301,16 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
       "fetch",
       vi.fn().mockResolvedValue(new Response("", { status: 403 }))
     );
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
 
     expect(useSnackbarStore().queue[0]?.text).toBe(
       "Sie sind für den Stadtbezirk dieses Projekts nicht zuständig."
     );
   });
 
-  it("givenMissingAbrechnungsdatum_thenKeepTheDialogOpen", async () => {
-    const fetchSpy = stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, null);
-    await submit();
-
-    expect(isOpen(wrapper)).toBe(true);
-    expect(document.body.textContent).toContain("Pflichtfeld");
-    expect(previewUrl(fetchSpy)).toBeUndefined();
-  });
-
-  it("givenAbbrechen_thenCloseTheDialog", async () => {
-    stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-    await cancel();
-
-    expect(isOpen(wrapper)).toBe(false);
-  });
-
-  it("givenReopenedDialog_thenStartOnTodayAgain", async () => {
-    stubFetch();
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await cancel();
-    await openDialog(wrapper);
-
-    expect(abrechnungsdatumInput().value).toBe("30.09.2026");
-  });
-
-  it("givenARunningBerechnung_thenKeepTheDialogOpenUntilItIsDone", async () => {
+  it("givenARunningBerechnung_thenShowTheButtonLoadingUntilItIsDone", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
     stubFetch(
       () =>
@@ -435,25 +318,22 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
           answerPreview = resolve;
         })
     );
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    await clickButton(wrapper);
 
-    expect(wrapper.findComponent({ name: "VDialog" }).props("persistent")).toBe(
-      true
-    );
-    expect(abbrechenButton()?.disabled).toBe(true);
+    expect(wrapper.findComponent({ name: "VBtn" }).props("loading")).toBe(true);
 
     answerPreview(jsonResponse(ERGEBNIS));
     await flushPromises();
 
-    expect(isOpen(wrapper)).toBe(false);
+    expect(wrapper.findComponent({ name: "VBtn" }).props("loading")).toBe(
+      false
+    );
     expect(document.body.textContent).toContain("Ergebnis der Berechnung");
   });
 
-  it("givenASecondSubmitWhileCalculating_thenRequestThePreviewOnlyOnce", async () => {
+  it("givenASecondClickWhileCalculating_thenRequestThePreviewOnlyOnce", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
     const fetchSpy = stubFetch(
       () =>
@@ -461,12 +341,10 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
           answerPreview = resolve;
         })
     );
-    const wrapper = mountDialog();
+    const wrapper = mountButton();
 
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
-    await submit();
+    await clickButton(wrapper);
+    await clickButton(wrapper);
     answerPreview(jsonResponse(ERGEBNIS));
     await flushPromises();
 
@@ -477,38 +355,7 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     ).toHaveLength(1);
   });
 
-  it("givenARejectedAbrechnungsdatum_thenReportItAsInvalid", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response("", { status: 400 }))
-    );
-    const wrapper = mountDialog();
-
-    await openDialog(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
-
-    expect(useSnackbarStore().queue[0]?.text).toBe(
-      "Das Abrechnungsdatum ist ungültig."
-    );
-  });
-
-  it("givenAnActivator_thenOpenTheDialogFromItInsteadOfTheIconButton", async () => {
-    stubFetch();
-    const { abrechnung } = useAbrechnungForm();
-    const wrapper = mountDialogWithActivator(abrechnung.value);
-
-    expect(
-      wrapper.find('[aria-label*="Berechnung der Abrechnung"]').exists()
-    ).toBe(false);
-
-    await openDialogThroughActivator(wrapper);
-
-    expect(isOpen(wrapper)).toBe(true);
-    expect(abrechnungsdatumInput().value).toBe("30.09.2026");
-  });
-
-  it("givenAnUnsavedAbrechnung_thenPostItForThePreviewOfTheEnteredDay", async () => {
+  it("givenAnActivator_thenCalculateFromItInsteadOfTheIconButton", async () => {
     const fetchSpy = stubFetch();
     const { abrechnung } = useAbrechnungForm();
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
@@ -525,20 +372,91 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
-    await submit();
+    expect(
+      wrapper.find('[aria-label*="Berechnung der Abrechnung"]').exists()
+    ).toBe(false);
+
+    await clickActivator(wrapper);
+
+    expect(previewUrl(fetchSpy)).toBeDefined();
+    expect(isErgebnisOpen(wrapper)).toBe(true);
+  });
+
+  it("givenAnActivator_thenTellItWhileTheBerechnungIsRunning", async () => {
+    let answerPreview: (response: Response) => void = () => undefined;
+    stubFetch(
+      () =>
+        new Promise<Response>((resolve) => {
+          answerPreview = resolve;
+        })
+    );
+    const { abrechnung } = useAbrechnungForm();
+    abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
+    abrechnung.value.zeitraumVon = "2026-01-05";
+    abrechnung.value.zeitraumBis = "2026-01-25";
+    abrechnung.value.abrechnungsArt =
+      AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+    nutzungsobjekt.adresse = "Marienplatz";
+    nutzungsobjekt.hausnummerVon = "8";
+    const position = itemAt(nutzungsobjekt.positionen);
+    position.beginn = "2026-01-05";
+    position.ende = "2026-01-25";
+    position.laenge = 12;
+    position.breite = 3;
+    position.flaeche = 36;
+    const wrapper = mountButtonWithActivator(abrechnung.value);
+
+    expect(wrapper.find("#berechnen").attributes("data-calculating")).toBe(
+      "false"
+    );
+
+    await clickActivator(wrapper);
+
+    expect(wrapper.find("#berechnen").attributes("data-calculating")).toBe(
+      "true"
+    );
+
+    answerPreview(jsonResponse(ERGEBNIS));
+    await flushPromises();
+
+    expect(wrapper.find("#berechnen").attributes("data-calculating")).toBe(
+      "false"
+    );
+  });
+
+  it("givenAnUnsavedAbrechnung_thenPostItForThePreview", async () => {
+    const fetchSpy = stubFetch();
+    const { abrechnung } = useAbrechnungForm();
+    abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
+    abrechnung.value.zeitraumVon = "2026-01-05";
+    abrechnung.value.zeitraumBis = "2026-01-25";
+    abrechnung.value.abrechnungsArt =
+      AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+    nutzungsobjekt.adresse = "Marienplatz";
+    nutzungsobjekt.hausnummerVon = "8";
+    const position = itemAt(nutzungsobjekt.positionen);
+    position.beginn = "2026-01-05";
+    position.ende = "2026-01-25";
+    position.laenge = 12;
+    position.breite = 3;
+    position.flaeche = 36;
+    const wrapper = mountButtonWithActivator(abrechnung.value);
+
+    await clickActivator(wrapper);
 
     const [url, init] = lastPreviewRequest(fetchSpy) ?? [];
     expect(url).toContain(
       `/projekt/${PROJEKT_ID}/abrechnung/berechnung/preview`
     );
-    expect(url).toMatch(/berechnungsdatum=2026-03-31(&|$)/);
+    expect(url).not.toContain("berechnungsdatum");
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toMatchObject({
       geschaeftspartnerId: GESCHAEFTSPARTNER_ID,
+      zeitraumBis: "2026-01-25",
       nutzungsobjekte: [
         {
           adresse: "Marienplatz",
@@ -566,10 +484,9 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
 
     expect(document.body.textContent).toContain("Projekt: P-0001");
     expect(document.body.textContent).toContain(
@@ -602,16 +519,55 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
     itemAt(abrechnung.value.nutzungsobjekte).adresse = "Sendlinger Straße";
     await flushPromises();
 
     expect(itemAt(abrechnung.value.nutzungsobjekte).adresse).toBe(
       "Sendlinger Straße"
     );
+    expect(document.body.textContent).toContain(
+      "Marienplatz 8 (Aufschlag: false)"
+    );
+    expect(document.body.textContent).not.toContain("Sendlinger Straße");
+  });
+
+  it("givenAFormChangedWhileThePreviewIsRunning_thenShowTheKontrolldatenOfThePostedForm", async () => {
+    let answerPreview: (response: Response) => void = () => undefined;
+    const fetchSpy = stubFetch(
+      () =>
+        new Promise<Response>((resolve) => {
+          answerPreview = resolve;
+        })
+    );
+    const { abrechnung } = useAbrechnungForm();
+    abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
+    abrechnung.value.zeitraumVon = "2026-01-05";
+    abrechnung.value.zeitraumBis = "2026-01-25";
+    abrechnung.value.abrechnungsArt =
+      AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+    nutzungsobjekt.adresse = "Marienplatz";
+    nutzungsobjekt.hausnummerVon = "8";
+    const position = itemAt(nutzungsobjekt.positionen);
+    position.beginn = "2026-01-05";
+    position.ende = "2026-01-25";
+    position.laenge = 12;
+    position.breite = 3;
+    position.flaeche = 36;
+    const wrapper = mountButtonWithActivator(abrechnung.value);
+
+    await clickActivator(wrapper);
+    itemAt(abrechnung.value.nutzungsobjekte).adresse = "Sendlinger Straße";
+    answerPreview(jsonResponse(ERGEBNIS));
+    await flushPromises();
+
+    const [, init] = lastPreviewRequest(fetchSpy) ?? [];
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      nutzungsobjekte: [{ adresse: "Marienplatz", hausnummerVon: "8" }],
+    });
     expect(document.body.textContent).toContain(
       "Marienplatz 8 (Aufschlag: false)"
     );
@@ -635,14 +591,12 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
     await closeErgebnis();
     itemAt(abrechnung.value.nutzungsobjekte).adresse = "Sendlinger Straße";
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
 
     const [, init] = lastPreviewRequest(fetchSpy) ?? [];
     expect(JSON.parse(String(init?.body))).toMatchObject({
@@ -674,15 +628,14 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
 
     expect(useSnackbarStore().queue[0]?.text).toBe(
       "Die Berechnung konnte nicht durchgeführt werden. Bitte prüfen Sie Ihre Eingaben."
     );
-    expect(isOpen(wrapper)).toBe(true);
+    expect(isErgebnisOpen(wrapper)).toBe(false);
   });
 
   it("givenAnUnknownProjektOrNutzungsobjekt_thenReportItAsNotFound", async () => {
@@ -705,10 +658,9 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
 
     expect(useSnackbarStore().queue[0]?.text).toBe(
       "Das Projekt oder ein übernommenes Nutzungsobjekt wurde nicht gefunden."
@@ -735,10 +687,9 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
     position.laenge = 12;
     position.breite = 3;
     position.flaeche = 36;
-    const wrapper = mountDialogWithActivator(abrechnung.value);
+    const wrapper = mountButtonWithActivator(abrechnung.value);
 
-    await openDialogThroughActivator(wrapper);
-    await submit();
+    await clickActivator(wrapper);
 
     expect(useSnackbarStore().queue[0]?.text).toBe(
       "Sie sind für den Stadtbezirk dieses Projekts nicht zuständig."
