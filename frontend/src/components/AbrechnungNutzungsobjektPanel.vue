@@ -58,7 +58,7 @@
               v-for="suggestion in nutzungsobjektSuggestions"
               :key="suggestion.id"
               :subtitle="nutzungTitle(suggestion)"
-              :title="adresseTitle(suggestion)"
+              :title="nutzungsobjektSuggestionTitle(suggestion)"
               @click="applyNutzungsobjektSuggestion(nutzungsobjekt, suggestion)"
             />
           </v-list>
@@ -79,7 +79,7 @@
         v-if="nutzungsobjekt.uebernahme && !readonly"
         class="mb-4"
         density="compact"
-        :text="UEBERNAHME_HINWEISE[nutzungsobjekt.uebernahme.quelle]"
+        :text="uebernahmeHinweis(nutzungsobjekt.uebernahme)"
         type="info"
         variant="tonal"
       />
@@ -160,7 +160,10 @@ import AbrechnungMastenTable from "@/components/AbrechnungMastenTable.vue";
 import AbrechnungPositionenTable from "@/components/AbrechnungPositionenTable.vue";
 import AdresseFields from "@/components/common/AdresseFields.vue";
 import UnerlaubteNutzungFields from "@/components/common/UnerlaubteNutzungFields.vue";
-import { applyNutzungsobjektSuggestion } from "@/util/abrechnung/nutzungsobjektSuggestion";
+import {
+  applyNutzungsobjektSuggestion,
+  nutzungsobjektSuggestionTitle,
+} from "@/util/abrechnung/nutzungsobjektSuggestion";
 import { adresseTitle, nutzungTitle } from "@/util/common/adresseLabel";
 import { applyProjektAdresseSuggestion } from "@/util/projekt/projektAdresseSuggestion";
 
@@ -179,14 +182,17 @@ const { nutzungsobjektSuggestions = [], readonly = false } = defineProps<{
 
 const emit = defineEmits<{ remove: [] }>();
 
-const UEBERNAHME_HINWEISE: Record<Uebernahme["quelle"], string> = {
-  PROJEKT:
-    "Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die unerlaubte Nutzung, die Positionen und die Masten gehören zu dieser Abrechnung.",
-  NUTZUNGSOBJEKT:
-    "Das Nutzungsobjekt gehört auch zu anderen Abrechnungen. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.",
-};
-
 const uebernommen = computed(() => nutzungsobjekt.value.uebernahme !== null);
+
+function uebernahmeHinweis(uebernahme: Uebernahme): string {
+  if (uebernahme.quelle === "PROJEKT") {
+    return "Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die unerlaubte Nutzung, die Positionen und die Masten gehören zu dieser Abrechnung.";
+  }
+  if (uebernahme.vorgaengerProjektnummer) {
+    return `Das Nutzungsobjekt stammt aus dem Vorgängerprojekt ${uebernahme.vorgaengerProjektnummer}. Die Berechnung zählt das Alter seiner Flächen weiter. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.`;
+  }
+  return "Das Nutzungsobjekt gehört auch zu anderen Abrechnungen. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.";
+}
 
 const nutzungsobjektUebernommen = computed(
   () => nutzungsobjekt.value.uebernahme?.quelle === "NUTZUNGSOBJEKT"

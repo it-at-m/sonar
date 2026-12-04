@@ -76,9 +76,18 @@ function projektzeile(projekt: ProjektResponseDTO | undefined): string {
   if (projekt === undefined) {
     return "Projekt: konnte nicht geladen werden";
   }
-  return isFilled(projekt.projektnummer)
+  const zeile = isFilled(projekt.projektnummer)
     ? `Projekt: ${projekt.projektnummer}`
     : "Projekt: ohne Nummer";
+  const vorgaenger = vorgaengerProjektnummern(projekt);
+  return vorgaenger ? `${zeile}, Vorgängerprojekte: ${vorgaenger}` : zeile;
+}
+
+function vorgaengerProjektnummern(projekt: ProjektResponseDTO): string {
+  return (projekt.vorgaengerProjekte ?? [])
+    .map((vorgaengerProjekt) => vorgaengerProjekt.projektnummer)
+    .filter(Boolean)
+    .join(", ");
 }
 
 function geschaeftspartnerzeile(kontrolldaten: Kontrolldaten): string {

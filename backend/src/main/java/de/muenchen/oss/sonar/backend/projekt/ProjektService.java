@@ -10,6 +10,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -29,6 +30,7 @@ public class ProjektService {
 
     private final ProjektRepository projektRepository;
     private final ProjektEntityMapper projektEntityMapper;
+    private final VorgaengerService vorgaengerService;
     private final StadtbezirkService stadtbezirkService;
     private final ProjektZugriffService projektZugriffService;
 
@@ -41,19 +43,17 @@ public class ProjektService {
         final Sort sort = resolveSortWithInputOrDefaults(sortBy, direction);
         log.info("Get Projekte at Page {} with a PageSize of {} matching {} ordered by {}", pageNumber, pageSize, filter, sort);
         final Pageable pageRequest = PageRequest.of(pageNumber, pageSize, sort);
-        return projektRepository
-                .findAll(ProjektSpecifications.matching(filter), pageRequest)
-                .map(projektEntityMapper::toProjekt);
+        final Page<ProjektEntity> projektEntities = projektRepository.findAll(ProjektSpecifications.matching(filter), pageRequest);
+        return new PageImpl<>(vorgaengerService.toProjekte(projektEntities.getContent()), pageRequest, projektEntities.getTotalElements());
     }
 
     @Transactional(readOnly = true)
     public Projekt getProjekt(final UUID projektId) {
         log.info("Get Projekt {}", projektId);
         projektZugriffService.checkZugriffOnProjekt(projektId);
-        return projektRepository
-                .findById(projektId)
-                .map(projektEntityMapper::toProjekt)
+        final ProjektEntity projektEntity = projektRepository.findById(projektId)
                 .orElseThrow(() -> new NotFoundException(String.format(MSG_NOT_FOUND, projektId)));
+        return vorgaengerService.toProjekt(projektEntity);
     }
 
     @Transactional
@@ -61,7 +61,7 @@ public class ProjektService {
         projektZugriffService.checkZugriffOnStadtbezirk(projekt.stadtbezirk());
         final ProjektEntity projektEntity = projektEntityMapper.toEntity(projekt);
         log.debug("Create Projekt {}", projektEntity);
-        return projektEntityMapper.toProjekt(projektRepository.save(projektEntity));
+        return vorgaengerService.toProjekt(projektRepository.save(projektEntity));
     }
 
     private Sort resolveSortWithInputOrDefaults(final ProjektSortBy sortBy, final Sort.Direction direction) {
