@@ -16,7 +16,7 @@ public final class UeberspannungsadressabrechnungService {
     public static Ueberspannungsadressabrechnung berechne(final Ueberspannungsadresse adresse) {
 
         if (adresse.letzterMonat() == 0) {
-            return new Ueberspannungsadressabrechnung(adresse.adressbezeichnung(),
+            return new Ueberspannungsadressabrechnung(adresse.nutzungsobjektId(), adresse.adressbezeichnung(),
                     Ueberspannungstext.protokoll(adresse, List.of(), BigDecimal.ZERO), BigDecimal.ZERO,
                     List.of(abschnittOhneMonat()));
         }
@@ -33,7 +33,7 @@ public final class UeberspannungsadressabrechnungService {
 
         final BigDecimal gebuehr = summe(monate);
 
-        return new Ueberspannungsadressabrechnung(adresse.adressbezeichnung(),
+        return new Ueberspannungsadressabrechnung(adresse.nutzungsobjektId(), adresse.adressbezeichnung(),
                 Ueberspannungstext.protokoll(adresse, monate, gebuehr), gebuehr, abschnitte);
     }
 
@@ -41,17 +41,25 @@ public final class UeberspannungsadressabrechnungService {
 
         final Ueberspannungsmonat letzterMonat = monate.get(abschnitt.bis() - 1);
 
+        final List<BescheiddatenUeberspannung.Posten> posten = letzterMonat.posten().stream()
+                .map(mastposten -> new BescheiddatenUeberspannung.Posten(
+                        mastposten.mastzahlstufe(),
+                        mastposten.mastzeitindex(),
+                        mastposten.gebuehr().multiply(BigDecimal.valueOf(abschnitt.dauer()))))
+                .toList();
+
         return new BescheiddatenUeberspannung(
                 abschnitt.von(),
                 abschnitt.bis(),
                 abschnitt.dauer(),
                 abschnitt.grund(),
                 Ueberspannungstext.bescheidzeile(letzterMonat, abschnitt.dauer()),
-                summe(monate.subList(abschnitt.von() - 1, abschnitt.bis())));
+                summe(monate.subList(abschnitt.von() - 1, abschnitt.bis())),
+                posten);
     }
 
     private static BescheiddatenUeberspannung abschnittOhneMonat() {
-        return new BescheiddatenUeberspannung(1, 0, 0, "", "", BigDecimal.ZERO);
+        return new BescheiddatenUeberspannung(1, 0, 0, "", "", BigDecimal.ZERO, List.of());
     }
 
     private static BigDecimal summe(final List<Ueberspannungsmonat> monate) {

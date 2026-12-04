@@ -24,8 +24,8 @@ class MassnahmezeitraumServiceTest {
             final Mast mast = new Mast(1, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 5, 31), 1);
 
             final Massnahmezeitraum zeitraum = MassnahmezeitraumService.berechne(
-                    List.of(new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 1)),
-                    List.of(new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 3)));
+                    List.of(new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 1)),
+                    List.of(new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 3)));
 
             assertThat(zeitraum.beginn()).isEqualTo(LocalDate.of(2026, 1, 1));
         }
@@ -37,8 +37,8 @@ class MassnahmezeitraumServiceTest {
             final Mast mast = new Mast(1, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 5, 31), 1);
 
             final Massnahmezeitraum zeitraum = MassnahmezeitraumService.berechne(
-                    List.of(new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 1)),
-                    List.of(new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 3)));
+                    List.of(new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 1)),
+                    List.of(new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 3)));
 
             assertThat(zeitraum.ende()).isEqualTo(LocalDate.of(2026, 5, 31));
         }
@@ -51,8 +51,8 @@ class MassnahmezeitraumServiceTest {
                     1, new BigDecimal("20"), new BigDecimal("20"));
 
             final Massnahmezeitraum zeitraum = MassnahmezeitraumService.berechne(
-                    List.of(new Flaechenadresse("Marienplatz 8", false, List.of(kurz), 1),
-                            new Flaechenadresse("Sendlinger Straße 1", false, List.of(lang), 5)),
+                    List.of(new Flaechenadresse(null, "Marienplatz 8", false, List.of(kurz), 1),
+                            new Flaechenadresse(null, "Sendlinger Straße 1", false, List.of(lang), 5)),
                     List.of());
 
             assertThat(zeitraum.anzahlWochen()).isEqualTo(5);
@@ -63,7 +63,7 @@ class MassnahmezeitraumServiceTest {
             final Mast mast = new Mast(1, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 5, 31), 1);
 
             final Massnahmezeitraum zeitraum = MassnahmezeitraumService.berechne(
-                    List.of(), List.of(new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 3)));
+                    List.of(), List.of(new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 3)));
 
             assertThat(zeitraum.anzahlWochen()).isZero();
             assertThat(zeitraum.beginn()).isEqualTo(LocalDate.of(2026, 3, 1));

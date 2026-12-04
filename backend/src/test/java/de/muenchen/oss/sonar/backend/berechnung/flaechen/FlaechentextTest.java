@@ -25,7 +25,7 @@ class FlaechentextTest {
             void givenAdresseWithOneFlaeche_thenWriteTheWholeBlock() {
                 final Flaeche flaeche = new Flaeche("Position 1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 15), 1,
                         new BigDecimal("100"), new BigDecimal("100"));
-                final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 3);
+                final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 3);
 
                 assertThat(Flaechentext.zusammenfassung(adresse)).isEqualTo(
                         "Marienplatz 8" + NEWLINE
@@ -44,7 +44,7 @@ class FlaechentextTest {
             void givenAdresseWithAufschlag_thenSaySo() {
                 final Flaeche flaeche = new Flaeche("Position 1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 15), 1,
                         new BigDecimal("100"), new BigDecimal("100"));
-                final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", true, List.of(flaeche), 3);
+                final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", true, List.of(flaeche), 3);
 
                 assertThat(Flaechentext.zusammenfassung(adresse)).contains("   50%-Aufschlag : true");
             }
@@ -53,7 +53,7 @@ class FlaechentextTest {
             void givenAdresseWhoseFlaecheIsOutsideTheAbrechnungszeitraum_thenSaySoInsteadOfTheBlock() {
                 final Flaeche flaeche = new Flaeche("Position 1", LocalDate.of(2026, 2, 1), LocalDate.of(2026, 1, 15), 5,
                         new BigDecimal("100"), new BigDecimal("100"));
-                final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 2);
+                final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 2);
 
                 assertThat(Flaechentext.zusammenfassung(adresse)).isEqualTo(
                         "Marienplatz 8" + NEWLINE
@@ -63,7 +63,7 @@ class FlaechentextTest {
 
             @Test
             void givenAdresseWithoutFlaeche_thenSaySoInsteadOfTheBlock() {
-                final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(), 0);
+                final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(), 0);
 
                 assertThat(Flaechentext.zusammenfassung(adresse)).isEqualTo(
                         "Marienplatz 8" + NEWLINE
@@ -107,8 +107,8 @@ class FlaechentextTest {
         void givenVerteilungOfSeveralAdressen_thenWriteOneLinePerAdresseAndFlaechenzeitindex() {
             final Flaechenwoche woche = new Flaechenwoche(1, new BigDecimal("150"), STUFE_2,
                     List.of(
-                            new Flaechenverteilung("Marienplatz 8", false, ZEITINDEX_1, new BigDecimal("100"), "Position 1"),
-                            new Flaechenverteilung("Sendlinger Straße 1", true, ZEITINDEX_2, new BigDecimal("50"),
+                            new Flaechenverteilung(null, "Marienplatz 8", false, ZEITINDEX_1, new BigDecimal("100"), "Position 1"),
+                            new Flaechenverteilung(null, "Sendlinger Straße 1", true, ZEITINDEX_2, new BigDecimal("50"),
                                     "Position 1, Position 2")),
                     List.of(), "");
 
@@ -165,7 +165,7 @@ class FlaechentextTest {
         @Test
         void givenFlaechenabrechnung_thenWriteOneBlockPerWocheAndTheGesamtgebuehr() {
             final Flaechenwoche woche = new Flaechenwoche(1, new BigDecimal("100"), STUFE_2,
-                    List.of(new Flaechenverteilung("Marienplatz 8", false, ZEITINDEX_1, new BigDecimal("100"), "Position 1")),
+                    List.of(new Flaechenverteilung(null, "Marienplatz 8", false, ZEITINDEX_1, new BigDecimal("100"), "Position 1")),
                     List.of(new Gebuehrenposten(STUFE_2, false, ZEITINDEX_1, new BigDecimal("100"))), "");
             final Flaechenabrechnung flaechen = new Flaechenabrechnung(List.of(woche), List.of(), new BigDecimal("150.00"));
 
@@ -184,7 +184,7 @@ class FlaechentextTest {
         @Test
         void givenPostenWithoutGebuehr_thenLeaveItOut() {
             final Flaechenwoche woche = new Flaechenwoche(1, new BigDecimal("100"), STUFE_2,
-                    List.of(new Flaechenverteilung("Marienplatz 8", false, ZEITINDEX_1, new BigDecimal("100"), "Position 1")),
+                    List.of(new Flaechenverteilung(null, "Marienplatz 8", false, ZEITINDEX_1, new BigDecimal("100"), "Position 1")),
                     List.of(
                             new Gebuehrenposten(STUFE_2, false, ZEITINDEX_1, new BigDecimal("100")),
                             new Gebuehrenposten(STUFE_2, false, ZEITINDEX_2, BigDecimal.ZERO)),

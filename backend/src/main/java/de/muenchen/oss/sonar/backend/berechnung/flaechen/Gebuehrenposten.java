@@ -16,6 +16,10 @@ public record Gebuehrenposten(
         Flaechenzeitindex flaechenzeitindex,
         BigDecimal flaecheQm) {
 
+    public boolean includes(final Flaechenverteilung verteilung) {
+        return verteilung.flaechenzeitindex() == flaechenzeitindex && verteilung.isAufschlag50Prozent() == isAufschlag50Prozent;
+    }
+
     /** A started square metre is charged as a whole one. */
     public int roundedFlaecheQm() {
         return flaecheQm.setScale(0, RoundingMode.CEILING).intValueExact();

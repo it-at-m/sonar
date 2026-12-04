@@ -41,6 +41,16 @@ public final class FlaechenabrechnungService {
             berechnung.append(Flaechentext.bescheidzeile(posten, abschnitt.dauer()));
         }
 
+        final List<BescheiddatenFlaeche.Posten> posten = letzteWoche.posten().stream()
+                .map(gebuehrenposten -> new BescheiddatenFlaeche.Posten(
+                        gebuehrenposten.flaechengroessenstufe(),
+                        gebuehrenposten.flaechenzeitindex(),
+                        gebuehrenposten.isAufschlag50Prozent(),
+                        gebuehrenposten.roundedFlaecheQm(),
+                        gebuehrenposten.gebuehrFor(abschnitt.dauer()),
+                        verteilungFor(gebuehrenposten, letzteWoche)))
+                .toList();
+
         return new BescheiddatenFlaeche(
                 abschnitt.von(),
                 abschnitt.bis(),
@@ -49,12 +59,21 @@ public final class FlaechenabrechnungService {
                 abschnitt.grund(),
                 Flaechentext.gebuehrenstufe(letzteWoche),
                 berechnung.toString(),
-                summe(wochen.subList(abschnitt.von() - 1, abschnitt.bis())));
+                summe(wochen.subList(abschnitt.von() - 1, abschnitt.bis())),
+                posten);
+    }
+
+    private static List<BescheiddatenFlaeche.Verteilung> verteilungFor(final Gebuehrenposten posten, final Flaechenwoche woche) {
+        return woche.verteilung().stream()
+                .filter(posten::includes)
+                .map(adressverteilung -> new BescheiddatenFlaeche.Verteilung(adressverteilung.nutzungsobjektId(),
+                        adressverteilung.flaecheQm()))
+                .toList();
     }
 
     private static BescheiddatenFlaeche abschnittOhneWoche() {
         return new BescheiddatenFlaeche(1, 0, 0, "", "",
-                Flaechentext.gebuehrenstufeOhneWoche(), "", BigDecimal.ZERO);
+                Flaechentext.gebuehrenstufeOhneWoche(), "", BigDecimal.ZERO, List.of());
     }
 
     private static BigDecimal summe(final List<Flaechenwoche> wochen) {

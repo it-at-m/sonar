@@ -14,7 +14,7 @@ class UeberspannungsadressabrechnungTest {
         @Test
         void givenNoAbschnitte_thenReturnAnEmptyList() {
             final Ueberspannungsadressabrechnung abrechnung = new Ueberspannungsadressabrechnung(
-                    "Marienplatz 8", "", BigDecimal.ZERO, null);
+                    null, "Marienplatz 8", "", BigDecimal.ZERO, null);
 
             assertThat(abrechnung.abschnitte()).isEmpty();
         }
