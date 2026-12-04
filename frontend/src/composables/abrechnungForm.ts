@@ -6,6 +6,7 @@ import {
   createAbrechnungNutzungsobjekt,
   isAbrechnungNutzungsobjektDirty,
 } from "@/util/abrechnung/abrechnungNutzungsobjektForm";
+import { alignPositionenToZeitraum } from "@/util/abrechnung/abrechnungPositionForm";
 
 export function useAbrechnungForm() {
   const abrechnung = ref<AbrechnungForm>({
@@ -21,6 +22,8 @@ export function useAbrechnungForm() {
 
   const uebernommeneAbrechnung = ref<string | null>(null);
 
+  const zeitraumVonVorgegeben = ref(false);
+
   watch(
     () => abrechnung.value.zustellungsbevollmaechtigterGenutzt,
     (genutzt) => {
@@ -34,6 +37,20 @@ export function useAbrechnungForm() {
   function uebernehmen(form: AbrechnungForm): void {
     abrechnung.value = form;
     uebernommeneAbrechnung.value = JSON.stringify(form);
+  }
+
+  function zeitraumVonVorgeben(zeitraumVon: string): void {
+    const form = abrechnung.value;
+    form.zeitraumVon = zeitraumVon;
+    for (const nutzungsobjekt of form.nutzungsobjekte) {
+      alignPositionenToZeitraum(
+        nutzungsobjekt.positionen,
+        zeitraumVon,
+        form.zeitraumBis
+      );
+    }
+    uebernehmen(form);
+    zeitraumVonVorgegeben.value = true;
   }
 
   /**
@@ -64,5 +81,11 @@ export function useAbrechnungForm() {
     return form.nutzungsobjekte.some(isAbrechnungNutzungsobjektDirty);
   }
 
-  return { abrechnung, isDirty, uebernehmen };
+  return {
+    abrechnung,
+    isDirty,
+    uebernehmen,
+    zeitraumVonVorgeben,
+    zeitraumVonVorgegeben,
+  };
 }

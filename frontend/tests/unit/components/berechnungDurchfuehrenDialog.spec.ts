@@ -38,10 +38,13 @@ function jsonResponse(body: unknown): Response {
   });
 }
 
-function stubFetch(
-  previewResponse: () => Response | Promise<Response> = () =>
-    jsonResponse(ERGEBNIS)
-): ReturnType<typeof vi.fn> {
+function stubFetch({
+  projekt = { projektnummer: "P-0001", adressen: [] },
+  previewResponse = () => jsonResponse(ERGEBNIS),
+}: {
+  projekt?: unknown;
+  previewResponse?: () => Response | Promise<Response>;
+} = {}): ReturnType<typeof vi.fn> {
   const fetchSpy = vi.fn().mockImplementation((url: string) => {
     if (url.includes("/berechnung/preview")) {
       return previewResponse();
@@ -55,7 +58,7 @@ function stubFetch(
         nutzungsobjekte: [],
       });
     }
-    return jsonResponse({ projektnummer: "P-0001", adressen: [] });
+    return jsonResponse(projekt);
   });
   vi.stubGlobal("fetch", fetchSpy);
   return fetchSpy;
@@ -301,8 +304,38 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
 
     expect(document.body.textContent).toContain("Ergebnis der Berechnung");
     expect(document.body.textContent).toContain("Projekt: P-0001");
+    expect(document.body.textContent).not.toContain("Vorgängerprojekte");
     expect(document.body.textContent).toContain(
       "Geschäftspartner: Bau GmbH (1000000001)"
+    );
+  });
+
+  it("givenVorgaengerProjekte_thenNameThemInTheKontrolldaten", async () => {
+    stubFetch({
+      projekt: {
+        projektnummer: "P-0003",
+        adressen: [],
+        vorgaengerProjektId: "123e4567-e89b-12d3-a456-426614174012",
+        vorgaengerProjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174011",
+            projektnummer: "P-0001",
+          },
+          {
+            id: "123e4567-e89b-12d3-a456-426614174012",
+            projektnummer: "P-0002",
+          },
+        ],
+      },
+    });
+    const wrapper = mountDialog();
+
+    await openDialog(wrapper);
+    await fillAbrechnungsdatum(wrapper, new Date(2026, 2, 31));
+    await submit();
+
+    expect(document.body.textContent).toContain(
+      "Projekt: P-0003, Vorgängerprojekte: P-0001, P-0002"
     );
   });
 
@@ -429,12 +462,12 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
 
   it("givenARunningBerechnung_thenKeepTheDialogOpenUntilItIsDone", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
-    stubFetch(
-      () =>
+    stubFetch({
+      previewResponse: () =>
         new Promise<Response>((resolve) => {
           answerPreview = resolve;
-        })
-    );
+        }),
+    });
     const wrapper = mountDialog();
 
     await openDialog(wrapper);
@@ -455,12 +488,12 @@ describe("BerechnungDurchfuehrenDialog.vue", () => {
 
   it("givenASecondSubmitWhileCalculating_thenRequestThePreviewOnlyOnce", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
-    const fetchSpy = stubFetch(
-      () =>
+    const fetchSpy = stubFetch({
+      previewResponse: () =>
         new Promise<Response>((resolve) => {
           answerPreview = resolve;
-        })
-    );
+        }),
+    });
     const wrapper = mountDialog();
 
     await openDialog(wrapper);

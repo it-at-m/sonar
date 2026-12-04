@@ -92,6 +92,105 @@ paths:
           description: OK
       security:
       - bearerAuth: []
+  /projekt/{projektId}/vorgaenger:
+    put:
+      tags:
+      - projekt-controller
+      summary: Link a Projekt behind another Projekt.
+      description: |-
+        Link a Projekt behind another Projekt.
+         Linked Projekte follow each other, and the Berechnung of a Projekt counts all its Vorgaenger as
+         if they and the Projekt were one. Only an unlinked Projekt can get a Vorgaenger, and only a
+         Projekt without Nachfolger can be that Vorgaenger, so linked Projekte stay a straight line.
+      operationId: updateVorgaengerProjekt
+      parameters:
+      - name: projektId
+        in: path
+        description: the UUID of the Projekt that gets the Vorgaenger
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        description: the Projekt it follows
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VorgaengerProjektRequestDTO"
+        required: true
+      responses:
+        "400":
+          description: the Vorgaenger is missing or is the Projekt itself
+        "404":
+          description: the Projekt or the Vorgaenger does not exist
+        "409":
+          description: "the Projekt is already linked, or the Vorgaenger has a Nachfolger"
+        "200":
+          description: the Projekt with its linked Projekte as a DTO
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjektResponseDTO"
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - projekt-controller
+      summary: Release a Projekt from its Vorgaenger.
+      description: |-
+        Release a Projekt from its Vorgaenger.
+         Only a Projekt without Nachfolger can be released, so linked Projekte shrink from their end and
+         never break in two. A Projekt without Vorgaenger stays as it is.
+      operationId: deleteVorgaengerProjekt
+      parameters:
+      - name: projektId
+        in: path
+        description: the UUID of the Projekt to release
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: the Projekt does not exist
+        "409":
+          description: the Projekt has a Nachfolger
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
+  /projekt/{projektId}/verknuepfung-abgelehnt:
+    put:
+      tags:
+      - projekt-controller
+      summary: Decide that a Projekt gets no Vorgaenger.
+      description: |-
+        Decide that a Projekt gets no Vorgaenger.
+         Only an unlinked Projekt can still get a Vorgaenger, so only such a Projekt takes the decision.
+         It holds until the Projekt is put behind a Vorgaenger after all. Other Projekte can still take
+         the Projekt as their Vorgaenger.
+      operationId: updateVerknuepfungAbgelehnt
+      parameters:
+      - name: projektId
+        in: path
+        description: the UUID of the Projekt that gets no Vorgaenger
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: the Projekt does not exist
+        "409":
+          description: the Projekt is already linked
+        "200":
+          description: the Projekt with the decision as a DTO
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjektResponseDTO"
+      security:
+      - bearerAuth: []
   /theEntity:
     get:
       tags:
@@ -162,6 +261,8 @@ paths:
          Only Projekte in a Stadtbezirk assigned to one of the roles of the user are part of the result.
          The optional search criteria are combined with AND and apply to the whole result, not just to
          the requested page. The same holds for the order, which is applied by the database.
+         Each Projekt comes with the Projekte linked to it: its Vorgaenger and its Nachfolger, in the
+         order in which they are linked.
       operationId: getProjekteByPageAndSize
       parameters:
       - name: pageNumber
@@ -368,6 +469,8 @@ paths:
         Create a new Abrechnung for a Projekt.
          Creates the Abrechnung in one call. The end of a Zeitraum must not be before its beginn.
          An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+         The first Abrechnung of a Projekt with a Vorgaenger has to start on the day that
+         GET /projekt/{projektId}/abrechnung/anschluss names.
       operationId: saveAbrechnung
       parameters:
       - name: projektId
@@ -386,11 +489,15 @@ paths:
         required: true
       responses:
         "400":
-          description: the details of the Abrechnung are invalid
+          description: "the details of the Abrechnung are invalid, or it does not\
+            \ start the day after the Vorgaenger stops"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
           description: the Projekt does not exist
+        "409":
+          description: the Projekt has no Abrechnung yet and its Vorgaenger has none
+            either
         "201":
           description: the created Abrechnung as a DTO
           content:
@@ -503,6 +610,10 @@ paths:
          given berechnungsdatum. A Position reaching beyond that date is charged only up to it, and one
          beginning after it is left out. The Zeitraum stored on the Abrechnung does not limit the
          Berechnung, so the berechnungsdatum may fall outside it.
+         The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
+         Together with this Abrechnung they decide the Flächengrößenstufe, the Wochen and the
+         Abrechnungszeitraum. Only this Abrechnung is charged. The Nachfolger of the Projekt do not take
+         part, so a later Projekt never changes the Berechnung of an earlier one.
       operationId: previewBerechnungOfSavedAbrechnung
       parameters:
       - name: projektId
@@ -556,6 +667,10 @@ paths:
          the berechnungsdatum may fall outside it.
          A Nutzungsobjekt sent with the UUID of a stored one keeps its stored details, as it does when
          saving. Only its Positionen and Masten come from the request.
+         The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
+         Together with this Abrechnung they decide the Flächengrößenstufe, the Wochen and the
+         Abrechnungszeitraum. Only this Abrechnung is charged. The Nachfolger of the Projekt do not take
+         part, so a later Projekt never changes the Berechnung of an earlier one.
       operationId: previewBerechnungOfUnsavedAbrechnung
       parameters:
       - name: projektId
@@ -694,7 +809,8 @@ paths:
       summary: Retrieve a single Projekt.
       description: |-
         Retrieve a single Projekt.
-         Fetches the Projekt together with its Adressen.
+         Fetches the Projekt together with its Adressen and the Projekte linked to it: its Vorgaenger
+         and its Nachfolger, in the order in which they are linked.
          A Projekt in a Stadtbezirk assigned to none of the roles of the user is refused.
       operationId: getProjekt
       parameters:
@@ -716,6 +832,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProjektResponseDTO"
+      security:
+      - bearerAuth: []
+  /projekt/{projektId}/vorgaenger-vorschlaege:
+    get:
+      tags:
+      - projekt-controller
+      summary: Retrieve the Projekte that can become the Vorgaenger of a Projekt.
+      description: |-
+        Retrieve the Projekte that can become the Vorgaenger of a Projekt.
+         A Projekt can become the Vorgaenger when it has no Nachfolger and shares an Adresse with the
+         Projekt. Two Projekte share an Adresse when the Art, Adresse, Hausnummern, Flurstueck and
+         Gemarkung of one of their Adressen agree, regardless of case. The highest Projektnummer comes
+         first.
+      operationId: getVorgaengerVorschlaege
+      parameters:
+      - name: projektId
+        in: path
+        description: the UUID of the Projekt that looks for its Vorgaenger
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: the Projekt does not exist
+        "200":
+          description: |-
+            the Projekte that can become its Vorgaenger, each with the Adressen it shares with the
+                     Projekt, represented as DTOs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VorgaengerVorschlagResponseDTO"
       security:
       - bearerAuth: []
   /projekt/{projektId}/abrechnung/{abrechnungId}:
@@ -759,16 +910,20 @@ paths:
     get:
       tags:
       - abrechnung-controller
-      summary: Retrieve the Nutzungsobjekte of a Projekt.
+      summary: Retrieve the Nutzungsobjekte that a new Abrechnung can take over.
       description: |-
-        Retrieve the Nutzungsobjekte of a Projekt.
-         Fetches every Nutzungsobjekt that an Abrechnung of the Projekt bills, each of them once.
-         The order is by Adresse and Flurstueck.
+        Retrieve the Nutzungsobjekte that a new Abrechnung can take over.
+         These are all Nutzungsobjekte that an Abrechnung of the Projekt or of one of its Vorgaenger
+         already bills. Each one appears once, sorted by Adresse and Flurstueck.
+         The field projektnummer is empty when the Projekt bills the Nutzungsobjekt itself. Otherwise it
+         names the Vorgaenger that bills it. When several Vorgaenger do, it names the closest one.
+         Taking a Nutzungsobjekt over instead of entering it again keeps the age of its Flächen in the
+         Berechnung.
       operationId: getNutzungsobjekte
       parameters:
       - name: projektId
         in: path
-        description: the UUID of the Projekt the Nutzungsobjekte belong to
+        description: the UUID of the Projekt the new Abrechnung belongs to
         required: true
         schema:
           type: string
@@ -779,13 +934,50 @@ paths:
         "404":
           description: the Projekt does not exist
         "200":
-          description: the Nutzungsobjekte of the Projekt represented as DTOs
+          description: "the Nutzungsobjekte that can be taken over, represented as\
+            \ DTOs"
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/NutzungsobjektResponseDTO"
+      security:
+      - bearerAuth: []
+  /projekt/{projektId}/abrechnung/anschluss:
+    get:
+      tags:
+      - abrechnung-controller
+      summary: Retrieve whether a new Abrechnung can be created and on which day it
+        has to start.
+      description: |-
+        Retrieve whether a new Abrechnung can be created and on which day it has to start.
+         Only the first Abrechnung of a Projekt with a Vorgaenger is bound to a day. It has to start the
+         day after the last Abrechnung of the Vorgaenger ends. Only the newest version of each Abrechnung
+         counts.
+         As long as the Vorgaenger has no Abrechnung, the Projekt cannot get one either.
+         Every other Abrechnung and every new version may start on any day.
+      operationId: getAbrechnungsanschluss
+      parameters:
+      - name: projektId
+        in: path
+        description: the UUID of the Projekt the new Abrechnung belongs to
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: the Projekt lies outside the Stadtbezirke of the user
+        "404":
+          description: the Projekt does not exist
+        "200":
+          description: "whether an Abrechnung can be created, and the day it has to\
+            \ start, if any"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AbrechnungsanschlussResponseDTO"
       security:
       - bearerAuth: []
   /geschaeftspartner/{geschaeftspartnerId}:
@@ -981,6 +1173,148 @@ components:
           format: uuid
         textAttribute:
           type: string
+    VorgaengerProjektRequestDTO:
+      required:
+      - vorgaengerProjektId
+      type: object
+      properties:
+        vorgaengerProjektId:
+          type: string
+          format: uuid
+    LinkedProjektResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        projektnummer:
+          type: string
+    ProjektAdresseResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        art:
+          type: string
+          enum:
+          - ADRESSE
+          - FLURSTUECK
+        adresse:
+          type: string
+        hausnummerVon:
+          type: string
+        hausnummerBis:
+          type: string
+        flurstueck:
+          type: string
+        gemarkung:
+          type: string
+        nutzungen:
+          type: array
+          items:
+            type: string
+            enum:
+            - AUFZUEGE
+            - AUTOKRAENE
+            - BAGGER
+            - BAUWAGEN
+            - BAUZAUN
+            - CONTAINER
+            - BAUGERUESTE
+            - HAUSKANALANSCHLUSS
+            - KRAENE
+            - MATERIALLAGERUNG
+            - UEBERSPANNUNG
+            - HEBEBUEHNEN
+            - SONSTIGES
+        nutzungSonstiges:
+          type: string
+        unerlaubteNutzungVon:
+          type: string
+          format: date
+        unerlaubteNutzungBis:
+          type: string
+          format: date
+        tageUnerlaubteNutzung:
+          type: integer
+          format: int32
+        anzahlMahnungen:
+          type: integer
+          format: int32
+        sondernutzungErlaubt:
+          type: boolean
+    ProjektResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        projektnummer:
+          type: string
+        stadtbezirk:
+          type: string
+          enum:
+          - BEZIRK_01_ALTSTADT_LEHEL
+          - BEZIRK_02_LUDWIGSVORSTADT_ISARVORSTADT
+          - BEZIRK_03_MAXVORSTADT
+          - BEZIRK_04_SCHWABING_WEST
+          - BEZIRK_05_AU_HAIDHAUSEN
+          - BEZIRK_06_SENDLING
+          - BEZIRK_07_SENDLING_WESTPARK
+          - BEZIRK_08_SCHWANTHALERHOEHE
+          - BEZIRK_09_NEUHAUSEN_NYMPHENBURG
+          - BEZIRK_10_MOOSACH
+          - BEZIRK_11_MILBERTSHOFEN_AM_HART
+          - BEZIRK_12_SCHWABING_FREIMANN
+          - BEZIRK_13_BOGENHAUSEN
+          - BEZIRK_14_BERG_AM_LAIM
+          - BEZIRK_15_TRUDERING_RIEM
+          - BEZIRK_16_RAMERSDORF_PERLACH
+          - BEZIRK_17_OBERGIESING_FASANGARTEN
+          - BEZIRK_18_UNTERGIESING_HARLACHING
+          - BEZIRK_19_THALKIRCHEN_OBERSENDLING_FORSTENRIED_FUERSTENRIED_SOLLN
+          - BEZIRK_20_HADERN
+          - BEZIRK_21_PASING_OBERMENZING
+          - BEZIRK_22_AUBING_LOCHHAUSEN_LANGWIED
+          - BEZIRK_23_ALLACH_UNTERMENZING
+          - BEZIRK_24_FELDMOCHING_HASENBERGL
+          - BEZIRK_25_LAIM
+        abrechnungBeginn:
+          type: string
+          format: date
+        abrechnungEnde:
+          type: string
+          format: date
+        adressen:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjektAdresseResponseDTO"
+        vorgaengerProjektId:
+          type: string
+          format: uuid
+        vorgaengerProjekte:
+          type: array
+          description: |-
+            all Projekte before this one, from the first one to the direct
+                        Vorgaenger
+          items:
+            $ref: "#/components/schemas/LinkedProjektResponseDTO"
+        nachfolgerProjekte:
+          type: array
+          description: "all Projekte after this one, from the direct Nachfolger to\
+            \ the last one"
+          items:
+            $ref: "#/components/schemas/LinkedProjektResponseDTO"
+        verknuepfungAbgelehnt:
+          type: boolean
+          description: whether someone decided that this Projekt gets no Vorgaenger
+        verknuepfungMoeglich:
+          type: boolean
+          description: whether a Projekt sharing an Adresse can become its Vorgaenger
+      description: |-
+        A linked Projekt never has verknuepfungMoeglich, because only an unlinked Projekt can get a
+         Vorgaenger.
     ProjektAdresseRequestDTO:
       required:
       - anzahlMahnungen
@@ -1102,107 +1436,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProjektAdresseRequestDTO"
-    ProjektAdresseResponseDTO:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        art:
-          type: string
-          enum:
-          - ADRESSE
-          - FLURSTUECK
-        adresse:
-          type: string
-        hausnummerVon:
-          type: string
-        hausnummerBis:
-          type: string
-        flurstueck:
-          type: string
-        gemarkung:
-          type: string
-        nutzungen:
-          type: array
-          items:
-            type: string
-            enum:
-            - AUFZUEGE
-            - AUTOKRAENE
-            - BAGGER
-            - BAUWAGEN
-            - BAUZAUN
-            - CONTAINER
-            - BAUGERUESTE
-            - HAUSKANALANSCHLUSS
-            - KRAENE
-            - MATERIALLAGERUNG
-            - UEBERSPANNUNG
-            - HEBEBUEHNEN
-            - SONSTIGES
-        nutzungSonstiges:
-          type: string
-        unerlaubteNutzungVon:
-          type: string
-          format: date
-        unerlaubteNutzungBis:
-          type: string
-          format: date
-        tageUnerlaubteNutzung:
-          type: integer
-          format: int32
-        anzahlMahnungen:
-          type: integer
-          format: int32
-        sondernutzungErlaubt:
-          type: boolean
-    ProjektResponseDTO:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        projektnummer:
-          type: string
-        stadtbezirk:
-          type: string
-          enum:
-          - BEZIRK_01_ALTSTADT_LEHEL
-          - BEZIRK_02_LUDWIGSVORSTADT_ISARVORSTADT
-          - BEZIRK_03_MAXVORSTADT
-          - BEZIRK_04_SCHWABING_WEST
-          - BEZIRK_05_AU_HAIDHAUSEN
-          - BEZIRK_06_SENDLING
-          - BEZIRK_07_SENDLING_WESTPARK
-          - BEZIRK_08_SCHWANTHALERHOEHE
-          - BEZIRK_09_NEUHAUSEN_NYMPHENBURG
-          - BEZIRK_10_MOOSACH
-          - BEZIRK_11_MILBERTSHOFEN_AM_HART
-          - BEZIRK_12_SCHWABING_FREIMANN
-          - BEZIRK_13_BOGENHAUSEN
-          - BEZIRK_14_BERG_AM_LAIM
-          - BEZIRK_15_TRUDERING_RIEM
-          - BEZIRK_16_RAMERSDORF_PERLACH
-          - BEZIRK_17_OBERGIESING_FASANGARTEN
-          - BEZIRK_18_UNTERGIESING_HARLACHING
-          - BEZIRK_19_THALKIRCHEN_OBERSENDLING_FORSTENRIED_FUERSTENRIED_SOLLN
-          - BEZIRK_20_HADERN
-          - BEZIRK_21_PASING_OBERMENZING
-          - BEZIRK_22_AUBING_LOCHHAUSEN_LANGWIED
-          - BEZIRK_23_ALLACH_UNTERMENZING
-          - BEZIRK_24_FELDMOCHING_HASENBERGL
-          - BEZIRK_25_LAIM
-        abrechnungBeginn:
-          type: string
-          format: date
-        abrechnungEnde:
-          type: string
-          format: date
-        adressen:
-          type: array
-          items:
-            $ref: "#/components/schemas/ProjektAdresseResponseDTO"
     AbrechnungMastRequestDTO:
       required:
       - beginn
@@ -1729,6 +1962,18 @@ components:
             $ref: "#/components/schemas/ProjektResponseDTO"
         page:
           $ref: "#/components/schemas/PageMetadata"
+    VorgaengerVorschlagResponseDTO:
+      type: object
+      properties:
+        projekt:
+          $ref: "#/components/schemas/ProjektResponseDTO"
+        gemeinsameAdressen:
+          type: array
+          description: |-
+            the Adressen of that Projekt which the Projekt looking for its
+                        Vorgaenger shares, in the order of that Projekt
+          items:
+            $ref: "#/components/schemas/ProjektAdresseResponseDTO"
     PagedModelAbrechnungResponseDTO:
       required:
       - content
@@ -1804,6 +2049,16 @@ components:
           type: string
         aufschlag50prozent:
           type: boolean
+        projektnummer:
+          type: string
+    AbrechnungsanschlussResponseDTO:
+      type: object
+      properties:
+        anlegenMoeglich:
+          type: boolean
+        zeitraumVon:
+          type: string
+          format: date
     GeschaeftspartnerResponseDTO:
       type: object
       properties:
