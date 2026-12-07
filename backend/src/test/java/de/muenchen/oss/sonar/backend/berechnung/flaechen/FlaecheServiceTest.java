@@ -69,14 +69,28 @@ class FlaecheServiceTest {
         }
 
         @Test
-        void givenFlaecheWithNachkommastellen_thenKeepThem() {
+        void givenFlaecheWithNachkommastellen_thenRoundUpForTheCalculation() {
             final AbrechnungPosition position = new AbrechnungPosition(null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 15),
                     BigDecimal.TEN, BigDecimal.TEN, new BigDecimal("50.50"));
 
             final Flaeche flaeche = FlaecheService.berechne(position, "Position 1", false, LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1),
                     BigDecimal.ZERO);
 
-            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("50.5");
+            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("51");
+            assertThat(flaeche.flaechenaenderung()).hasToString("51");
+            assertThat(position.flaeche()).hasToString("50.50");
+        }
+
+        @Test
+        void givenFractionalGesamtflaechen_thenSubtractTheRoundedValues() {
+            final AbrechnungPosition position = new AbrechnungPosition(null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 15),
+                    BigDecimal.TEN, BigDecimal.TEN, new BigDecimal("79.60"));
+
+            final Flaeche flaeche = FlaecheService.berechne(position, "Position 1", false, LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1),
+                    new BigDecimal("59.50"));
+
+            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("80");
+            assertThat(flaeche.flaechenaenderung()).hasToString("20");
         }
 
         @Test
