@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AbrechnungTable from "@/components/AbrechnungTable.vue";
 import AbrechnungVersionenMenu from "@/components/AbrechnungVersionenMenu.vue";
-import BerechnungDurchfuehrenDialog from "@/components/berechnung/BerechnungDurchfuehrenDialog.vue";
+import BerechnungDurchfuehrenButton from "@/components/berechnung/BerechnungDurchfuehrenButton.vue";
 import vuetify from "@/plugins/vuetify";
 
 const PROJEKT_ID = "123e4567-e89b-12d3-a456-426614174000";
@@ -24,7 +24,7 @@ function mountTable(rows: AbrechnungTableRow[] = []) {
     },
     global: {
       plugins: [vuetify],
-      stubs: { BerechnungDurchfuehrenDialog: true },
+      stubs: { BerechnungDurchfuehrenButton: true },
     },
   });
 }
@@ -55,8 +55,8 @@ function neueVersionIconPath(wrapper: ReturnType<typeof mountTable>) {
   return neueVersionButton(wrapper).find(".v-icon path").attributes("d");
 }
 
-function berechnungDialog(wrapper: ReturnType<typeof mountTable>) {
-  return wrapper.findComponent(BerechnungDurchfuehrenDialog);
+function berechnungButton(wrapper: ReturnType<typeof mountTable>) {
+  return wrapper.findComponent(BerechnungDurchfuehrenButton);
 }
 
 describe("AbrechnungTable.vue", () => {
@@ -406,12 +406,12 @@ describe("AbrechnungTable.vue", () => {
       },
     ]);
 
-    expect(berechnungDialog(wrapper).props("abrechnungId")).toBe(
+    expect(berechnungButton(wrapper).props("abrechnungId")).toBe(
       "123e4567-e89b-12d3-a456-426614174001"
     );
-    expect(berechnungDialog(wrapper).props("geschaeftspartnerId")).toBe(
+    expect(berechnungButton(wrapper).props("geschaeftspartnerId")).toBe(
       "1000000001"
     );
-    expect(berechnungDialog(wrapper).props("projektId")).toBe(PROJEKT_ID);
+    expect(berechnungButton(wrapper).props("projektId")).toBe(PROJEKT_ID);
   });
 });

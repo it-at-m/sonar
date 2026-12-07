@@ -59,7 +59,7 @@
     </template>
 
     <template #[`item.berechnung`]="{ item }">
-      <berechnung-durchfuehren-dialog
+      <berechnung-durchfuehren-button
         v-if="item.id"
         :abrechnung-id="item.id"
         :geschaeftspartner-id="item.geschaeftspartnerId"
@@ -81,7 +81,7 @@ import {
 } from "@mdi/js";
 
 import AbrechnungVersionenMenu from "@/components/AbrechnungVersionenMenu.vue";
-import BerechnungDurchfuehrenDialog from "@/components/berechnung/BerechnungDurchfuehrenDialog.vue";
+import BerechnungDurchfuehrenButton from "@/components/berechnung/BerechnungDurchfuehrenButton.vue";
 
 const HEADERS = [
   { title: "Geschäftspartner:in", key: "geschaeftspartnerId" },

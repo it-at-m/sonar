@@ -607,9 +607,8 @@ paths:
       description: |-
         Calculate an Abrechnung without keeping the result.
          The Berechnung runs on the stored Nutzungsobjekte and Positionen of the Abrechnung, up to the
-         given berechnungsdatum. A Position reaching beyond that date is charged only up to it, and one
-         beginning after it is left out. The Zeitraum stored on the Abrechnung does not limit the
-         Berechnung, so the berechnungsdatum may fall outside it.
+         end of its Zeitraum. A Position reaching beyond that date is charged only up to it, and one
+         beginning after it is left out.
          The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
          Together with this Abrechnung they decide the Flächengrößenstufe, the Wochen and the
          Abrechnungszeitraum. Only this Abrechnung is charged. The Nachfolger of the Projekt do not take
@@ -630,16 +629,7 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: berechnungsdatum
-        in: query
-        description: the last day the Berechnung charges for
-        required: true
-        schema:
-          type: string
-          format: date
       responses:
-        "400":
-          description: the berechnungsdatum is missing or is not a date
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
@@ -662,9 +652,8 @@ paths:
          The body is the same as the one that creates an Abrechnung or its next version, so the result
          can be checked before saving. Nothing is stored.
          The Berechnung runs on the Nutzungsobjekte, Positionen and Masten of the request, up to the
-         given berechnungsdatum. A Position reaching beyond that date is charged only up to it, and one
-         beginning after it is left out. The Zeitraum of the request does not limit the Berechnung, so
-         the berechnungsdatum may fall outside it.
+         end of its Zeitraum. A Position reaching beyond that date is charged only up to it, and one
+         beginning after it is left out.
          A Nutzungsobjekt sent with the UUID of a stored one keeps its stored details, as it does when
          saving. Only its Positionen and Masten come from the request.
          The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
@@ -680,13 +669,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: berechnungsdatum
-        in: query
-        description: the last day the Berechnung charges for
-        required: true
-        schema:
-          type: string
-          format: date
       requestBody:
         description: the details of the Abrechnung to calculate
         content:
@@ -696,8 +678,7 @@ paths:
         required: true
       responses:
         "400":
-          description: "the details of the Abrechnung are invalid, or the berechnungsdatum\
-            \ is missing or is not a date"
+          description: the details of the Abrechnung are invalid
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
