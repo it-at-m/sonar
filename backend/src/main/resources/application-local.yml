@@ -71,7 +71,7 @@ sonar:
       url: http://localhost/geschaeftspartner
       username: local
       password: local
-  spako:
+  spakoo:
     client:
       # The WireMock of the stack, see stack/local-wiremock.
       url: http://localhost:8089

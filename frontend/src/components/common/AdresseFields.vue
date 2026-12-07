@@ -2,7 +2,7 @@
   <v-radio-group
     v-model="adresse.art"
     class="art-group"
-    :disabled="isDisabled('art')"
+    :disabled="disabled || undefined"
     inline
     label="Erfassung als"
     @update:model-value="clearFieldsOfUnselectedArt(adresse)"
@@ -26,7 +26,7 @@
         <v-text-field
           :id="`${idPrefix}-adresse`"
           v-model="adresse.adresse"
-          :disabled="isDisabled('adresse')"
+          :disabled="disabled || undefined"
           label="Adresse"
           maxlength="255"
           :rules="[requiredRule]"
@@ -39,7 +39,7 @@
         <v-text-field
           :id="`${idPrefix}-hausnummer-von`"
           v-model="adresse.hausnummerVon"
-          :disabled="isDisabled('hausnummerVon')"
+          :disabled="disabled || undefined"
           label="Hausnummer von"
           maxlength="20"
           :rules="[requiredRule]"
@@ -52,7 +52,7 @@
         <v-text-field
           :id="`${idPrefix}-hausnummer-bis`"
           v-model="adresse.hausnummerBis"
-          :disabled="isDisabled('hausnummerBis')"
+          :disabled="disabled || undefined"
           hint="Nur bei einer Spanne von Hausnummern"
           label="Hausnummer bis"
           maxlength="20"
@@ -68,7 +68,7 @@
         <v-text-field
           :id="`${idPrefix}-flurstueck`"
           v-model="adresse.flurstueck"
-          :disabled="isDisabled('flurstueck')"
+          :disabled="disabled || undefined"
           label="Flurstück"
           maxlength="255"
           :rules="[requiredRule]"
@@ -81,7 +81,7 @@
         <v-text-field
           :id="`${idPrefix}-gemarkung`"
           v-model="adresse.gemarkung"
-          :disabled="isDisabled('gemarkung')"
+          :disabled="disabled || undefined"
           label="Gemarkung"
           maxlength="255"
           :rules="[requiredRule]"
@@ -99,7 +99,7 @@
         chips
         clearable
         closable-chips
-        :disabled="isDisabled('nutzungen')"
+        :disabled="disabled || undefined"
         :items="NUTZUNG_OPTIONS"
         label="Nutzung"
         multiple
@@ -124,7 +124,7 @@
       <v-text-field
         :id="`${idPrefix}-nutzung-sonstiges`"
         v-model="adresse.nutzungSonstiges"
-        :disabled="isDisabled('nutzungSonstiges')"
+        :disabled="disabled || undefined"
         label="Beschreibung der Nutzung"
         maxlength="255"
       />
@@ -150,15 +150,10 @@ import { requiredRule } from "@/util/validationRules";
 
 const adresse = defineModel<Adresse>({ required: true });
 
-const { disabled = false, disabledFields = [] } = defineProps<{
+const { disabled = false } = defineProps<{
   idPrefix: string;
   disabled?: boolean;
-  disabledFields?: readonly (keyof Adresse)[];
 }>();
-
-function isDisabled(field: keyof Adresse): true | undefined {
-  return disabled || disabledFields.includes(field) || undefined;
-}
 
 const isAdresse = computed(
   () => adresse.value.art === ProjektAdresseRequestDTOArtEnum.ADRESSE

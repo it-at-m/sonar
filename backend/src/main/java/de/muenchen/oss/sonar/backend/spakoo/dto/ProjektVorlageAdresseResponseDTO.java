@@ -1,4 +1,4 @@
-package de.muenchen.oss.sonar.backend.spako.dto;
+package de.muenchen.oss.sonar.backend.spakoo.dto;
 
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
