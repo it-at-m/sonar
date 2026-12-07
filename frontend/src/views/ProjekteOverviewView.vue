@@ -22,6 +22,14 @@
       :total-projekte="totalProjekte"
       :loading="loading"
       :filtered="filtered"
+      @verknuepfen="verknuepfungBearbeiten"
+    />
+
+    <projekt-verknuepfung-dialog
+      v-if="verknuepfungProjekt"
+      v-model="verknuepfungDialog"
+      :projekt="verknuepfungProjekt"
+      @saved="loadPage"
     />
   </v-container>
 </template>
@@ -29,6 +37,7 @@
 <script setup lang="ts">
 import type { DataTableSortItem } from "@/types/DataTableSortItem.ts";
 import type { ProjektFilter } from "@/types/projekt/ProjektFilter.ts";
+import type { ProjektTableRow } from "@/types/projekt/ProjektTableRow.ts";
 
 import { mdiPlus } from "@mdi/js";
 import { watchDebounced } from "@vueuse/core";
@@ -36,6 +45,7 @@ import { computed, onMounted, ref, watch } from "vue";
 
 import ProjektFilterBar from "@/components/projekt/ProjektFilterBar.vue";
 import ProjektTable from "@/components/projekt/ProjektTable.vue";
+import ProjektVerknuepfungDialog from "@/components/projekt/ProjektVerknuepfungDialog.vue";
 import { useProjekteListe } from "@/composables/projekteListe.ts";
 import { STATUS_INDICATORS } from "@/constants.ts";
 import { useSnackbarStore } from "@/stores/snackbar.ts";
@@ -56,6 +66,8 @@ const page = ref(1);
 const itemsPerPage = ref(DEFAULT_ITEMS_PER_PAGE);
 const sortBy = ref<DataTableSortItem[]>([...DEFAULT_SORT]);
 const filter = ref<ProjektFilter>({});
+const verknuepfungDialog = ref(false);
+const verknuepfungProjekt = ref<ProjektTableRow>();
 
 const sort = computed(() => toProjektSort(sortBy.value));
 
@@ -76,6 +88,11 @@ async function loadPage(): Promise<void> {
       color: STATUS_INDICATORS.ERROR,
     });
   }
+}
+
+function verknuepfungBearbeiten(projekt: ProjektTableRow): void {
+  verknuepfungProjekt.value = projekt;
+  verknuepfungDialog.value = true;
 }
 
 watch(

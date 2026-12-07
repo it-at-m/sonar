@@ -11,10 +11,12 @@ public record Berechnungslauf(
         Vorabrechnung vorabrechnung,
         List<Flaechenadresse> flaechenadressen,
         List<Ueberspannungsadresse> ueberspannungsadressen,
+        List<Flaechenadresse> vorgaengerFlaechenadressen,
         Massnahmezeitraum zeitraum) {
 
     public Berechnungslauf {
         flaechenadressen = List.copyOf(flaechenadressen);
         ueberspannungsadressen = List.copyOf(ueberspannungsadressen);
+        vorgaengerFlaechenadressen = List.copyOf(vorgaengerFlaechenadressen);
     }
 }

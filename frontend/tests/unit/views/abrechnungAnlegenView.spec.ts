@@ -1,5 +1,5 @@
 import type { AbrechnungForm } from "@/types/abrechnung/AbrechnungForm";
-import type { RouteLocationNormalized } from "vue-router";
+import type { NavigationGuard, RouteLocationNormalized } from "vue-router";
 
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises, mount } from "@vue/test-utils";
@@ -8,12 +8,14 @@ import { onBeforeRouteLeave } from "vue-router";
 
 import { AbrechnungRequestDTOAbrechnungsArtEnum } from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
+import SonarDateField from "@/components/common/SonarDateField.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
 import vuetify from "@/plugins/vuetify";
+import { useSnackbarStore } from "@/stores/snackbar";
 import AbrechnungAnlegenView from "@/views/AbrechnungAnlegenView.vue";
 
 const PROJEKT_ID = "123e4567-e89b-12d3-a456-426614174000";
-const VORGAENGER_ID = "123e4567-e89b-12d3-a456-426614174001";
+const VORGAENGER_ABRECHNUNG_ID = "123e4567-e89b-12d3-a456-426614174001";
 
 const push = vi.fn();
 
@@ -29,10 +31,15 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function stubFetch(
-  vorgaenger: unknown = {},
-  saveResponse?: () => Response | Promise<Response>
-): ReturnType<typeof vi.fn> {
+function stubFetch({
+  abrechnungsanschluss = { anlegenMoeglich: true },
+  vorgaengerAbrechnung = {},
+  saveResponse,
+}: {
+  abrechnungsanschluss?: unknown;
+  vorgaengerAbrechnung?: unknown;
+  saveResponse?: () => Response | Promise<Response>;
+} = {}): ReturnType<typeof vi.fn> {
   const fetchSpy = vi.fn().mockImplementation((url: string) => {
     if (url.includes("/berechnung/preview")) {
       return jsonResponse({
@@ -50,11 +57,14 @@ function stubFetch(
         abrechnungenUeberspannungen: [],
       });
     }
+    if (url.endsWith("/abrechnung/anschluss")) {
+      return jsonResponse(abrechnungsanschluss);
+    }
     if (url.endsWith("/abrechnung/nutzungsobjekt")) {
       return jsonResponse([]);
     }
-    if (url.includes(`/abrechnung/${VORGAENGER_ID}`)) {
-      return jsonResponse(vorgaenger);
+    if (url.includes(`/abrechnung/${VORGAENGER_ABRECHNUNG_ID}`)) {
+      return jsonResponse(vorgaengerAbrechnung);
     }
     if (
       saveResponse !== undefined &&
@@ -131,6 +141,16 @@ async function clickBerechnen(
 ): Promise<void> {
   await berechnenButton(wrapper)?.trigger("click");
   await flushPromises();
+}
+
+function zeitraumVonField(wrapper: ReturnType<typeof mountView>) {
+  const field = wrapper
+    .findAllComponents(SonarDateField)
+    .find((candidate) => candidate.find("#berechnung-zeitraum-von").exists());
+  if (field === undefined) {
+    throw new Error("Das Feld Zeitraum von fehlt.");
+  }
+  return field;
 }
 
 describe("AbrechnungAnlegenView.vue", () => {
@@ -254,40 +274,42 @@ describe("AbrechnungAnlegenView.vue", () => {
 
   it("givenANewVersion_thenCalculateItWithoutSavingIt", async () => {
     const fetchSpy = stubFetch({
-      id: VORGAENGER_ID,
-      projektId: PROJEKT_ID,
-      versionsnummer: 1,
-      geschaeftspartnerId: "1000000001",
-      zustellungsbevollmaechtigterGenutzt: false,
-      zeitraumVon: "2026-01-05",
-      zeitraumBis: "2026-01-25",
-      abrechnungsArt: "ENDABRECHNUNG",
-      neuereVersionVorhanden: false,
-      nutzungsobjekte: [
-        {
-          id: "123e4567-e89b-12d3-a456-426614174002",
-          art: "ADRESSE",
-          adresse: "Marienplatz",
-          hausnummerVon: "8",
-          nutzungen: ["BAUZAUN"],
-          aufschlag50prozent: true,
-          positionen: [
-            {
-              id: "123e4567-e89b-12d3-a456-426614174003",
-              beginn: "2026-01-05",
-              ende: "2026-01-25",
-              laenge: 12,
-              breite: 3,
-              flaeche: 36,
-            },
-          ],
-          masten: [],
-        },
-      ],
+      vorgaengerAbrechnung: {
+        id: VORGAENGER_ABRECHNUNG_ID,
+        projektId: PROJEKT_ID,
+        versionsnummer: 1,
+        geschaeftspartnerId: "1000000001",
+        zustellungsbevollmaechtigterGenutzt: false,
+        zeitraumVon: "2026-01-05",
+        zeitraumBis: "2026-01-25",
+        abrechnungsArt: "ENDABRECHNUNG",
+        neuereVersionVorhanden: false,
+        nutzungsobjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174002",
+            art: "ADRESSE",
+            adresse: "Marienplatz",
+            hausnummerVon: "8",
+            nutzungen: ["BAUZAUN"],
+            aufschlag50prozent: true,
+            positionen: [
+              {
+                id: "123e4567-e89b-12d3-a456-426614174003",
+                beginn: "2026-01-05",
+                ende: "2026-01-25",
+                laenge: 12,
+                breite: 3,
+                flaeche: 36,
+              },
+            ],
+            masten: [],
+          },
+        ],
+      },
     });
     const wrapper = mountView({
       projektId: PROJEKT_ID,
-      vorgaengerAbrechnungId: VORGAENGER_ID,
+      vorgaengerAbrechnungId: VORGAENGER_ABRECHNUNG_ID,
     });
     await flushPromises();
 
@@ -311,13 +333,12 @@ describe("AbrechnungAnlegenView.vue", () => {
 
   it("givenARunningSave_thenDisableTheBerechnenButton", async () => {
     let answerSave: (response: Response) => void = () => undefined;
-    stubFetch(
-      {},
-      () =>
+    stubFetch({
+      saveResponse: () =>
         new Promise<Response>((resolve) => {
           answerSave = resolve;
-        })
-    );
+        }),
+    });
     const wrapper = mountView({ projektId: PROJEKT_ID });
     await flushPromises();
     const { abrechnung } = useAbrechnungForm();
@@ -351,5 +372,109 @@ describe("AbrechnungAnlegenView.vue", () => {
     await flushPromises();
 
     expect(berechnenButton(wrapper)?.attributes("disabled")).toBeUndefined();
+  });
+
+  it("givenZeitraumVonVorgegeben_thenFillItAndDisableIt", async () => {
+    stubFetch({
+      abrechnungsanschluss: {
+        anlegenMoeglich: true,
+        zeitraumVon: "2026-07-01",
+      },
+    });
+
+    const wrapper = mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    expect(zeitraumVonField(wrapper).props("modelValue")).toBe("2026-07-01");
+    expect(zeitraumVonField(wrapper).props("disabled")).toBe(true);
+    expect(wrapper.text()).toContain(
+      "Schließt an die letzte Abrechnung des Vorgängerprojekts an"
+    );
+  });
+
+  it("givenZeitraumVonVorgegeben_whenLeavingUntouched_thenLeaveWithoutAsking", async () => {
+    stubFetch({
+      abrechnungsanschluss: {
+        anlegenMoeglich: true,
+        zeitraumVon: "2026-07-01",
+      },
+    });
+    mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+    const guard = vi.mocked(onBeforeRouteLeave).mock.calls[0]?.[0] as
+      NavigationGuard | undefined;
+    const next = vi.fn();
+
+    await guard?.call(undefined, {} as never, {} as never, next);
+
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  it("givenNoAnschluss_thenLeaveZeitraumVonEmptyAndOpen", async () => {
+    stubFetch({ abrechnungsanschluss: { anlegenMoeglich: true } });
+
+    const wrapper = mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    expect(zeitraumVonField(wrapper).props("modelValue")).toBe("");
+    expect(zeitraumVonField(wrapper).props("disabled")).toBe(false);
+  });
+
+  it("givenVorgaengerWithoutAbrechnung_thenReportItAndReturnToTheOverview", async () => {
+    stubFetch({ abrechnungsanschluss: { anlegenMoeglich: false } });
+
+    mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
+    expect(useSnackbarStore().queue).toHaveLength(1);
+  });
+
+  it("givenFailingAnschlussRequest_thenReportItAndReturnToTheOverview", async () => {
+    const fetchSpy = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        url.endsWith("/abrechnung/anschluss")
+          ? Promise.reject(new Error("offline"))
+          : jsonResponse([])
+      );
+    vi.stubGlobal("fetch", fetchSpy);
+
+    mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
+    expect(useSnackbarStore().queue).toHaveLength(1);
+  });
+
+  it("givenNewVersion_thenDoNotAskForTheAnschluss", async () => {
+    const fetchSpy = stubFetch({
+      abrechnungsanschluss: { anlegenMoeglich: false },
+      vorgaengerAbrechnung: {
+        id: VORGAENGER_ABRECHNUNG_ID,
+        projektId: PROJEKT_ID,
+        versionsnummer: 1,
+        geschaeftspartnerId: "1000000001",
+        zustellungsbevollmaechtigterGenutzt: false,
+        zeitraumVon: "2026-01-01",
+        zeitraumBis: "2026-03-31",
+        abrechnungsArt: "ENDABRECHNUNG",
+        nutzungsobjekte: [],
+      },
+    });
+
+    const wrapper = mountView({
+      projektId: PROJEKT_ID,
+      vorgaengerAbrechnungId: VORGAENGER_ABRECHNUNG_ID,
+    });
+    await flushPromises();
+
+    expect(
+      requests(fetchSpy).filter(({ url }) =>
+        url.endsWith("/abrechnung/anschluss")
+      )
+    ).toEqual([]);
+    expect(push).not.toHaveBeenCalled();
+    expect(zeitraumVonField(wrapper).props("disabled")).toBe(false);
   });
 });

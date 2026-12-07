@@ -1,0 +1,193 @@
+{
+  "name": "Vorgaengerprojekt mit zwei Abrechnungen, Anschluss mitten in einer Woche des Rasters",
+  "description": "Das Vorgaengerprojekt 2026-0001 hat zwei Abrechnungen. Die erste laeuft vom Montag, 2025-12-29, bis 2026-01-11 mit 120 m2 am Marienplatz 8: 14 Tage, also die Wochen 1 bis 2. Die zweite beginnt zwei Tage spaeter an einem Mittwoch und laeuft vom 2026-01-14 bis 2026-01-27 mit 120 m2 am Marienplatz 10. Das Wochenraster beginnt mit der ersten Flaeche des Verbunds am Montag. Jede Flaeche zaehlt ihre Wochen aber ab ihrem eigenen Beginn. Die zweite Abrechnung beginnt in Woche 3 des Rasters und belegt die Wochen 3 bis 4. Die erste Abrechnung von P-0050 schliesst an die spaetere Abrechnung des Vorgaengers an. Sie beginnt also am Mittwoch, 2026-01-28, mitten in Woche 5 des Rasters, und laeuft mit 80 m2 bis 2026-02-24: 28 Tage, also die Wochen 5 bis 8. Die Wochen 1 bis 4 kosten P-0050 nichts, dort ergeben 120 m2 Gebuehrenstufe 2. Die Wochen 5 bis 8 kosten je 80 m2 x 1,50 Euro = 120 Euro, zusammen 480 Euro, mit 42 Euro Verwaltungsgebuehr 522 Euro. Gruende gibt es in Woche 1 (Flaechenerweiterung am Marienplatz 8), in Woche 3 (Marienplatz 8 nicht mehr aktiv, Flaechenerweiterung am Marienplatz 10) und in Woche 5 (eigene Flaechenerweiterung, Marienplatz 10 nicht mehr aktiv). Daraus entstehen die Abschnitte 1 bis 2, 3 bis 4 und 5 bis 8. Der Abrechnungszeitraum beginnt mit dem Vorgaenger am 2025-12-29. Das Protokoll fuehrt in jeder Woche nur die Flaeche auf, die dann aktiv ist.",
+  "letzteAbrechnung": null,
+  "input": {
+    "projektName": "Testprojekt Vorgaengerprojekt",
+    "projektNummer": "P-0050",
+    "projektDbId": "11111111-1111-1111-1111-111111111150",
+    "abrechnungsdatum": "2026-02-28",
+    "adressen": [
+      {
+        "adressId": 0,
+        "adresse": "Musterstrasse 50",
+        "aufschlag50prozent": false,
+        "flaechen": [
+          {
+            "id": 1,
+            "gueltigVon": "2026-01-28",
+            "gueltigBis": "2026-02-24",
+            "flaecheQm": 80
+          }
+        ]
+      }
+    ],
+    "adressenUeberspannung": [],
+    "vorgaengerProjekte": [
+      {
+        "projektNummer": "2026-0001",
+        "adressen": [
+          {
+            "adressId": 0,
+            "adresse": "Marienplatz 8",
+            "aufschlag50prozent": false,
+            "flaechen": [
+              {
+                "id": 1,
+                "gueltigVon": "2025-12-29",
+                "gueltigBis": "2026-01-11",
+                "flaecheQm": 120
+              }
+            ]
+          },
+          {
+            "adressId": 1,
+            "adresse": "Marienplatz 10",
+            "aufschlag50prozent": false,
+            "flaechen": [
+              {
+                "id": 1,
+                "gueltigVon": "2026-01-14",
+                "gueltigBis": "2026-01-27",
+                "flaecheQm": 120
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "verwaltungsgebuehren": 42,
+    "username": "testuser"
+  },
+  "expected": {
+    "$.abrechnungLfdNr": 1,
+    "$.abrechnungszeitraumVon": "2025-12-29",
+    "$.abrechnungszeitraumBis": "2026-02-24",
+    "$.gebuehrFlaechen": 480,
+    "$.gebuehrUeberspannungen": 0,
+    "$.gebuehrVerwaltung": 42,
+    "$.gebuehrGesamt": 522,
+    "$.gebuehrZahlung": 522,
+    "$.bescheiddatenFlaechen.length()": 3,
+    "$.bescheiddatenFlaechen[0].wocheBeginn": 1,
+    "$.bescheiddatenFlaechen[0].wocheEnde": 2,
+    "$.bescheiddatenFlaechen[0].wocheDauer": 2,
+    "$.bescheiddatenFlaechen[0].gebuehr": 0,
+    "$.bescheiddatenFlaechen[0].grund": [
+      ""
+    ],
+    "$.bescheiddatenFlaechen[0].flaechenVerteilung": [
+      ""
+    ],
+    "$.bescheiddatenFlaechen[0].gebuehrenstufe": [
+      "120m² --> Gebührenstufe 2",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[0].berechnung": [
+      ""
+    ],
+    "$.bescheiddatenFlaechen[1].wocheBeginn": 3,
+    "$.bescheiddatenFlaechen[1].wocheEnde": 4,
+    "$.bescheiddatenFlaechen[1].wocheDauer": 2,
+    "$.bescheiddatenFlaechen[1].gebuehr": 0,
+    "$.bescheiddatenFlaechen[1].grund": [
+      "    Projekt 2026-0001, Marienplatz 8: Fläche nicht mehr aktiv (Fläche Position 1)",
+      "    Projekt 2026-0001, Marienplatz 10: Flächenerweiterung +120m² (Fläche Position 1)",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[1].flaechenVerteilung": [
+      ""
+    ],
+    "$.bescheiddatenFlaechen[1].gebuehrenstufe": [
+      "120m² --> Gebührenstufe 2",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[1].berechnung": [
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].wocheBeginn": 5,
+    "$.bescheiddatenFlaechen[2].wocheEnde": 8,
+    "$.bescheiddatenFlaechen[2].wocheDauer": 4,
+    "$.bescheiddatenFlaechen[2].gebuehr": 480,
+    "$.bescheiddatenFlaechen[2].grund": [
+      "    Musterstrasse 50: Flächenerweiterung +80m² (Fläche Position 1)",
+      "    Projekt 2026-0001, Marienplatz 10: Fläche nicht mehr aktiv (Fläche Position 1)",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].flaechenVerteilung": [
+      "    Musterstrasse 50: 80m² / Zeitindex 1 (Fläche: Position 1)",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].gebuehrenstufe": [
+      "80m² --> Gebührenstufe 2",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].berechnung": [
+      "    4 Wochen x 80m² (80m²) x 1,50€ (Gebührenstufe 2 / Zeitindex 1) = 480,00€",
+      ""
+    ],
+    "$.bescheiddatenUeberspannungen.length()": 0,
+    "$.logAbrechnung": [
+      "Abrechnung 1",
+      "~~~~~~~~~~~~",
+      "",
+      "Flächen",
+      "======================",
+      "Woche 1",
+      "    Projekt 2026-0001, Marienplatz 8: 120m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 120m² --> Gebührenstufe 2",
+      "    ==> Die Gebühr für Woche 1 beträgt 0,00€",
+      "",
+      "Woche 2",
+      "    Projekt 2026-0001, Marienplatz 8: 120m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 120m² --> Gebührenstufe 2",
+      "    ==> Die Gebühr für Woche 2 beträgt 0,00€",
+      "",
+      "Woche 3",
+      "    Projekt 2026-0001, Marienplatz 10: 120m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 120m² --> Gebührenstufe 2",
+      "    ==> Die Gebühr für Woche 3 beträgt 0,00€",
+      "",
+      "Woche 4",
+      "    Projekt 2026-0001, Marienplatz 10: 120m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 120m² --> Gebührenstufe 2",
+      "    ==> Die Gebühr für Woche 4 beträgt 0,00€",
+      "",
+      "Woche 5",
+      "    Musterstrasse 50: 80m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 80m² --> Gebührenstufe 2",
+      "    80m² (80m²) x 1,50€ (Gebührenstufe 2 / Zeitindex 1) = 120,00€",
+      "    ==> Die Gebühr für Woche 5 beträgt 120,00€",
+      "",
+      "Woche 6",
+      "    Musterstrasse 50: 80m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 80m² --> Gebührenstufe 2",
+      "    80m² (80m²) x 1,50€ (Gebührenstufe 2 / Zeitindex 1) = 120,00€",
+      "    ==> Die Gebühr für Woche 6 beträgt 120,00€",
+      "",
+      "Woche 7",
+      "    Musterstrasse 50: 80m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 80m² --> Gebührenstufe 2",
+      "    80m² (80m²) x 1,50€ (Gebührenstufe 2 / Zeitindex 1) = 120,00€",
+      "    ==> Die Gebühr für Woche 7 beträgt 120,00€",
+      "",
+      "Woche 8",
+      "    Musterstrasse 50: 80m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Baustellenfläche: 80m² --> Gebührenstufe 2",
+      "    80m² (80m²) x 1,50€ (Gebührenstufe 2 / Zeitindex 1) = 120,00€",
+      "    ==> Die Gebühr für Woche 8 beträgt 120,00€",
+      "",
+      "====>>>> Die Flächengebühren betragen 480,00€",
+      "",
+      "Überspannungen",
+      "======================",
+      "",
+      "====>>>> Die Überspannungsgebühren betragen 0,00€",
+      "",
+      "====>>>> Die Verwaltungsgebühren betragen 42,00€",
+      "--------------------------------------------------------",
+      "====>>>> Die Gesamtgebühren betragen 522,00€",
+      ""
+    ]
+  }
+}

@@ -27,6 +27,7 @@
         :nutzungsobjekt-suggestions="nutzungsobjektSuggestions"
         :readonly="readonly"
         :suggestions="suggestions"
+        :zeitraum-von-vorgegeben="zeitraumVonVorgegeben"
       />
     </v-tabs-window-item>
   </v-tabs-window>
@@ -50,11 +51,13 @@ const {
   nutzungsobjektSuggestions = [],
   readonly = false,
   suggestions = [],
+  zeitraumVonVorgegeben = false,
 } = defineProps<{
   invalidNutzungsobjekte?: number[];
   nutzungsobjektSuggestions?: NutzungsobjektSuggestion[];
   readonly?: boolean;
   suggestions?: ProjektAdresseSuggestion[];
+  zeitraumVonVorgegeben?: boolean;
 }>();
 
 const berechnung = useTemplateRef("berechnung");

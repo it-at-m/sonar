@@ -1,0 +1,136 @@
+{
+  "name": "Vorgaengerprojekt, uebernommenes Nutzungsobjekt fuehrt das Alter seiner Flaeche fort",
+  "description": "Projekt 001 rechnet am Nutzungsobjekt Musterstrasse 1 vom 2026-01-05 bis 2026-04-19 eine Flaeche von 300 m2 ab: 105 Tage, also die Wochen 1 bis 15. Sein Nachfolger, Projekt 002, hat dieses Nutzungsobjekt uebernommen und rechnet vom 2026-04-20 bis 2026-06-28 weiter 300 m2 ab: 70 Tage, also die Wochen 16 bis 25. Weil das Nutzungsobjekt uebernommen ist, bilden beide Positionen eine Adresse. Die zweite Position aendert die Gesamtflaeche nicht, die Flaeche aus Projekt 001 laeuft also weiter und behaelt ihr Alter. Ab Woche 14 gilt fuer sie Zeitindex 2. Projekt 002 zahlt die Wochen, in denen seine Position gilt, also 16 bis 25: 10 Wochen x 300 m2 x 2,50 Euro (Gebuehrenstufe 3, Zeitindex 2) = 7.500 Euro, mit 42 Euro Verwaltungsgebuehr 7.542 Euro. Ohne Uebernahme begaenne die Flaeche in Woche 16 neu in Zeitindex 1 und kostete 4.500 Euro. Gruende gibt es in Woche 1 (Flaechenerweiterung aus Projekt 001), in Woche 14 (Wechsel zu Zeitindex 2) und in Woche 16 (Flaeche unveraendert, die eigene Position beginnt). Die Abschnitte 1 bis 13 und 14 bis 15 kosten Projekt 002 nichts, ihre Gebuehrenstufe nennt die 300 m2 aus Projekt 001.",
+  "letzteAbrechnung": null,
+  "input": {
+    "projektName": "Testprojekt Uebernahme vom Vorgaengerprojekt",
+    "projektNummer": "002",
+    "projektDbId": "11111111-1111-1111-1111-111111111153",
+    "abrechnungsdatum": "2026-06-30",
+    "adressen": [
+      {
+        "adressId": 0,
+        "adresse": "Musterstrasse 1",
+        "nutzungsobjektId": "11111111-1111-1111-1111-111111111153",
+        "aufschlag50prozent": false,
+        "flaechen": [
+          {
+            "id": 1,
+            "gueltigVon": "2026-04-20",
+            "gueltigBis": "2026-06-28",
+            "flaecheQm": 300
+          }
+        ]
+      }
+    ],
+    "adressenUeberspannung": [],
+    "vorgaengerProjekte": [
+      {
+        "projektNummer": "001",
+        "adressen": [
+          {
+            "adressId": 0,
+            "adresse": "Musterstrasse 1",
+            "nutzungsobjektId": "11111111-1111-1111-1111-111111111153",
+            "aufschlag50prozent": false,
+            "flaechen": [
+              {
+                "id": 1,
+                "gueltigVon": "2026-01-05",
+                "gueltigBis": "2026-04-19",
+                "flaecheQm": 300
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "verwaltungsgebuehren": 42,
+    "username": "testuser"
+  },
+  "expected": {
+    "$.abrechnungLfdNr": 1,
+    "$.abrechnungszeitraumVon": "2026-01-05",
+    "$.abrechnungszeitraumBis": "2026-06-28",
+    "$.gebuehrFlaechen": 7500,
+    "$.gebuehrUeberspannungen": 0,
+    "$.gebuehrVerwaltung": 42,
+    "$.gebuehrGesamt": 7542,
+    "$.gebuehrZahlung": 7542,
+    "$.bescheiddatenFlaechen.length()": 3,
+    "$.bescheiddatenFlaechen[0].wocheBeginn": 1,
+    "$.bescheiddatenFlaechen[0].wocheEnde": 13,
+    "$.bescheiddatenFlaechen[0].wocheDauer": 13,
+    "$.bescheiddatenFlaechen[0].gebuehr": 0,
+    "$.bescheiddatenFlaechen[0].grund": "",
+    "$.bescheiddatenFlaechen[0].flaechenVerteilung": "",
+    "$.bescheiddatenFlaechen[0].gebuehrenstufe": [
+      "300m² --> Gebührenstufe 3",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[0].berechnung": "",
+    "$.bescheiddatenFlaechen[1].wocheBeginn": 14,
+    "$.bescheiddatenFlaechen[1].wocheEnde": 15,
+    "$.bescheiddatenFlaechen[1].wocheDauer": 2,
+    "$.bescheiddatenFlaechen[1].gebuehr": 0,
+    "$.bescheiddatenFlaechen[1].grund": [
+      "    Musterstrasse 1: Wechsel von Zeitindex 1 zu Zeitindex 2 (Fläche Position 1 aus Projekt 001)",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[1].flaechenVerteilung": "",
+    "$.bescheiddatenFlaechen[1].gebuehrenstufe": [
+      "300m² --> Gebührenstufe 3",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[1].berechnung": "",
+    "$.bescheiddatenFlaechen[2].wocheBeginn": 16,
+    "$.bescheiddatenFlaechen[2].wocheEnde": 25,
+    "$.bescheiddatenFlaechen[2].wocheDauer": 10,
+    "$.bescheiddatenFlaechen[2].gebuehr": 7500,
+    "$.bescheiddatenFlaechen[2].grund": [
+      "    Musterstrasse 1: Fläche unverändert (Fläche Position 2)",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].flaechenVerteilung": [
+      "    Musterstrasse 1: 300m² / Zeitindex 2 (Fläche: Position 1 aus Projekt 001)",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].gebuehrenstufe": [
+      "300m² --> Gebührenstufe 3",
+      ""
+    ],
+    "$.bescheiddatenFlaechen[2].berechnung": [
+      "    10 Wochen x 300m² (300m²) x 2,50€ (Gebührenstufe 3 / Zeitindex 2) = 7.500,00€",
+      ""
+    ],
+    "$.bescheiddatenUeberspannungen.length()": 0,
+    "$.zusammenfassung": [
+      "Abrechnung 1 von Bauprojekt 002",
+      "    Vorgängerprojekte    : 001",
+      "    Ersteller Abrechnung : testuser",
+      "    Anzahl Adressen      : 1",
+      "    Abrechnungszeitraum  : 2026-01-05 - 2026-06-28",
+      "    Anzahl Wochen : 25",
+      "",
+      "Flächen",
+      "----------------------",
+      "Musterstrasse 1",
+      "   50%-Aufschlag : false",
+      "   Beginn : 2026-01-05 (Woche : 1)",
+      "   Ende : 2026-06-28 (Woche : 25)",
+      "   - Fläche Position 1 aus Projekt 001",
+      "        Beginn: 2026-01-05  Ende: 2026-04-19 (105 Tage --> 15 Wochen)",
+      "        Gesamtfläche Adresse: 300m²",
+      "        Flächenänderung: +300m²",
+      "        Gültigkeit: Woche 1-15",
+      "   - Fläche Position 2",
+      "        Beginn: 2026-04-20  Ende: 2026-06-28 (70 Tage --> 10 Wochen)",
+      "        Gesamtfläche Adresse: 300m²",
+      "        Flächenänderung: 0m²",
+      "        Gültigkeit: Woche 16-25",
+      "",
+      "",
+      ""
+    ]
+  }
+}

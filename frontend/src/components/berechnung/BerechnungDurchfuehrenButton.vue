@@ -28,7 +28,7 @@ import type { AbrechnungForm } from "@/types/abrechnung/AbrechnungForm";
 import type { BerechnungsKontext } from "@/util/berechnung/berechnungsKontext";
 
 import { mdiCalculator } from "@mdi/js";
-import { ref } from "vue";
+import { ref, toRaw } from "vue";
 
 import { ApiFactory } from "@/api/ApiFactory";
 import {
@@ -90,13 +90,16 @@ async function calculate(): Promise<void> {
   try {
     const berechnungApi = ApiFactory.getInstance(BerechnungControllerApi);
     if (unsavedAbrechnung !== undefined) {
+      // The preview and the Kontrolldaten both use this copy.
+      // So they show the same form while the user goes on editing it.
+      const calculatedAbrechnung = structuredClone(toRaw(unsavedAbrechnung));
       const preview = await berechnungApi.previewBerechnungOfUnsavedAbrechnung(
         projektId,
-        toAbrechnungRequestDTO(unsavedAbrechnung)
+        toAbrechnungRequestDTO(calculatedAbrechnung)
       );
       kontext.value = await fetchBerechnungsKontextOfForm(
         projektId,
-        unsavedAbrechnung
+        calculatedAbrechnung
       );
       ergebnis.value = preview;
     } else if (abrechnungId !== undefined) {
