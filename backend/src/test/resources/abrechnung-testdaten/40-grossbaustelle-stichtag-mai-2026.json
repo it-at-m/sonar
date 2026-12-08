@@ -112,15 +112,15 @@
       ""
     ],
     "$.bescheiddatenFlaechen[0].flaechenVerteilung": [
-      "    Beispielplatz 1: 20.1m² / Zeitindex 1 (Fläche: Position 1) (50% Aufschlag)",
+      "    Beispielplatz 1: 21m² / Zeitindex 1 (Fläche: Position 1) (50% Aufschlag)",
       ""
     ],
     "$.bescheiddatenFlaechen[0].gebuehrenstufe": [
-      "20.1m² --> Gebührenstufe 1",
+      "21m² --> Gebührenstufe 1",
       ""
     ],
     "$.bescheiddatenFlaechen[0].berechnung": [
-      "    13 Wochen x 21m² (20.1m²) x 2,25€ (Gebührenstufe 1 / Zeitindex 1) = 614,25€ (50%-Aufschlag)",
+      "    13 Wochen x 21m² (21m²) x 2,25€ (Gebührenstufe 1 / Zeitindex 1) = 614,25€ (50%-Aufschlag)",
       ""
     ],
     "$.bescheiddatenFlaechen[1].wocheBeginn": 14,
@@ -132,15 +132,15 @@
       ""
     ],
     "$.bescheiddatenFlaechen[1].flaechenVerteilung": [
-      "    Beispielplatz 1: 20.1m² / Zeitindex 2 (Fläche: Position 1) (50% Aufschlag)",
+      "    Beispielplatz 1: 21m² / Zeitindex 2 (Fläche: Position 1) (50% Aufschlag)",
       ""
     ],
     "$.bescheiddatenFlaechen[1].gebuehrenstufe": [
-      "20.1m² --> Gebührenstufe 1",
+      "21m² --> Gebührenstufe 1",
       ""
     ],
     "$.bescheiddatenFlaechen[1].berechnung": [
-      "    9 Wochen x 21m² (20.1m²) x 2,25€ (Gebührenstufe 1 / Zeitindex 2) = 425,25€ (50%-Aufschlag)",
+      "    9 Wochen x 21m² (21m²) x 2,25€ (Gebührenstufe 1 / Zeitindex 2) = 425,25€ (50%-Aufschlag)",
       ""
     ],
     "$.bescheiddatenUeberspannungen.length()": 0

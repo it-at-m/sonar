@@ -41,19 +41,19 @@
     "$.bescheiddatenFlaechen[0].wocheDauer": 1,
     "$.bescheiddatenFlaechen[0].gebuehr": 751.5,
     "$.bescheiddatenFlaechen[0].grund": [
-      "    Musterstrasse 8: Flächenerweiterung +500.01m² (Fläche Position 1)",
+      "    Musterstrasse 8: Flächenerweiterung +501m² (Fläche Position 1)",
       ""
     ],
     "$.bescheiddatenFlaechen[0].flaechenVerteilung": [
-      "    Musterstrasse 8: 500.01m² / Zeitindex 1 (Fläche: Position 1)",
+      "    Musterstrasse 8: 501m² / Zeitindex 1 (Fläche: Position 1)",
       ""
     ],
     "$.bescheiddatenFlaechen[0].gebuehrenstufe": [
-      "500.01m² --> Gebührenstufe 5",
+      "501m² --> Gebührenstufe 5",
       ""
     ],
     "$.bescheiddatenFlaechen[0].berechnung": [
-      "    1 Wochen x 501m² (500.01m²) x 1,50€ (Gebührenstufe 5 / Zeitindex 1) = 751,50€",
+      "    1 Wochen x 501m² (501m²) x 1,50€ (Gebührenstufe 5 / Zeitindex 1) = 751,50€",
       ""
     ],
     "$.bescheiddatenUeberspannungen.length()": 0
