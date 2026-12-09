@@ -1,7 +1,7 @@
 <template>
   <v-date-input
     :allowed-dates="zeitraumEnden"
-    :disabled="disabled"
+    :disabled="disabled || undefined"
     :min="fruehestesEnde"
     :model-value="date ?? ''"
     prepend-icon=""
