@@ -29,7 +29,7 @@
       "datum_beginn_alte_ve": "20251216",
       "datum_ende_alte_ve": "20261215",
       "nutzungsart": {
-        "code": ["13", "", "", "", "", "", "", "", "", "", "", ""],
+        "code": ["08", "07", "", "", "", "", "", "", "", "", "", ""],
         "sonstiges_text": ""
       },
       "adressenperiode": [
@@ -45,6 +45,7 @@
             "flurnr": ""
           },
           "lage": "",
+          "stadtbezirk": "009",
           "laenge": "3.20",
           "breite": "0.55",
           "flaeche": "",
@@ -62,6 +63,7 @@
             "flurnr": ""
           },
           "lage": "SEITE BIRKENWINKEL",
+          "stadtbezirk": "009",
           "laenge": "",
           "breite": "",
           "flaeche": "2.15",
@@ -79,6 +81,7 @@
             "flurnr": ""
           },
           "lage": "",
+          "stadtbezirk": "",
           "laenge": "",
           "breite": "",
           "flaeche": "",
@@ -96,6 +99,7 @@
             "flurnr": ""
           },
           "lage": "",
+          "stadtbezirk": "",
           "laenge": "",
           "breite": "",
           "flaeche": "",

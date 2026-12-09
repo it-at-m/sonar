@@ -22,21 +22,16 @@ public class SpakooClient {
         this.restClient = restClientBuilder.baseUrl(spakooProperties.getUrl()).build();
     }
 
-    public Optional<KooprResponse> findKoopr(final String projektnummer) {
-        return find("/api/koopr/projects/{projectNumber}", projektnummer, KooprResponse.class);
-    }
-
     public Optional<KookvResponse> findKookv(final String projektnummer) {
-        return find("/api/kookv/projects/{projectNumber}", projektnummer, KookvResponse.class);
-    }
-
-    private <T> Optional<T> find(final String path, final String projektnummer, final Class<T> responseType) {
         try {
-            return Optional.ofNullable(restClient.get().uri(path, projektnummer).retrieve().body(responseType));
+            return Optional.ofNullable(restClient.get()
+                    .uri("/api/kookv/projects/{projectNumber}", projektnummer)
+                    .retrieve()
+                    .body(KookvResponse.class));
         } catch (final HttpClientErrorException.NotFound exception) {
             return Optional.empty();
         } catch (final RestClientException exception) {
-            log.warn("Could not read Projekt {} from SpaKoo at {}", projektnummer, path, exception);
+            log.warn("Could not read Projekt {} from SpaKoo", projektnummer, exception);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, MSG_NOT_REACHABLE, exception);
         }
     }

@@ -10,9 +10,11 @@ import static org.mockito.Mockito.when;
 import de.muenchen.oss.sonar.backend.common.ForbiddenException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdresse;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdressenperiode;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvFlurstueck;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvNutzungsart;
 import de.muenchen.oss.sonar.backend.spakoo.client.KookvResponse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KooprResponse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KooprResponse.Adressenperiode;
 import de.muenchen.oss.sonar.backend.spakoo.client.SpakooClient;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.util.List;
@@ -24,10 +26,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.task.SyncTaskExecutor;
-import org.springframework.core.task.TaskExecutor;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class SpakooServiceTest {
@@ -41,17 +39,13 @@ class SpakooServiceTest {
     @Mock
     private ProjektZugriffService projektZugriffService;
 
-    @Spy
-    private TaskExecutor applicationTaskExecutor = new SyncTaskExecutor();
-
     @InjectMocks
     private SpakooService unitUnderTest;
 
     @Nested
     class GetProjektVorlage {
         @Test
-        void givenNeitherKooprNorKookvKnowsTheProjektnummer_thenThrowNotFoundException() {
-            when(spakooClient.findKoopr("0000000XXX0000")).thenReturn(Optional.empty());
+        void givenUnknownProjektnummer_thenThrowNotFoundException() {
             when(spakooClient.findKookv("0000000XXX0000")).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> unitUnderTest.getProjektVorlage("0000000XXX0000"))
@@ -59,24 +53,15 @@ class SpakooServiceTest {
         }
 
         @Test
-        void givenUnreachableKookv_thenPropagateTheBadGateway() {
-            when(spakooClient.findKoopr("2507318MMB0300")).thenReturn(Optional.empty());
-            when(spakooClient.findKookv("2507318MMB0300"))
-                    .thenThrow(new ResponseStatusException(HttpStatus.BAD_GATEWAY, SpakooClient.MSG_NOT_REACHABLE));
-
-            assertThatThrownBy(() -> unitUnderTest.getProjektVorlage("2507318MMB0300"))
-                    .isInstanceOfSatisfying(ResponseStatusException.class,
-                            exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY));
-        }
-
-        @Test
         void givenStadtbezirkOfTheUser_thenReturnTheVorlage() {
-            when(spakooClient.findKoopr("2507318MMB0300")).thenReturn(Optional.of(new KooprResponse(
-                    List.of(new Adressenperiode(
-                            new Adressenperiode.Adresse("FINKENBOGEN", "0027", "", "", ""),
-                            new Adressenperiode.Flurstueck(""),
+            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
+                    "20260330",
+                    "20260902",
+                    new KookvNutzungsart(List.of("06", "11"), ""),
+                    List.of(new KookvAdressenperiode(
+                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
+                            new KookvFlurstueck(""),
                             "017")))));
-            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.empty());
 
             assertThat(unitUnderTest.getProjektVorlage("2507318MMB0300").stadtbezirk())
                     .isEqualTo(Stadtbezirk.BEZIRK_17_OBERGIESING_FASANGARTEN);
@@ -85,12 +70,14 @@ class SpakooServiceTest {
 
         @Test
         void givenStadtbezirkOutsideThoseOfTheUser_thenPropagateTheForbiddenException() {
-            when(spakooClient.findKoopr("2507318MMB0300")).thenReturn(Optional.of(new KooprResponse(
-                    List.of(new Adressenperiode(
-                            new Adressenperiode.Adresse("FINKENBOGEN", "0027", "", "", ""),
-                            new Adressenperiode.Flurstueck(""),
+            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
+                    "20260330",
+                    "20260902",
+                    new KookvNutzungsart(List.of("06", "11"), ""),
+                    List.of(new KookvAdressenperiode(
+                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
+                            new KookvFlurstueck(""),
                             "017")))));
-            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.empty());
             doThrow(new ForbiddenException("fremd"))
                     .when(projektZugriffService).checkZugriffOnStadtbezirk(Stadtbezirk.BEZIRK_17_OBERGIESING_FASANGARTEN);
 
@@ -100,11 +87,14 @@ class SpakooServiceTest {
 
         @Test
         void givenNoStadtbezirk_thenSkipTheZugriffCheck() {
-            when(spakooClient.findKoopr("2507318MMB0300")).thenReturn(Optional.empty());
             when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
                     "20260330",
                     "20260902",
-                    new KookvResponse.Nutzungsart(List.of("06", "11"), ""))));
+                    new KookvNutzungsart(List.of("06", "11"), ""),
+                    List.of(new KookvAdressenperiode(
+                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
+                            new KookvFlurstueck(""),
+                            "")))));
 
             assertThat(unitUnderTest.getProjektVorlage("2507318MMB0300").stadtbezirk()).isNull();
             verifyNoInteractions(projektZugriffService);

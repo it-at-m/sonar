@@ -8,16 +8,11 @@ import java.util.List;
 public record KookvResponse(
         @JsonProperty("datum_beginn_ve") String beginnVe,
         @JsonProperty("datum_ende_ve") String endeVe,
-        Nutzungsart nutzungsart) {
+        KookvNutzungsart nutzungsart,
+        @JsonProperty("adressenperiode") List<KookvAdressenperiode> adressenperioden) {
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Nutzungsart(
-            @JsonProperty("code") List<String> codes,
-            @JsonProperty("sonstiges_text") String sonstigesText) {
-
-        public Nutzungsart {
-            codes = codes == null ? List.of() : List.copyOf(codes);
-        }
+    public KookvResponse {
+        adressenperioden = adressenperioden == null ? List.of() : List.copyOf(adressenperioden);
     }
 
 }

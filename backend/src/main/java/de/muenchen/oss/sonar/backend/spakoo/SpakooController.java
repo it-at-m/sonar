@@ -29,7 +29,7 @@ public class SpakooController {
 
     /**
      * Retrieve a Projekt from SpaKoo, to take it over into Sonar.
-     * Translates the KOOPR and KOOKV data of the Projekt into the fields of a Projekt.
+     * Translates the KOOKV data of the Projekt into the fields of a Projekt.
      * A Projekt in a Stadtbezirk assigned to none of the roles of the user is refused.
      *
      * @param projektnummer the Projektnummer in SpaKoo

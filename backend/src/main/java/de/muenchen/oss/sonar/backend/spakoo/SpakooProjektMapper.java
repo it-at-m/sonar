@@ -2,9 +2,10 @@ package de.muenchen.oss.sonar.backend.spakoo;
 
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdresse;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdressenperiode;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvNutzungsart;
 import de.muenchen.oss.sonar.backend.spakoo.client.KookvResponse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KooprResponse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KooprResponse.Adressenperiode;
 import de.muenchen.oss.sonar.backend.spakoo.dto.ProjektVorlageAdresseResponseDTO;
 import de.muenchen.oss.sonar.backend.spakoo.dto.ProjektVorlageResponseDTO;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -21,31 +22,32 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class SpakooProjektMapper {
 
-    public ProjektVorlageResponseDTO toProjektVorlage(final String projektnummer, final KooprResponse koopr, final KookvResponse kookv) {
-        final List<Adressenperiode> slots = koopr == null ? List.of() : koopr.adressenperioden();
+    public ProjektVorlageResponseDTO toProjektVorlage(final String projektnummer, final KookvResponse kookv) {
         // SpaKoo sends a fixed number of slots and leaves the unused ones empty.
-        final List<Adressenperiode> adressenperioden = slots.stream()
+        final List<KookvAdressenperiode> adressenperioden = kookv.adressenperioden().stream()
                 .filter(periode -> toStrasse(periode) != null || toFlurnummer(periode) != null)
                 .toList();
 
         // SpaKoo keeps the Nutzungsart per project, a Projekt keeps it per address. Every address gets the same set.
-        final List<Nutzung> nutzungen = kookv == null ? List.of() : toNutzungen(kookv.nutzungsart());
+        final List<Nutzung> nutzungen = toNutzungen(kookv.nutzungsart());
         final String nutzungSonstiges = nutzungen.contains(Nutzung.SONSTIGES) ? blankToNull(kookv.nutzungsart().sonstigesText()) : null;
 
-        final LocalDate abrechnungBeginn = kookv == null ? null : toDate(kookv.beginnVe());
-        final LocalDate abrechnungEnde = kookv == null ? null : toDate(kookv.endeVe());
+        final LocalDate abrechnungBeginn = toDate(kookv.beginnVe());
+        final LocalDate abrechnungEnde = toDate(kookv.endeVe());
+
+        final Stadtbezirk stadtbezirk = resolveStadtbezirk(adressenperioden);
 
         return new ProjektVorlageResponseDTO(
                 projektnummer,
-                resolveStadtbezirk(adressenperioden),
+                stadtbezirk,
                 abrechnungBeginn,
                 abrechnungEnde,
                 adressenperioden.stream().map(periode -> toAdresse(periode, nutzungen, nutzungSonstiges)).toList());
     }
 
-    private static Stadtbezirk resolveStadtbezirk(final List<Adressenperiode> adressenperioden) {
+    private static Stadtbezirk resolveStadtbezirk(final List<KookvAdressenperiode> adressenperioden) {
         final List<Stadtbezirk> stadtbezirke = adressenperioden.stream()
-                .map(Adressenperiode::stadtbezirk)
+                .map(KookvAdressenperiode::stadtbezirk)
                 .map(SpakooProjektMapper::toStadtbezirk)
                 .flatMap(Optional::stream)
                 .distinct()
@@ -70,11 +72,11 @@ public class SpakooProjektMapper {
         return Arrays.stream(Stadtbezirk.values()).filter(stadtbezirk -> stadtbezirk.name().startsWith(prefix)).findFirst();
     }
 
-    private static ProjektVorlageAdresseResponseDTO toAdresse(final Adressenperiode periode, final List<Nutzung> nutzungen,
+    private static ProjektVorlageAdresseResponseDTO toAdresse(final KookvAdressenperiode periode, final List<Nutzung> nutzungen,
             final String nutzungSonstiges) {
         final String strasse = toStrasse(periode);
         if (strasse != null) {
-            final Adressenperiode.Adresse adresse = periode.adresse();
+            final KookvAdresse adresse = periode.adresse();
             return new ProjektVorlageAdresseResponseDTO(Adressart.ADRESSE, strasse,
                     toHausnummer(adresse.hausnummerVon(), adresse.buchstabeVon()),
                     toHausnummer(adresse.hausnummerBis(), adresse.buchstabeBis()),
@@ -84,11 +86,11 @@ public class SpakooProjektMapper {
         return new ProjektVorlageAdresseResponseDTO(Adressart.FLURSTUECK, null, null, null, toFlurnummer(periode), nutzungen, nutzungSonstiges);
     }
 
-    private static String toStrasse(final Adressenperiode periode) {
+    private static String toStrasse(final KookvAdressenperiode periode) {
         return periode.adresse() == null ? null : blankToNull(periode.adresse().strassenklartext());
     }
 
-    private static String toFlurnummer(final Adressenperiode periode) {
+    private static String toFlurnummer(final KookvAdressenperiode periode) {
         return periode.flurstueck() == null ? null : blankToNull(periode.flurstueck().flurnummer());
     }
 
@@ -98,7 +100,7 @@ public class SpakooProjektMapper {
         return hausnummer.isEmpty() ? null : hausnummer;
     }
 
-    private static List<Nutzung> toNutzungen(final KookvResponse.Nutzungsart nutzungsart) {
+    private static List<Nutzung> toNutzungen(final KookvNutzungsart nutzungsart) {
         if (nutzungsart == null) {
             return List.of();
         }

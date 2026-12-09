@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
 @Data
 public class SpakooProperties {
 
-    /** Base URL of the service that answers the KOOPR and KOOKV requests. */
+    /** Base URL of the service that answers the KOOKV requests. */
     @NotBlank private String url;
 
 }

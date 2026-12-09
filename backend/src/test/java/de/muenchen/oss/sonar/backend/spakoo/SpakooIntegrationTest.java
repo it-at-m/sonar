@@ -9,9 +9,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import de.muenchen.oss.sonar.backend.TestSecurityConfiguration;
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungRepository;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdresse;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdressenperiode;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvFlurstueck;
+import de.muenchen.oss.sonar.backend.spakoo.client.KookvNutzungsart;
 import de.muenchen.oss.sonar.backend.spakoo.client.KookvResponse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KooprResponse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KooprResponse.Adressenperiode;
 import de.muenchen.oss.sonar.backend.spakoo.client.SpakooClient;
 import de.muenchen.oss.sonar.backend.theentity.TheEntityRepository;
 import de.muenchen.oss.sonar.backend.widerspruch.WiderspruchRepository;
@@ -67,15 +69,14 @@ class SpakooIntegrationTest {
     class GetProjektVorlage {
         @Test
         void givenKnownProjektnummer_thenReturnTheVorlage() throws Exception {
-            when(spakooClient.findKoopr("2507318MMB0300")).thenReturn(Optional.of(new KooprResponse(
-                    List.of(new Adressenperiode(
-                            new Adressenperiode.Adresse("MARIENPLATZ", "0008", "", "", ""),
-                            new Adressenperiode.Flurstueck(""),
-                            "001")))));
             when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
                     "20260330",
                     "20260902",
-                    new KookvResponse.Nutzungsart(List.of("06", "11"), ""))));
+                    new KookvNutzungsart(List.of("06", "11"), ""),
+                    List.of(new KookvAdressenperiode(
+                            new KookvAdresse("MARIENPLATZ", "0008", "", "", ""),
+                            new KookvFlurstueck(""),
+                            "001")))));
 
             mockMvc.perform(get("/spakoo/projekt/{projektnummer}", "2507318MMB0300")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte"))
@@ -93,12 +94,14 @@ class SpakooIntegrationTest {
 
         @Test
         void givenStadtbezirkOutsideThoseOfTheUser_thenReturnForbidden() throws Exception {
-            when(spakooClient.findKoopr("2507318MMB0300")).thenReturn(Optional.of(new KooprResponse(
-                    List.of(new Adressenperiode(
-                            new Adressenperiode.Adresse("MARIENPLATZ", "0008", "", "", ""),
-                            new Adressenperiode.Flurstueck(""),
+            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
+                    "20260330",
+                    "20260902",
+                    new KookvNutzungsart(List.of("06", "11"), ""),
+                    List.of(new KookvAdressenperiode(
+                            new KookvAdresse("MARIENPLATZ", "0008", "", "", ""),
+                            new KookvFlurstueck(""),
                             "001")))));
-            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/spakoo/projekt/{projektnummer}", "2507318MMB0300")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Nord"))
@@ -107,7 +110,6 @@ class SpakooIntegrationTest {
 
         @Test
         void givenUnknownProjektnummer_thenReturnNotFound() throws Exception {
-            when(spakooClient.findKoopr("0000000XXX0000")).thenReturn(Optional.empty());
             when(spakooClient.findKookv("0000000XXX0000")).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/spakoo/projekt/{projektnummer}", "0000000XXX0000")
@@ -117,7 +119,7 @@ class SpakooIntegrationTest {
 
         @Test
         void givenUnreachableSpakoo_thenReturnBadGateway() throws Exception {
-            when(spakooClient.findKoopr("2507318MMB0300"))
+            when(spakooClient.findKookv("2507318MMB0300"))
                     .thenThrow(new ResponseStatusException(HttpStatus.BAD_GATEWAY, SpakooClient.MSG_NOT_REACHABLE));
 
             mockMvc.perform(get("/spakoo/projekt/{projektnummer}", "2507318MMB0300")
