@@ -1,10 +1,7 @@
 package de.muenchen.oss.sonar.backend.berechnung.flaechen;
 
-import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
-import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * One Abschnitt of the Flächen as the Bescheid prints it. Every Text is a block of lines and
@@ -30,27 +27,9 @@ public record BescheiddatenFlaeche(
         String gebuehrenstufe,
         String berechnung,
         BigDecimal gebuehr,
-        List<Posten> posten) {
+        List<BescheiddatenFlaechenposten> posten) {
 
     public BescheiddatenFlaeche {
         posten = List.copyOf(posten);
-    }
-
-    public record Posten(
-            Flaechengroessenstufe gebuehrenstufe,
-            Flaechenzeitindex zeitindex,
-            boolean aufschlag50prozent,
-            int flaecheQm,
-            BigDecimal gebuehr,
-            List<Verteilung> verteilung) {
-
-        public Posten {
-            verteilung = List.copyOf(verteilung);
-        }
-    }
-
-    public record Verteilung(
-            UUID nutzungsobjektId,
-            BigDecimal flaecheQm) {
     }
 }

@@ -42,8 +42,8 @@ public final class FlaechenabrechnungService {
             berechnung.append(Flaechentext.bescheidzeile(posten, abschnitt.dauer()));
         }
 
-        final List<BescheiddatenFlaeche.Posten> posten = letzteWoche.posten().stream()
-                .map(gebuehrenposten -> new BescheiddatenFlaeche.Posten(
+        final List<BescheiddatenFlaechenposten> posten = letzteWoche.posten().stream()
+                .map(gebuehrenposten -> new BescheiddatenFlaechenposten(
                         gebuehrenposten.flaechengroessenstufe(),
                         gebuehrenposten.flaechenzeitindex(),
                         gebuehrenposten.isAufschlag50Prozent(),
@@ -64,10 +64,10 @@ public final class FlaechenabrechnungService {
                 posten);
     }
 
-    private static List<BescheiddatenFlaeche.Verteilung> verteilungFor(final Gebuehrenposten posten, final Flaechenwoche woche) {
+    private static List<BescheiddatenFlaechenverteilung> verteilungFor(final Gebuehrenposten posten, final Flaechenwoche woche) {
         return woche.verteilung().stream()
                 .filter(posten::includes)
-                .map(adressverteilung -> new BescheiddatenFlaeche.Verteilung(adressverteilung.nutzungsobjektId(),
+                .map(adressverteilung -> new BescheiddatenFlaechenverteilung(adressverteilung.nutzungsobjektId(),
                         adressverteilung.flaecheQm()))
                 .toList();
     }

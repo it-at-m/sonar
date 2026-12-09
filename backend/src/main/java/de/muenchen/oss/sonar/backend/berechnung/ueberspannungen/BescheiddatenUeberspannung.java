@@ -1,7 +1,5 @@
 package de.muenchen.oss.sonar.backend.berechnung.ueberspannungen;
 
-import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Mastzahlstufe;
-import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Mastzeitindex;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -21,15 +19,9 @@ public record BescheiddatenUeberspannung(
         String grund,
         String berechnung,
         BigDecimal gebuehr,
-        List<Posten> posten) {
+        List<BescheiddatenUeberspannungsposten> posten) {
 
     public BescheiddatenUeberspannung {
         posten = List.copyOf(posten);
-    }
-
-    public record Posten(
-            Mastzahlstufe gebuehrenstufe,
-            Mastzeitindex zeitindex,
-            BigDecimal gebuehr) {
     }
 }

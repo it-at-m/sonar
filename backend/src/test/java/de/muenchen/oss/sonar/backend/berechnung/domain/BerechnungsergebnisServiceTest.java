@@ -8,6 +8,8 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaeche;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenposten;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenverteilung;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.Ueberspannungsadressabrechnung;
@@ -248,12 +250,12 @@ class BerechnungsergebnisServiceTest {
 
             assertThat(ergebnis.bescheiddatenFlaechen()).singleElement().satisfies(abschnitt -> assertThat(abschnitt.posten())
                     .containsExactly(
-                            new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 20,
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 20,
                                     new BigDecimal("90.00"),
-                                    List.of(new BescheiddatenFlaeche.Verteilung(marienplatzId, new BigDecimal("20")))),
-                            new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, true, 20,
+                                    List.of(new BescheiddatenFlaechenverteilung(marienplatzId, new BigDecimal("20")))),
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, true, 20,
                                     new BigDecimal("135.00"),
-                                    List.of(new BescheiddatenFlaeche.Verteilung(sendlingerStrasseId, new BigDecimal("20"))))));
+                                    List.of(new BescheiddatenFlaechenverteilung(sendlingerStrasseId, new BigDecimal("20"))))));
         }
 
         @Test
@@ -280,11 +282,11 @@ class BerechnungsergebnisServiceTest {
 
             assertThat(ergebnis.bescheiddatenFlaechen()).singleElement().satisfies(abschnitt -> assertThat(abschnitt.posten())
                     .containsExactly(
-                            new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 21,
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 21,
                                     new BigDecimal("94.50"),
                                     List.of(
-                                            new BescheiddatenFlaeche.Verteilung(marienplatzId, new BigDecimal("10.5")),
-                                            new BescheiddatenFlaeche.Verteilung(sendlingerStrasseId, new BigDecimal("10.5"))))));
+                                            new BescheiddatenFlaechenverteilung(marienplatzId, new BigDecimal("10.5")),
+                                            new BescheiddatenFlaechenverteilung(sendlingerStrasseId, new BigDecimal("10.5"))))));
         }
 
         @Test
@@ -306,12 +308,12 @@ class BerechnungsergebnisServiceTest {
                     BerechnungslaufService.berechne(projekt, abrechnung, List.of(), ende, null, "mustermann"));
 
             assertThat(ergebnis.bescheiddatenFlaechen()).extracting(BescheiddatenFlaeche::posten).containsExactly(
-                    List.of(new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_1, false, 120,
+                    List.of(new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_1, false, 120,
                             new BigDecimal("2340.00"),
-                            List.of(new BescheiddatenFlaeche.Verteilung(nutzungsobjektId, new BigDecimal("120"))))),
-                    List.of(new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_2, false, 120,
+                            List.of(new BescheiddatenFlaechenverteilung(nutzungsobjektId, new BigDecimal("120"))))),
+                    List.of(new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_2, false, 120,
                             new BigDecimal("2880.00"),
-                            List.of(new BescheiddatenFlaeche.Verteilung(nutzungsobjektId, new BigDecimal("120"))))));
+                            List.of(new BescheiddatenFlaechenverteilung(nutzungsobjektId, new BigDecimal("120"))))));
         }
 
         @Test

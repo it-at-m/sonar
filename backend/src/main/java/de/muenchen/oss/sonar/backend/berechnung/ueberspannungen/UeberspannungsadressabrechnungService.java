@@ -41,8 +41,8 @@ public final class UeberspannungsadressabrechnungService {
 
         final Ueberspannungsmonat letzterMonat = monate.get(abschnitt.bis() - 1);
 
-        final List<BescheiddatenUeberspannung.Posten> posten = letzterMonat.posten().stream()
-                .map(mastposten -> new BescheiddatenUeberspannung.Posten(
+        final List<BescheiddatenUeberspannungsposten> posten = letzterMonat.posten().stream()
+                .map(mastposten -> new BescheiddatenUeberspannungsposten(
                         mastposten.mastzahlstufe(),
                         mastposten.mastzeitindex(),
                         mastposten.gebuehr().multiply(BigDecimal.valueOf(abschnitt.dauer()))))
