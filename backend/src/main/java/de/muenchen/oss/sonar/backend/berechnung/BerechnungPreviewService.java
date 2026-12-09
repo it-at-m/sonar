@@ -11,7 +11,6 @@ import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.security.AuthUtils;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -22,22 +21,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class BerechnungService {
+public class BerechnungPreviewService {
 
     private final ProjektService projektService;
     private final AbrechnungService abrechnungService;
 
     @Transactional(readOnly = true)
-    public Berechnungsergebnis previewBerechnungOfSavedAbrechnung(final UUID projektId, final UUID abrechnungId, final LocalDate berechnungsdatum) {
+    public Berechnungsergebnis previewBerechnungOfSavedAbrechnung(final UUID projektId, final UUID abrechnungId) {
 
-        final Projekt projekt = projektService.getProjekt(projektId);
         final Abrechnung abrechnung = abrechnungService.getAbrechnung(projektId, abrechnungId);
+        final Projekt projekt = projektService.getProjekt(projektId);
 
         final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
                 projekt,
                 abrechnung,
                 vorgaengerProjekteOf(projekt),
-                berechnungsdatum,
+                abrechnung.zeitraumBis(),
                 null,
                 AuthUtils.getUsername());
 
@@ -50,7 +49,7 @@ public class BerechnungService {
     }
 
     @Transactional(readOnly = true)
-    public Berechnungsergebnis previewBerechnungOfUnsavedAbrechnung(final Abrechnung abrechnung, final LocalDate berechnungsdatum) {
+    public Berechnungsergebnis previewBerechnungOfUnsavedAbrechnung(final Abrechnung abrechnung) {
 
         final Projekt projekt = projektService.getProjekt(abrechnung.projektId());
 
@@ -58,7 +57,7 @@ public class BerechnungService {
                 projekt,
                 abrechnungService.resolvePreexistingNutzungsobjekte(abrechnung),
                 vorgaengerProjekteOf(projekt),
-                berechnungsdatum,
+                abrechnung.zeitraumBis(),
                 null,
                 AuthUtils.getUsername());
 

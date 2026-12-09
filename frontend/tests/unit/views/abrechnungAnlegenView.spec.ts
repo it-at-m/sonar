@@ -143,14 +143,6 @@ async function clickBerechnen(
   await flushPromises();
 }
 
-async function submitAbrechnungsdatum(): Promise<void> {
-  document
-    .querySelector("#berechnung-abrechnungsdatum")
-    ?.closest("form")
-    ?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  await flushPromises();
-}
-
 function zeitraumVonField(wrapper: ReturnType<typeof mountView>) {
   const field = wrapper
     .findAllComponents(SonarDateField)
@@ -182,17 +174,14 @@ describe("AbrechnungAnlegenView.vue", () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     });
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 8, 30, 1, 30));
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
   });
 
-  it("givenAnInvalidForm_thenFocusTheFirstErrorInsteadOfAskingForTheAbrechnungsdatum", async () => {
+  it("givenAnInvalidForm_thenFocusTheFirstErrorInsteadOfCalculating", async () => {
     const fetchSpy = stubFetch();
     const wrapper = mountView({ projektId: PROJEKT_ID });
     await flushPromises();
@@ -200,7 +189,6 @@ describe("AbrechnungAnlegenView.vue", () => {
     await clickBerechnen(wrapper);
 
     expect(document.activeElement?.id).toBe("basis-geschaeftspartner-id");
-    expect(document.querySelector("#berechnung-abrechnungsdatum")).toBeNull();
     expect(
       requests(fetchSpy).filter(({ url }) => url.includes("/berechnung/"))
     ).toEqual([]);
@@ -228,15 +216,15 @@ describe("AbrechnungAnlegenView.vue", () => {
     await enterAbrechnung(wrapper, abrechnung.value);
 
     await clickBerechnen(wrapper);
-    await submitAbrechnungsdatum();
 
     const previews = requests(fetchSpy).filter(({ url }) =>
       url.includes("/berechnung/preview")
     );
     expect(previews).toHaveLength(1);
     expect(itemAt(previews).url).toContain(
-      `/projekt/${PROJEKT_ID}/abrechnung/berechnung/preview?berechnungsdatum=2026-09-30`
+      `/projekt/${PROJEKT_ID}/abrechnung/berechnung/preview`
     );
+    expect(itemAt(previews).url).not.toContain("berechnungsdatum");
     expect(itemAt(previews).method).toBe("POST");
     expect(
       requests(fetchSpy).filter(({ url }) =>
@@ -268,7 +256,6 @@ describe("AbrechnungAnlegenView.vue", () => {
     position.flaeche = 36;
     await enterAbrechnung(wrapper, abrechnung.value);
     await clickBerechnen(wrapper);
-    await submitAbrechnungsdatum();
 
     const next = vi.fn();
     const leaveGuard = vi.mocked(onBeforeRouteLeave).mock.calls[0]?.[0];
@@ -327,7 +314,6 @@ describe("AbrechnungAnlegenView.vue", () => {
     await flushPromises();
 
     await clickBerechnen(wrapper);
-    await submitAbrechnungsdatum();
 
     const previews = requests(fetchSpy).filter(({ url }) =>
       url.includes("/berechnung/preview")
