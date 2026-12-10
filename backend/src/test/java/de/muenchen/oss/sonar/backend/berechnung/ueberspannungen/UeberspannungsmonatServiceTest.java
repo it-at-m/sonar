@@ -17,7 +17,7 @@ class UeberspannungsmonatServiceTest {
         void givenSeveralMasten_thenRankThemOldestFirst() {
             final Mast juenger = new Mast(1, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 6, 30), 3);
             final Mast aelter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(juenger, aelter), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(juenger, aelter), 6);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 4);
 
@@ -29,7 +29,7 @@ class UeberspannungsmonatServiceTest {
         void givenMasten_thenAgeEachOfThemFromItsOwnBeginn() {
             final Mast juenger = new Mast(1, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 6, 30), 3);
             final Mast aelter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(juenger, aelter), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(juenger, aelter), 6);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 4);
 
@@ -40,7 +40,7 @@ class UeberspannungsmonatServiceTest {
         void givenMastThatIsNotAktiv_thenLeaveItOutOfTheMonat() {
             final Mast beendet = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28), 1);
             final Mast laufend = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(beendet, laufend), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(beendet, laufend), 6);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 3);
 
@@ -50,7 +50,7 @@ class UeberspannungsmonatServiceTest {
         @Test
         void givenFirstMonat_thenNameTheChangedAnzahlAsGrund() {
             final Mast mast = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 6);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 1);
 
@@ -61,7 +61,7 @@ class UeberspannungsmonatServiceTest {
         @Test
         void givenMonatWithoutAChange_thenGiveNoGrund() {
             final Mast mast = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 6);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 2);
 
@@ -72,7 +72,7 @@ class UeberspannungsmonatServiceTest {
         void givenMastJoiningInThisMonat_thenNameTheNewAnzahlAsGrund() {
             final Mast laufend = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
             final Mast neu = new Mast(2, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 6, 30), 3);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(laufend, neu), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(laufend, neu), 6);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 3);
 
@@ -83,7 +83,7 @@ class UeberspannungsmonatServiceTest {
         @Test
         void givenMastReachingTheSecondAltersstufe_thenNameThatMastAsGrund() {
             final Mast mast = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 14);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 14);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 13);
 
@@ -95,7 +95,7 @@ class UeberspannungsmonatServiceTest {
         void givenSeveralMastenReachingTheSecondAltersstufe_thenNameThemInTheOrderTheyWereEntered() {
             final Mast erster = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
             final Mast zweiter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(erster, zweiter), 14);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(erster, zweiter), 14);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 13);
 
@@ -109,7 +109,7 @@ class UeberspannungsmonatServiceTest {
             final Mast erster = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
             final Mast zweiter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
             final Mast dritter = new Mast(3, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(erster, zweiter, dritter), 14);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(erster, zweiter, dritter), 14);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 1);
 
@@ -121,7 +121,7 @@ class UeberspannungsmonatServiceTest {
             final Mast erster = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
             final Mast zweiter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
             final Mast dritter = new Mast(3, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 2, 28), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(erster, zweiter, dritter), 14);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(erster, zweiter, dritter), 14);
 
             final Ueberspannungsmonat monat = UeberspannungsmonatService.berechne(adresse, 13);
 

@@ -89,8 +89,8 @@ public final class BerechnungslaufService {
     }
 
     private static Flaechenadresse mitProjektnummer(final String projektnummer, final Flaechenadresse adresse) {
-        return new Flaechenadresse("Projekt " + projektnummer + ", " + adresse.adressbezeichnung(), adresse.isAufschlag50Prozent(),
-                adresse.flaechen(), adresse.letzteWoche());
+        return new Flaechenadresse(adresse.nutzungsobjektId(), "Projekt " + projektnummer + ", " + adresse.adressbezeichnung(),
+                adresse.isAufschlag50Prozent(), adresse.flaechen(), adresse.letzteWoche());
     }
 
     private static LocalDate startOfWochenlauf(final List<AbrechnungNutzungsobjekt> nutzungsobjekte) {

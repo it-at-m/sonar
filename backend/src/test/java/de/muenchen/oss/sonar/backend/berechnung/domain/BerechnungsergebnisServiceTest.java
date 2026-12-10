@@ -7,6 +7,11 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaeche;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenposten;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenverteilung;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.Ueberspannungsadressabrechnung;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
@@ -14,6 +19,7 @@ import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -218,6 +224,96 @@ class BerechnungsergebnisServiceTest {
             assertThat(ergebnis.gebuehrGesamt()).isEqualByComparingTo(Projekt.VERWALTUNGSGEBUEHR);
             assertThat(ergebnis.bescheiddatenFlaechen()).singleElement()
                     .extracting(bescheiddaten -> bescheiddaten.wocheDauer()).isEqualTo(0);
+        }
+
+        @Test
+        void givenFlaechenWithAndWithoutAufschlag_thenChargeTheAbschnittOnOnePostenEach() {
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
+            final AbrechnungPosition ohneAufschlag = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
+                    new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
+            final AbrechnungPosition mitAufschlag = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
+                    new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
+            final UUID marienplatzId = UUID.randomUUID();
+            final AbrechnungNutzungsobjekt marienplatz = new AbrechnungNutzungsobjekt(
+                    marienplatzId, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
+                    null, null, null, null, false, List.of(ohneAufschlag), List.of());
+            final UUID sendlingerStrasseId = UUID.randomUUID();
+            final AbrechnungNutzungsobjekt sendlingerStrasse = new AbrechnungNutzungsobjekt(
+                    sendlingerStrasseId, Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, null, null,
+                    null, null, null, null, true, List.of(mitAufschlag), List.of());
+            final Abrechnung abrechnung = new Abrechnung(null, null, 1, null, "1000000001", false, null, null,
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(marienplatz, sendlingerStrasse));
+
+            final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), LocalDate.of(2026, 1, 21), null, "mustermann"));
+
+            assertThat(ergebnis.bescheiddatenFlaechen()).singleElement().satisfies(abschnitt -> assertThat(abschnitt.posten())
+                    .containsExactly(
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 20,
+                                    new BigDecimal("90.00"),
+                                    List.of(new BescheiddatenFlaechenverteilung(marienplatzId, new BigDecimal("20")))),
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, true, 20,
+                                    new BigDecimal("135.00"),
+                                    List.of(new BescheiddatenFlaechenverteilung(sendlingerStrasseId, new BigDecimal("20"))))));
+        }
+
+        @Test
+        void givenTwoNutzungsobjekteInOnePosten_thenChargeTheRoundedSumAndKeepEachUnroundedShare() {
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
+            final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
+                    null, null, new BigDecimal("10.50"));
+            final AbrechnungPosition positionInDerSendlingerStrasse = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
+                    null, null, new BigDecimal("10.50"));
+            final UUID marienplatzId = UUID.randomUUID();
+            final AbrechnungNutzungsobjekt marienplatz = new AbrechnungNutzungsobjekt(
+                    marienplatzId, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
+                    null, null, null, null, false, List.of(positionAmMarienplatz), List.of());
+            final UUID sendlingerStrasseId = UUID.randomUUID();
+            final AbrechnungNutzungsobjekt sendlingerStrasse = new AbrechnungNutzungsobjekt(
+                    sendlingerStrasseId, Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, null, null,
+                    null, null, null, null, false, List.of(positionInDerSendlingerStrasse), List.of());
+            final Abrechnung abrechnung = new Abrechnung(null, null, 1, null, "1000000001", false, null, null,
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(marienplatz, sendlingerStrasse));
+
+            final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), LocalDate.of(2026, 1, 21), null, "mustermann"));
+
+            assertThat(ergebnis.bescheiddatenFlaechen()).singleElement().satisfies(abschnitt -> assertThat(abschnitt.posten())
+                    .containsExactly(
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 21,
+                                    new BigDecimal("94.50"),
+                                    List.of(
+                                            new BescheiddatenFlaechenverteilung(marienplatzId, new BigDecimal("10.5")),
+                                            new BescheiddatenFlaechenverteilung(sendlingerStrasseId, new BigDecimal("10.5"))))));
+        }
+
+        @Test
+        void givenFlaecheReachingTheSecondZeitindex_thenChargeTheLaterAbschnittAtIt() {
+            final LocalDate beginn = LocalDate.of(2025, 1, 6);
+            final LocalDate ende = LocalDate.of(2025, 6, 29);
+            final Projekt projekt = new Projekt(null, "2025-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, beginn, ende, Projekt.VERWALTUNGSGEBUEHR,
+                    List.of(), null, List.of(), List.of(), false, false);
+            final AbrechnungPosition position = new AbrechnungPosition(null, beginn, ende,
+                    new BigDecimal("12.00"), new BigDecimal("10.00"), new BigDecimal("120.00"));
+            final UUID nutzungsobjektId = UUID.randomUUID();
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    nutzungsobjektId, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
+                    null, null, null, null, false, List.of(position), List.of());
+            final Abrechnung abrechnung = new Abrechnung(null, null, 1, null, "1000000001", false, null, null,
+                    beginn, ende, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+
+            final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), ende, null, "mustermann"));
+
+            assertThat(ergebnis.bescheiddatenFlaechen()).extracting(BescheiddatenFlaeche::posten).containsExactly(
+                    List.of(new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_1, false, 120,
+                            new BigDecimal("2340.00"),
+                            List.of(new BescheiddatenFlaechenverteilung(nutzungsobjektId, new BigDecimal("120"))))),
+                    List.of(new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_2, false, 120,
+                            new BigDecimal("2880.00"),
+                            List.of(new BescheiddatenFlaechenverteilung(nutzungsobjektId, new BigDecimal("120"))))));
         }
 
         @Test
