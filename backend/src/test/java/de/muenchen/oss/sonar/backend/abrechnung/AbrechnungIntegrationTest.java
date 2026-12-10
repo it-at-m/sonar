@@ -16,6 +16,10 @@ import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungResponseDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungVersionResponseDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungsanschlussResponseDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.NutzungsobjektResponseDTO;
+import de.muenchen.oss.sonar.backend.berechnung.BerechnungEntity;
+import de.muenchen.oss.sonar.backend.berechnung.BerechnungRepository;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
+import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
@@ -78,6 +82,9 @@ class AbrechnungIntegrationTest {
     private AbrechnungRepository abrechnungRepository;
 
     @Autowired
+    private BerechnungRepository berechnungRepository;
+
+    @Autowired
     private ProjektRepository projektRepository;
 
     @Autowired
@@ -87,6 +94,7 @@ class AbrechnungIntegrationTest {
 
     @BeforeEach
     public void setUp() {
+        berechnungRepository.deleteAll();
         final List<AbrechnungEntity> gespeicherteAbrechnungen = new ArrayList<>();
         abrechnungRepository.findAll().forEach(gespeicherteAbrechnungen::add);
         gespeicherteAbrechnungen.stream()
@@ -638,6 +646,63 @@ class AbrechnungIntegrationTest {
 
     @Nested
     class SaveAbrechnung {
+        @Test
+        void givenAbrechnung_thenStoreItsBerechnungUpToTheEndOfTheZeitraum() {
+            final LocalDate zeitraumVon = LocalDate.of(2026, 1, 5);
+            final LocalDate zeitraumBis = LocalDate.of(2026, 1, 25);
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(zeitraumVon, zeitraumBis, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon, zeitraumBis,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            final AbrechnungResponseDTO responseDTO = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+
+            assertThat(responseDTO).isNotNull();
+            transactionTemplate.executeWithoutResult(status -> {
+                final List<BerechnungEntity> berechnungen = new ArrayList<>();
+                berechnungRepository.findAll().forEach(berechnungen::add);
+                assertThat(berechnungen).singleElement().satisfies(berechnung -> {
+                    assertThat(berechnung.getAbrechnungId()).isEqualTo(responseDTO.id());
+                    assertThat(berechnung.getAbrechnungszeitraumVon()).isEqualTo(zeitraumVon);
+                    assertThat(berechnung.getAbrechnungszeitraumBis()).isEqualTo(zeitraumBis);
+                    assertThat(berechnung.getGebuehrFlaechen()).isEqualByComparingTo("162");
+                    assertThat(berechnung.getGebuehrUeberspannungen()).isEqualByComparingTo("0");
+                    assertThat(berechnung.getGebuehrVerwaltung()).isEqualByComparingTo("42");
+                    assertThat(berechnung.getGebuehrGesamt()).isEqualByComparingTo("204");
+                    assertThat(berechnung.getGebuehrZahlung()).isEqualByComparingTo("204");
+                    assertThat(berechnung.getFlaechenabschnitte()).singleElement().satisfies(flaechenabschnitt -> {
+                        assertThat(flaechenabschnitt.getWocheBeginn()).isEqualTo(1);
+                        assertThat(flaechenabschnitt.getWocheEnde()).isEqualTo(3);
+                        assertThat(flaechenabschnitt.getGebuehr()).isEqualByComparingTo("162");
+                        assertThat(flaechenabschnitt.getPosten()).singleElement().satisfies(flaechenposten -> {
+                            assertThat(flaechenposten.getGebuehrenstufe()).isEqualTo(Flaechengroessenstufe.STUFE_1);
+                            assertThat(flaechenposten.getZeitindex()).isEqualTo(Flaechenzeitindex.ZEITINDEX_1);
+                            assertThat(flaechenposten.getFlaecheQm()).isEqualTo(36);
+                            assertThat(flaechenposten.getGebuehr()).isEqualByComparingTo("162");
+                            assertThat(flaechenposten.getVerteilung()).singleElement().satisfies(flaechenverteilung -> {
+                                assertThat(flaechenverteilung.getNutzungsobjektId()).isEqualTo(responseDTO.nutzungsobjekte().getFirst().id());
+                                assertThat(flaechenverteilung.getFlaecheQm()).isEqualByComparingTo("36");
+                            });
+                        });
+                    });
+                    assertThat(berechnung.getUeberspannungsadressen()).isEmpty();
+                });
+            });
+        }
+
         @Test
         void givenAdresse_thenAbrechnungIsSaved() {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
@@ -1229,6 +1294,61 @@ class AbrechnungIntegrationTest {
             transactionTemplate.executeWithoutResult(status -> assertThat(
                     abrechnungRepository.findById(neueVersion.id()).orElseThrow().getVorgaengerAbrechnungId())
                     .isEqualTo(ersteVersionId));
+        }
+
+        @Test
+        void givenNewVersion_thenStoreABerechnungOfItsOwnAndKeepTheOneOfTheVorgaenger() {
+            final LocalDate zeitraumVon = LocalDate.of(2026, 1, 5);
+            final LocalDate zeitraumBis = LocalDate.of(2026, 1, 25);
+            final AbrechnungNutzungsobjektRequestDTO erstesNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(zeitraumVon, zeitraumBis, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO ersteVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon,
+                    zeitraumBis, AbrechnungsArt.ENDABRECHNUNG, List.of(erstesNutzungsobjekt));
+
+            final AbrechnungResponseDTO ersteVersion = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(ersteVersionDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+            assertThat(ersteVersion).isNotNull();
+
+            final AbrechnungNutzungsobjektRequestDTO geaendertesNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(zeitraumVon, zeitraumBis, new BigDecimal("15.00"), new BigDecimal("3.00"),
+                            new BigDecimal("45.00"))),
+                    List.of());
+            final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon,
+                    zeitraumBis, AbrechnungsArt.ENDABRECHNUNG, List.of(geaendertesNutzungsobjekt));
+
+            final AbrechnungResponseDTO neueVersion = restTestClient.post()
+                    .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersion.id())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(neueVersionDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+            assertThat(neueVersion).isNotNull();
+
+            final List<BerechnungEntity> berechnungen = new ArrayList<>();
+            berechnungRepository.findAll().forEach(berechnungen::add);
+            assertThat(berechnungen).hasSize(2);
+            assertThat(berechnungen).filteredOn(BerechnungEntity::getAbrechnungId, ersteVersion.id()).singleElement()
+                    .satisfies(berechnung -> assertThat(berechnung.getGebuehrFlaechen()).isEqualByComparingTo("162"));
+            assertThat(berechnungen).filteredOn(BerechnungEntity::getAbrechnungId, neueVersion.id()).singleElement()
+                    .satisfies(berechnung -> assertThat(berechnung.getGebuehrFlaechen()).isEqualByComparingTo("202.50"));
         }
 
         @Test
