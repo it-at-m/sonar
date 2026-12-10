@@ -10,11 +10,11 @@ import static org.mockito.Mockito.when;
 import de.muenchen.oss.sonar.backend.common.ForbiddenException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdresse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdressenperiode;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvFlurstueck;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvNutzungsart;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvResponse;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdresseDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdressenperiodeDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAntwortDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvFlurstueckDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvNutzungsartDto;
 import de.muenchen.oss.sonar.backend.spakoo.client.SpakooClient;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.util.List;
@@ -54,14 +54,15 @@ class SpakooServiceTest {
 
         @Test
         void givenStadtbezirkOfTheUser_thenReturnTheVorlage() {
-            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
-                    "20260330",
-                    "20260902",
-                    new KookvNutzungsart(List.of("06", "11"), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "017")))));
+            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvAntwortDto()
+                    .datumBeginnVe("20260330")
+                    .datumEndeVe("20260902")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("06", "11")).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")))));
 
             assertThat(unitUnderTest.getProjektVorlage("2507318MMB0300").stadtbezirk())
                     .isEqualTo(Stadtbezirk.BEZIRK_17_OBERGIESING_FASANGARTEN);
@@ -70,14 +71,15 @@ class SpakooServiceTest {
 
         @Test
         void givenStadtbezirkOutsideThoseOfTheUser_thenPropagateTheForbiddenException() {
-            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
-                    "20260330",
-                    "20260902",
-                    new KookvNutzungsart(List.of("06", "11"), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "017")))));
+            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvAntwortDto()
+                    .datumBeginnVe("20260330")
+                    .datumEndeVe("20260902")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("06", "11")).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")))));
             doThrow(new ForbiddenException("fremd"))
                     .when(projektZugriffService).checkZugriffOnStadtbezirk(Stadtbezirk.BEZIRK_17_OBERGIESING_FASANGARTEN);
 
@@ -87,14 +89,15 @@ class SpakooServiceTest {
 
         @Test
         void givenNoStadtbezirk_thenSkipTheZugriffCheck() {
-            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvResponse(
-                    "20260330",
-                    "20260902",
-                    new KookvNutzungsart(List.of("06", "11"), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "")))));
+            when(spakooClient.findKookv("2507318MMB0300")).thenReturn(Optional.of(new KookvAntwortDto()
+                    .datumBeginnVe("20260330")
+                    .datumEndeVe("20260902")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("06", "11")).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("")))));
 
             assertThat(unitUnderTest.getProjektVorlage("2507318MMB0300").stadtbezirk()).isNull();
             verifyNoInteractions(projektZugriffService);

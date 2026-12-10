@@ -4,7 +4,7 @@ import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG
 
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvResponse;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAntwortDto;
 import de.muenchen.oss.sonar.backend.spakoo.client.SpakooClient;
 import de.muenchen.oss.sonar.backend.spakoo.dto.ProjektVorlageResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class SpakooService {
 
     public ProjektVorlageResponseDTO getProjektVorlage(final String projektnummer) {
         log.info("Get Projekt {} from SpaKoo", projektnummer);
-        final KookvResponse kookv = spakooClient.findKookv(projektnummer)
+        final KookvAntwortDto kookv = spakooClient.findKookv(projektnummer)
                 .orElseThrow(() -> new NotFoundException(String.format(MSG_NOT_FOUND, projektnummer)));
 
         final ProjektVorlageResponseDTO vorlage = spakooProjektMapper.toProjektVorlage(projektnummer, kookv);

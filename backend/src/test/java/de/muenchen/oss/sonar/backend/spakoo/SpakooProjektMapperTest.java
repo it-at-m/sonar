@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdresse;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvAdressenperiode;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvFlurstueck;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvNutzungsart;
-import de.muenchen.oss.sonar.backend.spakoo.client.KookvResponse;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdresseDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdressenperiodeDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvAntwortDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvFlurstueckDto;
+import de.muenchen.oss.sonar.backend.spakoo.api.KookvNutzungsartDto;
 import de.muenchen.oss.sonar.backend.spakoo.dto.ProjektVorlageAdresseResponseDTO;
 import de.muenchen.oss.sonar.backend.spakoo.dto.ProjektVorlageResponseDTO;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -25,19 +25,19 @@ class SpakooProjektMapperTest {
     class ToProjektVorlage {
         @Test
         void givenKookv_thenFillTheVorlage() {
-            final KookvResponse kookv = new KookvResponse(
-                    "20260330",
-                    "20260902",
-                    new KookvNutzungsart(List.of("06", "11", ""), ""),
-                    List.of(
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    "017"),
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("AHORNWINKEL", "0012", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    "017")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("20260330")
+                    .datumEndeVe("20260902")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("06", "11", "")).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017"),
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("AHORNWINKEL").hnrVon("0012").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
@@ -55,23 +55,23 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenEmptySlots_thenDropThem() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of(), ""),
-                    List.of(
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    "017"),
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("", "", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    ""),
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("", "", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    "")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of()).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017"),
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("").hnrVon("").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk(""),
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("").hnrVon("").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
@@ -79,15 +79,34 @@ class SpakooProjektMapperTest {
         }
 
         @Test
+        void givenListsSetToNull_thenTreatThemAsEmpty() {
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("20260330")
+                    .datumEndeVe("20260902")
+                    .nutzungsart(new KookvNutzungsartDto().code(null).sonstigesText(""))
+                    .adressenperiode(null);
+
+            final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
+
+            assertThat(vorlage).isEqualTo(new ProjektVorlageResponseDTO(
+                    "2507318MMB0300",
+                    null,
+                    LocalDate.of(2026, 3, 30),
+                    LocalDate.of(2026, 9, 2),
+                    List.of()));
+        }
+
+        @Test
         void givenZeroPaddedHausnummernWithBuchstaben_thenStripTheZerosAndAppendTheBuchstaben() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of(), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("BIRKENWINKEL", "0043", "a", "0045 ", "b"),
-                            new KookvFlurstueck(""),
-                            "009")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of()).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("BIRKENWINKEL").hnrVon("0043").buVon("a").hnrBis("0045 ").buBis("b"))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("009")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2508427MMB0300", kookv);
 
@@ -97,14 +116,15 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenFlurstueck_thenFillItWithoutGemarkung() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of(), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("", "", "", "", ""),
-                            new KookvFlurstueck("1234/5"),
-                            "009")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of()).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("").hnrVon("").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr("1234/5"))
+                                    .stadtbezirk("009")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2508427MMB0300", kookv);
 
@@ -114,19 +134,19 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenAddressesInDifferentStadtbezirke_thenTakeTheStadtbezirkOfTheFirst() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of(), ""),
-                    List.of(
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    "017"),
-                            new KookvAdressenperiode(
-                                    new KookvAdresse("AHORNWINKEL", "0012", "", "", ""),
-                                    new KookvFlurstueck(""),
-                                    "018")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of()).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017"),
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("AHORNWINKEL").hnrVon("0012").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("018")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
@@ -135,14 +155,15 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenStadtbezirkNummerWithoutStadtbezirk_thenLeaveTheStadtbezirkEmpty() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of(), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "026")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of()).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("026")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
@@ -151,14 +172,15 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenUnknownNutzungsartCode_thenSkipIt() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of("99", "06", ""), ""),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "017")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("99", "06", "")).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
@@ -167,14 +189,15 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenSonstigesWithText_thenKeepTheText() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of("15"), "Werbeanlage"),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "017")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("15")).sonstigesText("Werbeanlage"))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
@@ -184,14 +207,15 @@ class SpakooProjektMapperTest {
 
         @Test
         void givenTextWithoutSonstiges_thenDropTheText() {
-            final KookvResponse kookv = new KookvResponse(
-                    "",
-                    "",
-                    new KookvNutzungsart(List.of("06"), "Werbeanlage"),
-                    List.of(new KookvAdressenperiode(
-                            new KookvAdresse("FINKENBOGEN", "0027", "", "", ""),
-                            new KookvFlurstueck(""),
-                            "017")));
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("06")).sonstigesText("Werbeanlage"))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")));
 
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
