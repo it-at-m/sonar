@@ -14,7 +14,7 @@
     <v-card>
       <v-card-title>Projekt hinzufügen</v-card-title>
       <v-card-text>
-        <spakoo-projekt-uebernahme />
+        <spakoo-projekt-uebernahme :active="dialog" />
 
         <v-row
           class="mt-4"

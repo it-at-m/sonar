@@ -12,6 +12,7 @@ vi.mock("vue-router", () => ({
 
 function mountUebernahme() {
   return mount(SpakooProjektUebernahme, {
+    props: { active: true },
     global: { plugins: [vuetify] },
   });
 }
@@ -91,6 +92,61 @@ describe("SpakooProjektUebernahme.vue", () => {
     expect(wrapper.text()).not.toContain(
       "Zu dieser Projektnummer gibt es in SpaKoo kein Projekt."
     );
+  });
+
+  it("givenDeactivatedWhileLookupPending_thenStayAndStopLoading", async () => {
+    let respond!: (response: Response) => void;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            respond = resolve;
+          })
+      )
+    );
+    const wrapper = mountUebernahme();
+    await sendProjektnummer(wrapper, "2507318MMB0300");
+
+    await wrapper.setProps({ active: false });
+    respond(
+      new Response(
+        JSON.stringify({ projektnummer: "2507318MMB0300", adressen: [] }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+    await flushPromises();
+
+    expect(push).not.toHaveBeenCalled();
+    expect(wrapper.findComponent({ name: "VBtn" }).props("loading")).toBe(
+      false
+    );
+  });
+
+  it("givenUnmountedWhileLookupPending_thenStay", async () => {
+    let respond!: (response: Response) => void;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            respond = resolve;
+          })
+      )
+    );
+    const wrapper = mountUebernahme();
+    await sendProjektnummer(wrapper, "2507318MMB0300");
+
+    wrapper.unmount();
+    respond(
+      new Response(
+        JSON.stringify({ projektnummer: "2507318MMB0300", adressen: [] }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+    await flushPromises();
+
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("givenBlankProjektnummer_thenIgnoreIt", async () => {

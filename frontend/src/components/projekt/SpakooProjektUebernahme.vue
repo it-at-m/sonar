@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { mdiSend } from "@mdi/js";
-import { ref } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import {
@@ -39,20 +39,27 @@ import {
   SPAKOO_PROJEKTNUMMER_LENGTH,
 } from "@/util/spakoo/projektVorlageLookup";
 
+const { active } = defineProps<{ active: boolean }>();
+
 const router = useRouter();
 
 const projektnummer = ref("");
 const loading = ref(false);
 const errorMessage = ref("");
+let lookupCancelled = false;
 
 async function load(): Promise<void> {
   const gesuchteProjektnummer = projektnummer.value.trim();
   if (!gesuchteProjektnummer || loading.value) {
     return;
   }
+  lookupCancelled = false;
   loading.value = true;
   const result = await lookupProjektVorlage(gesuchteProjektnummer);
   loading.value = false;
+  if (lookupCancelled) {
+    return;
+  }
   errorMessage.value = result.errorMessage;
   if (!result.data) {
     return;
@@ -61,4 +68,17 @@ async function load(): Promise<void> {
     `/projekte/spakoo/${encodeURIComponent(gesuchteProjektnummer)}/anlegen`
   );
 }
+
+watch(
+  () => active,
+  (isActive) => {
+    if (!isActive) {
+      lookupCancelled = true;
+    }
+  }
+);
+
+onBeforeUnmount(() => {
+  lookupCancelled = true;
+});
 </script>
