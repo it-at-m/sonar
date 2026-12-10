@@ -36,7 +36,7 @@ class UeberspannungsadressabrechnungServiceTest {
             assertThat(abrechnung.abschnitte()).containsExactly(
                     new BescheiddatenUeberspannung(1, 3, 3, "",
                             "    3 Monate x 50,00€ (1 Masten)" + System.lineSeparator(), new BigDecimal("150.00"),
-                            List.of(new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
+                            List.of(new BescheiddatenUeberspannungsposten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
                                     new BigDecimal("150.00")))));
         }
 
@@ -63,15 +63,15 @@ class UeberspannungsadressabrechnungServiceTest {
             assertThat(abrechnung.abschnitte()).containsExactly(
                     new BescheiddatenUeberspannung(1, 2, 2, "",
                             "    2 Monate x 50,00€ (1 Masten)" + System.lineSeparator(), new BigDecimal("100.00"),
-                            List.of(new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
+                            List.of(new BescheiddatenUeberspannungsposten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
                                     new BigDecimal("100.00")))),
                     new BescheiddatenUeberspannung(3, 6, 4,
                             "    Anzahl der Masten hat sich geändert auf 2" + System.lineSeparator(),
                             "    4 Monate x 50,00€ (2 Masten)" + System.lineSeparator(), new BigDecimal("200.00"),
                             List.of(
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
                                             new BigDecimal("200.00")),
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ZWEITER_MAST, Mastzeitindex.ZEITINDEX_1,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.ZWEITER_MAST, Mastzeitindex.ZEITINDEX_1,
                                             new BigDecimal("0.00")))));
         }
 
@@ -99,11 +99,11 @@ class UeberspannungsadressabrechnungServiceTest {
                     new BescheiddatenUeberspannung(1, 12, 12, "",
                             "    12 Monate x 65,00€ (3 Masten)" + System.lineSeparator(), new BigDecimal("780.00"),
                             List.of(
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_1,
                                             new BigDecimal("600.00")),
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ZWEITER_MAST, Mastzeitindex.ZEITINDEX_1,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.ZWEITER_MAST, Mastzeitindex.ZEITINDEX_1,
                                             new BigDecimal("0.00")),
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.WEITERER_MAST, Mastzeitindex.ZEITINDEX_1,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.WEITERER_MAST, Mastzeitindex.ZEITINDEX_1,
                                             new BigDecimal("180.00")))),
                     new BescheiddatenUeberspannung(13, 14, 2,
                             "    Mast 1 wechselt in Altersstufe 2" + System.lineSeparator()
@@ -111,11 +111,11 @@ class UeberspannungsadressabrechnungServiceTest {
                                     + "    Mast 3 wechselt in Altersstufe 2" + System.lineSeparator(),
                             "    2 Monate x 72,50€ (3 Masten)" + System.lineSeparator(), new BigDecimal("145.00"),
                             List.of(
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_2,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.ERSTER_MAST, Mastzeitindex.ZEITINDEX_2,
                                             new BigDecimal("100.00")),
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.ZWEITER_MAST, Mastzeitindex.ZEITINDEX_2,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.ZWEITER_MAST, Mastzeitindex.ZEITINDEX_2,
                                             new BigDecimal("0.00")),
-                                    new BescheiddatenUeberspannung.Posten(Mastzahlstufe.WEITERER_MAST, Mastzeitindex.ZEITINDEX_2,
+                                    new BescheiddatenUeberspannungsposten(Mastzahlstufe.WEITERER_MAST, Mastzeitindex.ZEITINDEX_2,
                                             new BigDecimal("45.00")))));
             assertThat(abrechnung.gebuehr()).isEqualTo(new BigDecimal("925.00"));
         }

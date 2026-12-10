@@ -2,16 +2,24 @@ package de.muenchen.oss.sonar.backend.abrechnung;
 
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_NEWER_VERSION_ALREADY_EXISTS;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_NOT_FOUND;
+import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_VORGAENGER_WITHOUT_ABRECHNUNG;
+import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER;
 
 import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungVersion;
+import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnungsanschluss;
 import de.muenchen.oss.sonar.backend.berechnung.BerechnungService;
+import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
+import de.muenchen.oss.sonar.backend.common.BadRequestException;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
+import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
+import de.muenchen.oss.sonar.backend.projekt.VorgaengerService;
+import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -45,7 +53,9 @@ public class AbrechnungService {
     private static final int FIRST_VERSION_NUMBER = 1;
 
     private final AbrechnungRepository abrechnungRepository;
+    private final ProjektService projektService;
     private final ProjektZugriffService projektZugriffService;
+    private final VorgaengerService vorgaengerService;
     private final AbrechnungEntityMapper abrechnungEntityMapper;
     private final NutzungsobjektService nutzungsobjektService;
     private final BerechnungService berechnungService;
@@ -60,6 +70,28 @@ public class AbrechnungService {
         // The page holds the newest version of each Abrechnung, so none of them has a newer one.
         return abrechnungRepository.findNewestVersionsByProjektId(projektId, pageRequest)
                 .map(abrechnungEntity -> toAbrechnung(abrechnungEntity, false));
+    }
+
+    private List<Abrechnung> getNewestAbrechnungenOfProjekt(final UUID projektId) {
+        log.info("Get the newest Abrechnungen of Projekt {}", projektId);
+        final Sort sort = Sort.by(Sort.Direction.ASC, AbrechnungSortBy.ZEITRAUM_VON.getEntityAttribute(), TIEBREAKER_ATTRIBUTE);
+        return abrechnungRepository.findNewestVersionsByProjektId(projektId, Pageable.unpaged(sort))
+                .map(abrechnungEntity -> toAbrechnung(abrechnungEntity, false))
+                .getContent();
+    }
+
+    @Transactional(readOnly = true)
+    public List<VorgaengerProjekt> getVorgaengerProjekte(final Projekt projekt) {
+        return projekt.vorgaengerProjekte().stream()
+                .map(vorgaengerProjekt -> new VorgaengerProjekt(vorgaengerProjekt.projektnummer(),
+                        nutzungsobjekteOfNewestAbrechnungen(vorgaengerProjekt.id())))
+                .toList();
+    }
+
+    private List<AbrechnungNutzungsobjekt> nutzungsobjekteOfNewestAbrechnungen(final UUID projektId) {
+        return getNewestAbrechnungenOfProjekt(projektId).stream()
+                .flatMap(abrechnung -> abrechnung.nutzungsobjekte().stream())
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -113,13 +145,41 @@ public class AbrechnungService {
                 .orElse(null);
     }
 
+    @Transactional(readOnly = true)
+    public Abrechnungsanschluss getAbrechnungsanschluss(final UUID projektId) {
+        projektZugriffService.checkZugriffOnProjekt(projektId);
+        log.info("Get the Abrechnungsanschluss of Projekt {}", projektId);
+        final UUID vorgaengerProjektId = vorgaengerService.getVorgaengerProjektId(projektId);
+        // Only the first Abrechnung of a Projekt continues where its Vorgaenger stops. Later ones and new versions start on any day.
+        if (vorgaengerProjektId == null || abrechnungRepository.existsByProjektId(projektId)) {
+            return new Abrechnungsanschluss(true, null);
+        }
+        final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, AbrechnungSortBy.ZEITRAUM_BIS.getEntityAttribute()));
+        return abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis).stream()
+                .findFirst()
+                .map(abrechnung -> new Abrechnungsanschluss(true, abrechnung.getZeitraumBis().plusDays(1)))
+                .orElse(new Abrechnungsanschluss(false, null));
+    }
+
     @Transactional
     public Abrechnung createAbrechnung(final Abrechnung abrechnung) {
         projektZugriffService.checkZugriffOnProjekt(abrechnung.projektId());
+        checkContinuesVorgaengerProjekt(abrechnung);
         final AbrechnungEntity abrechnungEntity = toAbrechnungEntity(abrechnung);
         abrechnungEntity.setVersionsnummer(FIRST_VERSION_NUMBER);
         log.debug("Create Abrechnung {}", abrechnungEntity);
         return saveWithBerechnung(abrechnungEntity);
+    }
+
+    private void checkContinuesVorgaengerProjekt(final Abrechnung abrechnung) {
+        final Abrechnungsanschluss abrechnungsanschluss = getAbrechnungsanschluss(abrechnung.projektId());
+        if (!abrechnungsanschluss.anlegenMoeglich()) {
+            throw new ConflictException(String.format(MSG_VORGAENGER_WITHOUT_ABRECHNUNG, abrechnung.projektId()));
+        }
+        if (abrechnungsanschluss.zeitraumVon() != null && !abrechnungsanschluss.zeitraumVon().equals(abrechnung.zeitraumVon())) {
+            throw new BadRequestException(
+                    String.format(MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER, abrechnung.projektId(), abrechnungsanschluss.zeitraumVon()));
+        }
     }
 
     /**
@@ -143,7 +203,8 @@ public class AbrechnungService {
 
     private Abrechnung saveWithBerechnung(final AbrechnungEntity abrechnungEntity) {
         final Abrechnung savedAbrechnung = toAbrechnung(abrechnungRepository.save(abrechnungEntity), false);
-        berechnungService.calculateAndSave(savedAbrechnung);
+        final Projekt projekt = projektService.getProjekt(savedAbrechnung.projektId());
+        berechnungService.calculateAndSave(projekt, savedAbrechnung, getVorgaengerProjekte(projekt));
         return savedAbrechnung;
     }
 

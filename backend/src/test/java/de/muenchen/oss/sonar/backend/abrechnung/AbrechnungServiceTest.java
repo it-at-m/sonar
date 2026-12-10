@@ -14,14 +14,22 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungVersion;
+import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnungsanschluss;
 import de.muenchen.oss.sonar.backend.berechnung.BerechnungService;
+import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
+import de.muenchen.oss.sonar.backend.common.BadRequestException;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.ForbiddenException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
+import de.muenchen.oss.sonar.backend.projekt.VorgaengerService;
+import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
+import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
+import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import de.muenchen.oss.sonar.backend.widerspruch.WiderspruchEntity;
 import de.muenchen.oss.sonar.backend.widerspruch.domain.Widerspruch;
 import java.math.BigDecimal;
@@ -59,7 +67,13 @@ class AbrechnungServiceTest {
     private AbrechnungRepository abrechnungRepository;
 
     @Mock
+    private ProjektService projektService;
+
+    @Mock
     private ProjektZugriffService projektZugriffService;
+
+    @Mock
+    private VorgaengerService vorgaengerService;
 
     @Mock
     private NutzungsobjektService nutzungsobjektService;
@@ -403,6 +417,165 @@ class AbrechnungServiceTest {
     }
 
     @Nested
+    class GetVorgaengerProjekte {
+
+        @Test
+        void givenVorgaenger_thenRequestAllItsNewestVersionsOrderedByZeitraumVonAndId() {
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(),
+                    vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
+            final ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+            when(abrechnungRepository.findNewestVersionsByProjektId(eq(vorgaengerProjektId), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            unitUnderTest.getVorgaengerProjekte(projekt);
+
+            verify(abrechnungRepository).findNewestVersionsByProjektId(eq(vorgaengerProjektId), pageableCaptor.capture());
+            assertThat(pageableCaptor.getValue().isUnpaged()).isTrue();
+            assertThat(pageableCaptor.getValue().getSort()).isEqualTo(Sort.by(Sort.Direction.ASC, "zeitraumVon", "id"));
+        }
+
+        @Test
+        void givenVorgaengerWithSeveralAbrechnungen_thenReturnTheNutzungsobjekteOfAllOfThemWithTheirPositionen() {
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+
+            final AbrechnungPositionEntity erstePosition = new AbrechnungPositionEntity();
+            erstePosition.setBeginn(VON);
+            erstePosition.setEnde(BIS);
+            erstePosition.setLaenge(new BigDecimal("12.00"));
+            erstePosition.setBreite(new BigDecimal("3.00"));
+            erstePosition.setFlaeche(new BigDecimal("36.00"));
+
+            final NutzungsobjektEntity erstesNutzungsobjekt = new NutzungsobjektEntity();
+            erstesNutzungsobjekt.setId(UUID.randomUUID());
+            erstesNutzungsobjekt.getAdressdaten().setArt(Adressart.ADRESSE);
+            erstesNutzungsobjekt.getAdressdaten().setAdresse("Marienplatz");
+            erstesNutzungsobjekt.getAdressdaten().setHausnummerVon("8");
+
+            final AbrechnungEntity ersteAbrechnung = new AbrechnungEntity();
+            ersteAbrechnung.setId(UUID.randomUUID());
+            ersteAbrechnung.setProjektId(vorgaengerProjektId);
+            ersteAbrechnung.setVersionsnummer(1);
+            ersteAbrechnung.setGeschaeftspartnerId("1000000001");
+            ersteAbrechnung.setZeitraumVon(VON);
+            ersteAbrechnung.setZeitraumBis(BIS);
+            ersteAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            erstePosition.setNutzungsobjekt(erstesNutzungsobjekt);
+            ersteAbrechnung.addNutzungsobjekt(erstesNutzungsobjekt);
+            ersteAbrechnung.addPosition(erstePosition);
+
+            final AbrechnungPositionEntity zweitePosition = new AbrechnungPositionEntity();
+            zweitePosition.setBeginn(VON);
+            zweitePosition.setEnde(BIS);
+            zweitePosition.setLaenge(new BigDecimal("15.00"));
+            zweitePosition.setBreite(new BigDecimal("3.00"));
+            zweitePosition.setFlaeche(new BigDecimal("45.00"));
+
+            final NutzungsobjektEntity zweitesNutzungsobjekt = new NutzungsobjektEntity();
+            zweitesNutzungsobjekt.setId(UUID.randomUUID());
+            zweitesNutzungsobjekt.getAdressdaten().setArt(Adressart.ADRESSE);
+            zweitesNutzungsobjekt.getAdressdaten().setAdresse("Sendlinger Straße");
+            zweitesNutzungsobjekt.getAdressdaten().setHausnummerVon("1");
+
+            final AbrechnungEntity zweiteAbrechnung = new AbrechnungEntity();
+            zweiteAbrechnung.setId(UUID.randomUUID());
+            zweiteAbrechnung.setProjektId(vorgaengerProjektId);
+            zweiteAbrechnung.setVersionsnummer(2);
+            zweiteAbrechnung.setVorgaengerAbrechnungId(UUID.randomUUID());
+            zweiteAbrechnung.setGeschaeftspartnerId("1000000002");
+            zweiteAbrechnung.setZeitraumVon(VON);
+            zweiteAbrechnung.setZeitraumBis(BIS);
+            zweiteAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            zweitePosition.setNutzungsobjekt(zweitesNutzungsobjekt);
+            zweiteAbrechnung.addNutzungsobjekt(zweitesNutzungsobjekt);
+            zweiteAbrechnung.addPosition(zweitePosition);
+
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(),
+                    vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(eq(vorgaengerProjektId), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(ersteAbrechnung, zweiteAbrechnung)));
+
+            final List<VorgaengerProjekt> result = unitUnderTest.getVorgaengerProjekte(projekt);
+
+            assertThat(result).singleElement().satisfies(vorgaengerProjekt -> {
+                assertThat(vorgaengerProjekt.projektnummer()).isEqualTo("2026-0001");
+                assertThat(vorgaengerProjekt.nutzungsobjekte()).extracting(AbrechnungNutzungsobjekt::adresse)
+                        .containsExactly("Marienplatz", "Sendlinger Straße");
+                assertThat(vorgaengerProjekt.nutzungsobjekte().getFirst().positionen())
+                        .extracting(AbrechnungPosition::flaeche)
+                        .containsExactly(new BigDecimal("36.00"));
+                assertThat(vorgaengerProjekt.nutzungsobjekte().getLast().positionen())
+                        .extracting(AbrechnungPosition::flaeche)
+                        .containsExactly(new BigDecimal("45.00"));
+            });
+        }
+
+        @Test
+        void givenSeveralVorgaenger_thenReturnEachOfThemWithTheNutzungsobjekteOfItsNewestAbrechnungen() {
+            final UUID vorgaengerProjekt0001Id = UUID.randomUUID();
+            final UUID vorgaengerProjekt0003Id = UUID.randomUUID();
+
+            final NutzungsobjektEntity nutzungsobjektAmMarienplatz = new NutzungsobjektEntity();
+            nutzungsobjektAmMarienplatz.setId(UUID.randomUUID());
+            nutzungsobjektAmMarienplatz.getAdressdaten().setArt(Adressart.ADRESSE);
+            nutzungsobjektAmMarienplatz.getAdressdaten().setAdresse("Marienplatz");
+            nutzungsobjektAmMarienplatz.getAdressdaten().setHausnummerVon("8");
+
+            final AbrechnungEntity abrechnungAmMarienplatz = new AbrechnungEntity();
+            abrechnungAmMarienplatz.setId(UUID.randomUUID());
+            abrechnungAmMarienplatz.setProjektId(vorgaengerProjekt0001Id);
+            abrechnungAmMarienplatz.setVersionsnummer(1);
+            abrechnungAmMarienplatz.setGeschaeftspartnerId("1000000002");
+            abrechnungAmMarienplatz.setZeitraumVon(VON);
+            abrechnungAmMarienplatz.setZeitraumBis(BIS);
+            abrechnungAmMarienplatz.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnungAmMarienplatz.addNutzungsobjekt(nutzungsobjektAmMarienplatz);
+
+            final NutzungsobjektEntity nutzungsobjektAmRindermarkt = new NutzungsobjektEntity();
+            nutzungsobjektAmRindermarkt.setId(UUID.randomUUID());
+            nutzungsobjektAmRindermarkt.getAdressdaten().setArt(Adressart.ADRESSE);
+            nutzungsobjektAmRindermarkt.getAdressdaten().setAdresse("Rindermarkt");
+            nutzungsobjektAmRindermarkt.getAdressdaten().setHausnummerVon("3");
+
+            final AbrechnungEntity abrechnungAmRindermarkt = new AbrechnungEntity();
+            abrechnungAmRindermarkt.setId(UUID.randomUUID());
+            abrechnungAmRindermarkt.setProjektId(vorgaengerProjekt0003Id);
+            abrechnungAmRindermarkt.setVersionsnummer(1);
+            abrechnungAmRindermarkt.setGeschaeftspartnerId("1000000003");
+            abrechnungAmRindermarkt.setZeitraumVon(VON);
+            abrechnungAmRindermarkt.setZeitraumBis(BIS);
+            abrechnungAmRindermarkt.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnungAmRindermarkt.addNutzungsobjekt(nutzungsobjektAmRindermarkt);
+
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0004", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(),
+                    vorgaengerProjekt0003Id, List.of(new LinkedProjekt(vorgaengerProjekt0001Id, "2026-0001"),
+                            new LinkedProjekt(vorgaengerProjekt0003Id, "2026-0003")),
+                    List.of(), false, false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(eq(vorgaengerProjekt0001Id), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(abrechnungAmMarienplatz)));
+            when(abrechnungRepository.findNewestVersionsByProjektId(eq(vorgaengerProjekt0003Id), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(abrechnungAmRindermarkt)));
+
+            final List<VorgaengerProjekt> result = unitUnderTest.getVorgaengerProjekte(projekt);
+
+            assertThat(result).extracting(VorgaengerProjekt::projektnummer).containsExactly("2026-0001", "2026-0003");
+            assertThat(result.getFirst().nutzungsobjekte()).extracting(AbrechnungNutzungsobjekt::adresse).containsExactly("Marienplatz");
+            assertThat(result.getLast().nutzungsobjekte()).extracting(AbrechnungNutzungsobjekt::adresse).containsExactly("Rindermarkt");
+        }
+
+        @Test
+        void givenNachfolger_thenLoadNoOtherAbrechnung() {
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                    List.of(), List.of(new LinkedProjekt(UUID.randomUUID(), "2026-0002")), false, false);
+
+            final List<VorgaengerProjekt> result = unitUnderTest.getVorgaengerProjekte(projekt);
+
+            assertThat(result).isEmpty();
+            verify(abrechnungRepository, never()).findNewestVersionsByProjektId(any(UUID.class), any(Pageable.class));
+        }
+    }
+
+    @Nested
     class CreateAbrechnung {
         @Test
         void givenAbrechnung_thenReturnSavedAbrechnung() {
@@ -415,6 +588,9 @@ class AbrechnungServiceTest {
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final UUID savedId = UUID.randomUUID();
+            when(projektService.getProjekt(PROJEKT_ID))
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                            List.of(), List.of(), false, false));
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(savedId);
@@ -450,6 +626,9 @@ class AbrechnungServiceTest {
             final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null, VON, BIS,
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
+            when(projektService.getProjekt(PROJEKT_ID))
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                            List.of(), List.of(), false, false));
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(UUID.randomUUID());
@@ -479,6 +658,9 @@ class AbrechnungServiceTest {
             final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null, VON, BIS,
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                    List.of(), List.of(), false, false);
+            when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(UUID.randomUUID());
@@ -489,7 +671,59 @@ class AbrechnungServiceTest {
 
             final Abrechnung result = unitUnderTest.createAbrechnung(abrechnung);
 
-            verify(berechnungService).calculateAndSave(result);
+            verify(berechnungService).calculateAndSave(projekt, result, List.of());
+        }
+
+        @Test
+        void givenProjektWithVorgaenger_thenCreateTheBerechnungWithTheNutzungsobjekteOfTheVorgaenger() {
+            final AbrechnungPosition position = new AbrechnungPosition(null, VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    null, Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false, List.of(position), List.of());
+            final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final NutzungsobjektEntity nutzungsobjektAmMarienplatz = new NutzungsobjektEntity();
+            nutzungsobjektAmMarienplatz.setId(UUID.randomUUID());
+            nutzungsobjektAmMarienplatz.getAdressdaten().setArt(Adressart.ADRESSE);
+            nutzungsobjektAmMarienplatz.getAdressdaten().setAdresse("Marienplatz");
+            nutzungsobjektAmMarienplatz.getAdressdaten().setHausnummerVon("8");
+
+            final AbrechnungEntity vorgaengerAbrechnung = new AbrechnungEntity();
+            vorgaengerAbrechnung.setId(UUID.randomUUID());
+            vorgaengerAbrechnung.setProjektId(vorgaengerProjektId);
+            vorgaengerAbrechnung.setVersionsnummer(1);
+            vorgaengerAbrechnung.setGeschaeftspartnerId("1000000001");
+            vorgaengerAbrechnung.setZeitraumVon(LocalDate.of(2025, 10, 1));
+            vorgaengerAbrechnung.setZeitraumBis(VON.minusDays(1));
+            vorgaengerAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            vorgaengerAbrechnung.addNutzungsobjekt(nutzungsobjektAmMarienplatz);
+
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(),
+                    vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(vorgaengerProjektId);
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(eq(vorgaengerProjektId), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(vorgaengerAbrechnung)));
+            when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
+            when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
+                final AbrechnungEntity toSave = invocation.getArgument(0);
+                toSave.setId(UUID.randomUUID());
+                toSave.getNutzungsobjekte().forEach(gespeichertesNutzungsobjekt -> gespeichertesNutzungsobjekt.setId(UUID.randomUUID()));
+                toSave.getPositionen().forEach(gespeichertePosition -> gespeichertePosition.setId(UUID.randomUUID()));
+                return toSave;
+            });
+
+            final Abrechnung result = unitUnderTest.createAbrechnung(abrechnung);
+
+            final ArgumentCaptor<List<VorgaengerProjekt>> vorgaengerProjekteCaptor = ArgumentCaptor.captor();
+            verify(berechnungService).calculateAndSave(eq(projekt), eq(result), vorgaengerProjekteCaptor.capture());
+            assertThat(vorgaengerProjekteCaptor.getValue()).singleElement().satisfies(vorgaengerProjekt -> {
+                assertThat(vorgaengerProjekt.projektnummer()).isEqualTo("2026-0001");
+                assertThat(vorgaengerProjekt.nutzungsobjekte()).extracting(AbrechnungNutzungsobjekt::adresse).containsExactly("Marienplatz");
+            });
         }
 
         @Test
@@ -513,6 +747,9 @@ class AbrechnungServiceTest {
 
             when(nutzungsobjektService.selectedPreexistingNutzungsobjekte(abrechnung))
                     .thenReturn(Map.of(nutzungsobjektId, gespeichertesNutzungsobjekt));
+            when(projektService.getProjekt(PROJEKT_ID))
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                            List.of(), List.of(), false, false));
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(UUID.randomUUID());
@@ -548,6 +785,9 @@ class AbrechnungServiceTest {
             final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null, VON, BIS,
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(marienplatz, sendlingerStrasse));
 
+            when(projektService.getProjekt(PROJEKT_ID))
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                            List.of(), List.of(), false, false));
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(UUID.randomUUID());
@@ -579,7 +819,144 @@ class AbrechnungServiceTest {
             assertThatThrownBy(() -> unitUnderTest.createAbrechnung(abrechnung))
                     .isInstanceOf(ForbiddenException.class);
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
-            verify(berechnungService, never()).calculateAndSave(any());
+            verify(berechnungService, never()).calculateAndSave(any(), any(), any());
+        }
+
+        @Test
+        void givenFirstAbrechnungStartingTheDayAfterTheVorgaenger_thenSaveIt() {
+            final AbrechnungPosition position = new AbrechnungPosition(null, BIS.plusDays(1), LocalDate.of(2026, 6, 30),
+                    new BigDecimal("12.00"), new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    null, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false, List.of(position), List.of());
+            final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null,
+                    BIS.plusDays(1), LocalDate.of(2026, 6, 30), AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final AbrechnungEntity vorgaengerAbrechnung = new AbrechnungEntity();
+            vorgaengerAbrechnung.setZeitraumBis(BIS);
+            final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "zeitraumBis"));
+            final Pageable allOrderedByZeitraumVon = Pageable.unpaged(Sort.by(Sort.Direction.ASC, "zeitraumVon", "id"));
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(vorgaengerProjektId);
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis))
+                    .thenReturn(new PageImpl<>(List.of(vorgaengerAbrechnung)));
+            when(projektService.getProjekt(PROJEKT_ID))
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BIS.plusDays(1), LocalDate.of(2026, 6, 30),
+                            BigDecimal.ZERO, List.of(), vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(),
+                            false, false));
+            when(abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, allOrderedByZeitraumVon))
+                    .thenReturn(new PageImpl<>(List.of(vorgaengerAbrechnung)));
+            when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
+                final AbrechnungEntity toSave = invocation.getArgument(0);
+                toSave.setId(UUID.randomUUID());
+                // Saving hands out the ids, and the Positionen are read back below the Nutzungsobjekt they name.
+                toSave.getNutzungsobjekte().forEach(gespeichertesNutzungsobjekt -> gespeichertesNutzungsobjekt.setId(UUID.randomUUID()));
+                toSave.getPositionen().forEach(gespeichertePosition -> gespeichertePosition.setId(UUID.randomUUID()));
+                return toSave;
+            });
+
+            final Abrechnung result = unitUnderTest.createAbrechnung(abrechnung);
+
+            assertThat(result.zeitraumVon()).isEqualTo(BIS.plusDays(1));
+        }
+
+        @Test
+        void givenFirstAbrechnungStartingOnAnotherDay_thenThrowBadRequest() {
+            final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null,
+                    BIS.plusDays(2), LocalDate.of(2026, 6, 30), AbrechnungsArt.ENDABRECHNUNG, null, false, List.of());
+
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final AbrechnungEntity vorgaengerAbrechnung = new AbrechnungEntity();
+            vorgaengerAbrechnung.setZeitraumBis(BIS);
+            final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "zeitraumBis"));
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(vorgaengerProjektId);
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis))
+                    .thenReturn(new PageImpl<>(List.of(vorgaengerAbrechnung)));
+
+            assertThatThrownBy(() -> unitUnderTest.createAbrechnung(abrechnung))
+                    .isInstanceOf(BadRequestException.class)
+                    .hasMessageContaining(BIS.plusDays(1).toString());
+            verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
+        }
+
+        @Test
+        void givenVorgaengerWithoutAbrechnung_thenThrowConflict() {
+            final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, null, false, List.of());
+
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "zeitraumBis"));
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(vorgaengerProjektId);
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis)).thenReturn(Page.empty());
+
+            assertThatThrownBy(() -> unitUnderTest.createAbrechnung(abrechnung))
+                    .isInstanceOf(ConflictException.class);
+            verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
+        }
+    }
+
+    @Nested
+    class GetAbrechnungsanschluss {
+        @Test
+        void givenProjektWithoutVorgaenger_thenAllowAnyDay() {
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(null);
+
+            final Abrechnungsanschluss result = unitUnderTest.getAbrechnungsanschluss(PROJEKT_ID);
+
+            assertThat(result).isEqualTo(new Abrechnungsanschluss(true, null));
+            verify(abrechnungRepository, never()).findNewestVersionsByProjektId(any(UUID.class), any(Pageable.class));
+        }
+
+        @Test
+        void givenVorgaengerWithAbrechnungen_thenStartTheDayAfterTheirLatestZeitraumBis() {
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final AbrechnungEntity vorgaengerAbrechnung = new AbrechnungEntity();
+            vorgaengerAbrechnung.setZeitraumBis(LocalDate.of(2026, 12, 31));
+            final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "zeitraumBis"));
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(vorgaengerProjektId);
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis))
+                    .thenReturn(new PageImpl<>(List.of(vorgaengerAbrechnung)));
+
+            final Abrechnungsanschluss result = unitUnderTest.getAbrechnungsanschluss(PROJEKT_ID);
+
+            assertThat(result).isEqualTo(new Abrechnungsanschluss(true, LocalDate.of(2027, 1, 1)));
+        }
+
+        @Test
+        void givenVorgaengerWithoutAbrechnung_thenRefuseTheFirstAbrechnung() {
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final Pageable latestZeitraumBis = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "zeitraumBis"));
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(vorgaengerProjektId);
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(false);
+            when(abrechnungRepository.findNewestVersionsByProjektId(vorgaengerProjektId, latestZeitraumBis)).thenReturn(Page.empty());
+
+            final Abrechnungsanschluss result = unitUnderTest.getAbrechnungsanschluss(PROJEKT_ID);
+
+            assertThat(result).isEqualTo(new Abrechnungsanschluss(false, null));
+        }
+
+        @Test
+        void givenProjektWithOwnAbrechnung_thenAllowAnyDay() {
+            when(vorgaengerService.getVorgaengerProjektId(PROJEKT_ID)).thenReturn(UUID.randomUUID());
+            when(abrechnungRepository.existsByProjektId(PROJEKT_ID)).thenReturn(true);
+
+            final Abrechnungsanschluss result = unitUnderTest.getAbrechnungsanschluss(PROJEKT_ID);
+
+            assertThat(result).isEqualTo(new Abrechnungsanschluss(true, null));
+            verify(abrechnungRepository, never()).findNewestVersionsByProjektId(any(UUID.class), any(Pageable.class));
+        }
+
+        @Test
+        void givenProjektOutsideTheStadtbezirkeOfTheUser_thenThrowForbiddenWithoutLookingForTheVorgaenger() {
+            doThrow(new ForbiddenException("forbidden")).when(projektZugriffService).checkZugriffOnProjekt(PROJEKT_ID);
+
+            assertThatThrownBy(() -> unitUnderTest.getAbrechnungsanschluss(PROJEKT_ID))
+                    .isInstanceOf(ForbiddenException.class);
+            verify(vorgaengerService, never()).getVorgaengerProjektId(any(UUID.class));
         }
     }
 
@@ -901,6 +1278,9 @@ class AbrechnungServiceTest {
             final UUID savedId = UUID.randomUUID();
             when(abrechnungRepository.findByIdAndProjektId(vorgaengerId, PROJEKT_ID)).thenReturn(Optional.of(vorgaenger));
             when(abrechnungRepository.existsByVorgaengerAbrechnungId(vorgaengerId)).thenReturn(false);
+            when(projektService.getProjekt(PROJEKT_ID))
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                            List.of(), List.of(), false, false));
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(savedId);
@@ -949,6 +1329,9 @@ class AbrechnungServiceTest {
 
             when(abrechnungRepository.findByIdAndProjektId(vorgaengerId, PROJEKT_ID)).thenReturn(Optional.of(vorgaenger));
             when(abrechnungRepository.existsByVorgaengerAbrechnungId(vorgaengerId)).thenReturn(false);
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                    List.of(), List.of(), false, false);
+            when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
                 toSave.setId(UUID.randomUUID());
@@ -960,7 +1343,7 @@ class AbrechnungServiceTest {
 
             final Abrechnung result = unitUnderTest.createNextVersion(vorgaengerId, geaenderteAbrechnung);
 
-            verify(berechnungService).calculateAndSave(result);
+            verify(berechnungService).calculateAndSave(projekt, result, List.of());
         }
 
         @Test
@@ -985,7 +1368,7 @@ class AbrechnungServiceTest {
                     .isInstanceOf(ConflictException.class)
                     .hasMessageContaining(vorgaengerId.toString());
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
-            verify(berechnungService, never()).calculateAndSave(any());
+            verify(berechnungService, never()).calculateAndSave(any(), any(), any());
         }
 
         @Test

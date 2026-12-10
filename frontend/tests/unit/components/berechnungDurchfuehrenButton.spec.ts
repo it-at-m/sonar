@@ -38,10 +38,13 @@ function jsonResponse(body: unknown): Response {
   });
 }
 
-function stubFetch(
-  previewResponse: () => Response | Promise<Response> = () =>
-    jsonResponse(ERGEBNIS)
-): ReturnType<typeof vi.fn> {
+function stubFetch({
+  projekt = { projektnummer: "P-0001", adressen: [] },
+  previewResponse = () => jsonResponse(ERGEBNIS),
+}: {
+  projekt?: unknown;
+  previewResponse?: () => Response | Promise<Response>;
+} = {}): ReturnType<typeof vi.fn> {
   const fetchSpy = vi.fn().mockImplementation((url: string) => {
     if (url.includes("/berechnung/preview")) {
       return previewResponse();
@@ -55,7 +58,7 @@ function stubFetch(
         nutzungsobjekte: [],
       });
     }
-    return jsonResponse({ projektnummer: "P-0001", adressen: [] });
+    return jsonResponse(projekt);
   });
   vi.stubGlobal("fetch", fetchSpy);
   return fetchSpy;
@@ -231,8 +234,36 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     expect(isErgebnisOpen(wrapper)).toBe(true);
     expect(document.body.textContent).toContain("Ergebnis der Berechnung");
     expect(document.body.textContent).toContain("Projekt: P-0001");
+    expect(document.body.textContent).not.toContain("Vorgängerprojekte");
     expect(document.body.textContent).toContain(
       "Geschäftspartner: Bau GmbH (1000000001)"
+    );
+  });
+
+  it("givenVorgaengerProjekte_thenNameThemInTheKontrolldaten", async () => {
+    stubFetch({
+      projekt: {
+        projektnummer: "P-0003",
+        adressen: [],
+        vorgaengerProjektId: "123e4567-e89b-12d3-a456-426614174012",
+        vorgaengerProjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174011",
+            projektnummer: "P-0001",
+          },
+          {
+            id: "123e4567-e89b-12d3-a456-426614174012",
+            projektnummer: "P-0002",
+          },
+        ],
+      },
+    });
+    const wrapper = mountButton();
+
+    await clickButton(wrapper);
+
+    expect(document.body.textContent).toContain(
+      "Projekt: P-0003, Vorgängerprojekte: P-0001, P-0002"
     );
   });
 
@@ -312,12 +343,12 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenARunningBerechnung_thenShowTheButtonLoadingUntilItIsDone", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
-    stubFetch(
-      () =>
+    stubFetch({
+      previewResponse: () =>
         new Promise<Response>((resolve) => {
           answerPreview = resolve;
-        })
-    );
+        }),
+    });
     const wrapper = mountButton();
 
     await clickButton(wrapper);
@@ -335,12 +366,12 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenASecondClickWhileCalculating_thenRequestThePreviewOnlyOnce", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
-    const fetchSpy = stubFetch(
-      () =>
+    const fetchSpy = stubFetch({
+      previewResponse: () =>
         new Promise<Response>((resolve) => {
           answerPreview = resolve;
-        })
-    );
+        }),
+    });
     const wrapper = mountButton();
 
     await clickButton(wrapper);
@@ -386,12 +417,12 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenAnActivator_thenTellItWhileTheBerechnungIsRunning", async () => {
     let answerPreview: (response: Response) => void = () => undefined;
-    stubFetch(
-      () =>
+    stubFetch({
+      previewResponse: () =>
         new Promise<Response>((resolve) => {
           answerPreview = resolve;
-        })
-    );
+        }),
+    });
     const { abrechnung } = useAbrechnungForm();
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
@@ -528,6 +559,46 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     expect(itemAt(abrechnung.value.nutzungsobjekte).adresse).toBe(
       "Sendlinger Straße"
     );
+    expect(document.body.textContent).toContain(
+      "Marienplatz 8 (Aufschlag: false)"
+    );
+    expect(document.body.textContent).not.toContain("Sendlinger Straße");
+  });
+
+  it("givenAFormChangedWhileThePreviewIsRunning_thenShowTheKontrolldatenOfThePostedForm", async () => {
+    let answerPreview: (response: Response) => void = () => undefined;
+    const fetchSpy = stubFetch({
+      previewResponse: () =>
+        new Promise<Response>((resolve) => {
+          answerPreview = resolve;
+        }),
+    });
+    const { abrechnung } = useAbrechnungForm();
+    abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
+    abrechnung.value.zeitraumVon = "2026-01-05";
+    abrechnung.value.zeitraumBis = "2026-01-25";
+    abrechnung.value.abrechnungsArt =
+      AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+    nutzungsobjekt.adresse = "Marienplatz";
+    nutzungsobjekt.hausnummerVon = "8";
+    const position = itemAt(nutzungsobjekt.positionen);
+    position.beginn = "2026-01-05";
+    position.ende = "2026-01-25";
+    position.laenge = 12;
+    position.breite = 3;
+    position.flaeche = 36;
+    const wrapper = mountButtonWithActivator(abrechnung.value);
+
+    await clickActivator(wrapper);
+    itemAt(abrechnung.value.nutzungsobjekte).adresse = "Sendlinger Straße";
+    answerPreview(jsonResponse(ERGEBNIS));
+    await flushPromises();
+
+    const [, init] = lastPreviewRequest(fetchSpy) ?? [];
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      nutzungsobjekte: [{ adresse: "Marienplatz", hausnummerVon: "8" }],
+    });
     expect(document.body.textContent).toContain(
       "Marienplatz 8 (Aufschlag: false)"
     );

@@ -12,11 +12,13 @@ public record Flaechenwoche(
         BigDecimal baustellenflaecheQm,
         Flaechengroessenstufe flaechengroessenstufe,
         List<Flaechenverteilung> verteilung,
+        List<Flaechenverteilung> vorgaengerVerteilung,
         List<Gebuehrenposten> posten,
         String zwischenabrechnungGrund) {
 
     public Flaechenwoche {
         verteilung = List.copyOf(verteilung);
+        vorgaengerVerteilung = List.copyOf(vorgaengerVerteilung);
         posten = List.copyOf(posten);
     }
 

@@ -2,7 +2,10 @@ package de.muenchen.oss.sonar.backend.berechnung;
 
 import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungsergebnis;
 import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaeche;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenposten;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenverteilung;
 import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.BescheiddatenUeberspannung;
+import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.BescheiddatenUeberspannungsposten;
 import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.Ueberspannungsadressabrechnung;
 import java.util.UUID;
 import org.mapstruct.CollectionMappingStrategy;
@@ -28,12 +31,12 @@ public interface BerechnungEntityMapper {
     BerechnungUeberspannungsabschnittEntity toEntity(BescheiddatenUeberspannung bescheiddatenUeberspannung);
 
     @Mapping(target = "id", ignore = true)
-    BerechnungFlaechenpostenEntity toEntity(BescheiddatenFlaeche.Posten posten);
+    BerechnungFlaechenpostenEntity toEntity(BescheiddatenFlaechenposten posten);
 
     @Mapping(target = "id", ignore = true)
-    BerechnungFlaechenverteilungEntity toEntity(BescheiddatenFlaeche.Verteilung verteilung);
+    BerechnungFlaechenverteilungEntity toEntity(BescheiddatenFlaechenverteilung verteilung);
 
     @Mapping(target = "id", ignore = true)
-    BerechnungMastpostenEntity toEntity(BescheiddatenUeberspannung.Posten posten);
+    BerechnungMastpostenEntity toEntity(BescheiddatenUeberspannungsposten posten);
 
 }

@@ -8,6 +8,8 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaeche;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenposten;
+import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaechenverteilung;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.Ueberspannungsadressabrechnung;
@@ -33,7 +35,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNoVorabrechnung_thenStartAtLfdNrOneAndChargeTheWholeBetrag() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -43,7 +46,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             assertThat(ergebnis.lfdNr()).isEqualTo(1);
             // Gebührenstufe 1 (20 m²) and Zeitindex 1 charge 1,50 € per m² for the single Woche.
@@ -56,7 +59,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNoVorabrechnung_thenStartTheZeitraumOnTheBeginnOfTheMassnahme() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -66,7 +70,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             assertThat(ergebnis.abrechnungszeitraumVon()).isEqualTo(VON);
             assertThat(ergebnis.abrechnungszeitraumBis()).isEqualTo(LocalDate.of(2026, 1, 7));
@@ -75,7 +79,8 @@ class BerechnungsergebnisServiceTest {
         @Test
         void givenVorabrechnung_thenContinueItsLfdNrAndChargeOnlyWhatItLeftOver() {
             final Vorabrechnung vorabrechnung = new Vorabrechnung(1, LocalDate.of(2025, 12, 31), new BigDecimal("50.00"));
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -85,7 +90,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, vorabrechnung, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, vorabrechnung, "mustermann"));
 
             assertThat(ergebnis.lfdNr()).isEqualTo(2);
             assertThat(ergebnis.gebuehrGesamt()).isEqualByComparingTo("72.00");
@@ -95,7 +100,8 @@ class BerechnungsergebnisServiceTest {
         @Test
         void givenVorabrechnung_thenStartTheZeitraumOnTheDayAfterIt() {
             final Vorabrechnung vorabrechnung = new Vorabrechnung(1, LocalDate.of(2026, 1, 3), new BigDecimal("50.00"));
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -105,14 +111,15 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, vorabrechnung, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, vorabrechnung, "mustermann"));
 
             assertThat(ergebnis.abrechnungszeitraumVon()).isEqualTo(LocalDate.of(2026, 1, 4));
         }
 
         @Test
         void givenNutzungsobjektWithoutMasten_thenLeaveItOutOfTheUeberspannungen() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition mitMast = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungPosition ohneMast = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
@@ -128,7 +135,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(ueberspannt, nurFlaeche));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             assertThat(ergebnis.abrechnungenUeberspannungen())
                     .extracting(Ueberspannungsadressabrechnung::adressbezeichnung)
@@ -137,7 +144,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenAdresseBeginningLater_thenCountItsWochenFromTheEarliestBeginnOfAll() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition ersteWoche = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungPosition zweiteWoche = new AbrechnungPosition(null, LocalDate.of(2026, 1, 8), LocalDate.of(2026, 1, 14),
@@ -152,7 +160,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(frueh, spaet));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, LocalDate.of(2026, 1, 14), null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), LocalDate.of(2026, 1, 14), null, "mustermann"));
 
             // The later Adresse lands in Woche 2, so both are charged once at 20 m² x 1,50 €.
             assertThat(ergebnis.gebuehrFlaechen()).isEqualByComparingTo("60.00");
@@ -161,7 +169,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenPositionReachingBeyondTheBerechnungsdatum_thenChargeOnlyUpToIt() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 12, 31),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -171,7 +180,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             assertThat(ergebnis.gebuehrFlaechen()).isEqualByComparingTo("30.00");
             assertThat(ergebnis.abrechnungszeitraumBis()).isEqualTo(BERECHNUNGSDATUM);
@@ -179,7 +188,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenMastReachingBeyondTheBerechnungsdatum_thenChargeOnlyUpToIt() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -190,7 +200,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             // Only Monat 1 has begun by the Berechnungsdatum, and the erste Mast costs 50,00 € per Monat.
             assertThat(ergebnis.gebuehrUeberspannungen()).isEqualByComparingTo("50.00");
@@ -199,7 +209,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNutzungsobjektWithoutPosition_thenChargeNoFlaeche() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
                     null, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
                     null, null, null, null, false, List.of(), List.of());
@@ -207,7 +218,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             assertThat(ergebnis.gebuehrFlaechen()).isEqualByComparingTo("0");
             assertThat(ergebnis.gebuehrGesamt()).isEqualByComparingTo(Projekt.VERWALTUNGSGEBUEHR);
@@ -217,7 +228,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenFlaechenWithAndWithoutAufschlag_thenChargeTheAbschnittOnOnePostenEach() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition ohneAufschlag = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungPosition mitAufschlag = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
@@ -234,21 +246,22 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(marienplatz, sendlingerStrasse));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, LocalDate.of(2026, 1, 21), null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), LocalDate.of(2026, 1, 21), null, "mustermann"));
 
             assertThat(ergebnis.bescheiddatenFlaechen()).singleElement().satisfies(abschnitt -> assertThat(abschnitt.posten())
                     .containsExactly(
-                            new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 20,
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 20,
                                     new BigDecimal("90.00"),
-                                    List.of(new BescheiddatenFlaeche.Verteilung(marienplatzId, new BigDecimal("20")))),
-                            new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, true, 20,
+                                    List.of(new BescheiddatenFlaechenverteilung(marienplatzId, new BigDecimal("20")))),
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, true, 20,
                                     new BigDecimal("135.00"),
-                                    List.of(new BescheiddatenFlaeche.Verteilung(sendlingerStrasseId, new BigDecimal("20"))))));
+                                    List.of(new BescheiddatenFlaechenverteilung(sendlingerStrasseId, new BigDecimal("20"))))));
         }
 
         @Test
         void givenTwoNutzungsobjekteInOnePosten_thenChargeTheRoundedSumAndKeepEachUnroundedShare() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
                     null, null, new BigDecimal("10.50"));
             final AbrechnungPosition positionInDerSendlingerStrasse = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
@@ -265,15 +278,15 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(marienplatz, sendlingerStrasse));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, LocalDate.of(2026, 1, 21), null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), LocalDate.of(2026, 1, 21), null, "mustermann"));
 
             assertThat(ergebnis.bescheiddatenFlaechen()).singleElement().satisfies(abschnitt -> assertThat(abschnitt.posten())
                     .containsExactly(
-                            new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 21,
+                            new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_1, Flaechenzeitindex.ZEITINDEX_1, false, 21,
                                     new BigDecimal("94.50"),
                                     List.of(
-                                            new BescheiddatenFlaeche.Verteilung(marienplatzId, new BigDecimal("10.5")),
-                                            new BescheiddatenFlaeche.Verteilung(sendlingerStrasseId, new BigDecimal("10.5"))))));
+                                            new BescheiddatenFlaechenverteilung(marienplatzId, new BigDecimal("10.5")),
+                                            new BescheiddatenFlaechenverteilung(sendlingerStrasseId, new BigDecimal("10.5"))))));
         }
 
         @Test
@@ -281,7 +294,7 @@ class BerechnungsergebnisServiceTest {
             final LocalDate beginn = LocalDate.of(2025, 1, 6);
             final LocalDate ende = LocalDate.of(2025, 6, 29);
             final Projekt projekt = new Projekt(null, "2025-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, beginn, ende, Projekt.VERWALTUNGSGEBUEHR,
-                    List.of());
+                    List.of(), null, List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, beginn, ende,
                     new BigDecimal("12.00"), new BigDecimal("10.00"), new BigDecimal("120.00"));
             final UUID nutzungsobjektId = UUID.randomUUID();
@@ -292,20 +305,21 @@ class BerechnungsergebnisServiceTest {
                     beginn, ende, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, ende, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), ende, null, "mustermann"));
 
             assertThat(ergebnis.bescheiddatenFlaechen()).extracting(BescheiddatenFlaeche::posten).containsExactly(
-                    List.of(new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_1, false, 120,
+                    List.of(new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_1, false, 120,
                             new BigDecimal("2340.00"),
-                            List.of(new BescheiddatenFlaeche.Verteilung(nutzungsobjektId, new BigDecimal("120"))))),
-                    List.of(new BescheiddatenFlaeche.Posten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_2, false, 120,
+                            List.of(new BescheiddatenFlaechenverteilung(nutzungsobjektId, new BigDecimal("120"))))),
+                    List.of(new BescheiddatenFlaechenposten(Flaechengroessenstufe.STUFE_2, Flaechenzeitindex.ZEITINDEX_2, false, 120,
                             new BigDecimal("2880.00"),
-                            List.of(new BescheiddatenFlaeche.Verteilung(nutzungsobjektId, new BigDecimal("120"))))));
+                            List.of(new BescheiddatenFlaechenverteilung(nutzungsobjektId, new BigDecimal("120"))))));
         }
 
         @Test
         void givenAbrechnung_thenWriteTheZusammenfassungAndTheBerechnungslog() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of());
+            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+                    List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -315,7 +329,7 @@ class BerechnungsergebnisServiceTest {
                     VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             final Berechnungsergebnis ergebnis = BerechnungsergebnisService.berechne(
-                    BerechnungslaufService.berechne(projekt, abrechnung, BERECHNUNGSDATUM, null, "mustermann"));
+                    BerechnungslaufService.berechne(projekt, abrechnung, List.of(), BERECHNUNGSDATUM, null, "mustermann"));
 
             assertThat(ergebnis.zusammenfassung()).startsWith("Abrechnung 1 von Bauprojekt 2026-0001");
             assertThat(ergebnis.zusammenfassung()).contains("mustermann");

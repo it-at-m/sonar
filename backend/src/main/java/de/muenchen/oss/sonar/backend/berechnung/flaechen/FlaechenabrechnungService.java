@@ -13,14 +13,15 @@ public final class FlaechenabrechnungService {
 
     private static final boolean GRUND_BEIM_EINZIGEN_ABSCHNITT = true;
 
-    public static Flaechenabrechnung berechne(final List<Flaechenadresse> adressen, final int anzahlWochen) {
+    public static Flaechenabrechnung berechne(final List<Flaechenadresse> adressen, final List<Flaechenadresse> vorgaengerAdressen,
+            final int anzahlWochen) {
 
         if (anzahlWochen == 0) {
             return new Flaechenabrechnung(List.of(), List.of(abschnittOhneWoche()), BigDecimal.ZERO);
         }
 
         final List<Flaechenwoche> wochen = IntStream.rangeClosed(1, anzahlWochen)
-                .mapToObj(woche -> FlaechenwocheService.berechne(adressen, woche))
+                .mapToObj(woche -> FlaechenwocheService.berechne(adressen, vorgaengerAdressen, woche))
                 .toList();
 
         final List<String> gruende = wochen.stream().map(Flaechenwoche::zwischenabrechnungGrund).toList();
@@ -41,8 +42,8 @@ public final class FlaechenabrechnungService {
             berechnung.append(Flaechentext.bescheidzeile(posten, abschnitt.dauer()));
         }
 
-        final List<BescheiddatenFlaeche.Posten> posten = letzteWoche.posten().stream()
-                .map(gebuehrenposten -> new BescheiddatenFlaeche.Posten(
+        final List<BescheiddatenFlaechenposten> posten = letzteWoche.posten().stream()
+                .map(gebuehrenposten -> new BescheiddatenFlaechenposten(
                         gebuehrenposten.flaechengroessenstufe(),
                         gebuehrenposten.flaechenzeitindex(),
                         gebuehrenposten.isAufschlag50Prozent(),
@@ -63,10 +64,10 @@ public final class FlaechenabrechnungService {
                 posten);
     }
 
-    private static List<BescheiddatenFlaeche.Verteilung> verteilungFor(final Gebuehrenposten posten, final Flaechenwoche woche) {
+    private static List<BescheiddatenFlaechenverteilung> verteilungFor(final Gebuehrenposten posten, final Flaechenwoche woche) {
         return woche.verteilung().stream()
                 .filter(posten::includes)
-                .map(adressverteilung -> new BescheiddatenFlaeche.Verteilung(adressverteilung.nutzungsobjektId(),
+                .map(adressverteilung -> new BescheiddatenFlaechenverteilung(adressverteilung.nutzungsobjektId(),
                         adressverteilung.flaecheQm()))
                 .toList();
     }

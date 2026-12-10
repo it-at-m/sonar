@@ -253,6 +253,12 @@ describe("SonarDateField.vue", () => {
     expect(dateInput(wrapper).props("disabled")).toBe(true);
   });
 
+  it("givenNotDisabled_thenLeaveTheDateInputToTheForm", () => {
+    const wrapper = mountField({ modelValue: "" });
+
+    expect(dateInput(wrapper).props("disabled")).toBeNull();
+  });
+
   it("givenAnyField_thenKeepTheCalendarIconInsideIt", () => {
     const wrapper = mountField({ modelValue: "" });
 

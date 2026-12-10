@@ -7,6 +7,7 @@ import de.muenchen.oss.sonar.backend.berechnung.domain.BerechnungsergebnisServic
 import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungslauf;
 import de.muenchen.oss.sonar.backend.berechnung.domain.BerechnungslaufService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
+import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.security.AuthUtils;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +27,12 @@ public class BerechnungPreviewService {
     public Berechnungsergebnis previewBerechnungOfSavedAbrechnung(final UUID projektId, final UUID abrechnungId) {
 
         final Abrechnung abrechnung = abrechnungService.getAbrechnung(projektId, abrechnungId);
+        final Projekt projekt = projektService.getProjekt(projektId);
+
         final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
-                projektService.getProjekt(projektId),
+                projekt,
                 abrechnung,
+                abrechnungService.getVorgaengerProjekte(projekt),
                 abrechnung.zeitraumBis(),
                 null,
                 AuthUtils.getUsername());
@@ -44,9 +48,12 @@ public class BerechnungPreviewService {
     @Transactional(readOnly = true)
     public Berechnungsergebnis previewBerechnungOfUnsavedAbrechnung(final Abrechnung abrechnung) {
 
+        final Projekt projekt = projektService.getProjekt(abrechnung.projektId());
+
         final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
-                projektService.getProjekt(abrechnung.projektId()),
+                projekt,
                 abrechnungService.resolvePreexistingNutzungsobjekte(abrechnung),
+                abrechnungService.getVorgaengerProjekte(projekt),
                 abrechnung.zeitraumBis(),
                 null,
                 AuthUtils.getUsername());

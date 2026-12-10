@@ -1,12 +1,14 @@
 # Berechnung
 
-Die Berechnung bildet aus einem `Projekt` und einer `Abrechnung` das `Berechnungsergebnis`: die Gebühren für Flächen, Überspannungen und Verwaltung, dazu die Texte, die Bescheid und Oberfläche anzeigen.
+Die Berechnung bildet aus einem `Projekt` und einer `Abrechnung` das `Berechnungsergebnis`: die Gebühren für Flächen, Überspannungen und Verwaltung, dazu die Texte, die Bescheid und Oberfläche anzeigen. Ist das Projekt mit Vorgängerprojekten verknüpft, kommt die neueste Version jeder Abrechnung dieser Vorgänger hinzu. Die Nachfolger bleiben außen vor.
+
+Flächengrößenstufe, Wochenraster, Anzahl der Wochen und Maßnahmezeitraum ergeben sich dann aus dem Projekt und seinen Vorgängern zusammen. Gebührenposten und Gebühren umfassen dagegen nur die eigenen Adressen. Das gilt auch für die Blöcke `Berechnung` und `Flächenverteilung` im Bescheid. Hat die Abrechnung ein Nutzungsobjekt aus einem Vorgänger übernommen, bilden seine Positionen aus allen diesen Abrechnungen eine Adresse, und seine Flächen behalten ihr Alter.
 
 Der Code liegt unter `backend/src/main/java/de/muenchen/oss/sonar/backend/berechnung`.
 
 ```mermaid
 flowchart TD
-    BLS["<b>BerechnungslaufService</b><br/>baut die Eingabe aus Projekt und Abrechnung"]
+    BLS["<b>BerechnungslaufService</b><br/>baut die Eingabe aus Projekt, Abrechnung und den Abrechnungen der Vorgänger"]
     BES["<b>BerechnungsergebnisService</b><br/>rechnet den Lauf durch, setzt das Ergebnis zusammen"]
     ZF["<b>Zusammenfassung</b><br/>schreibt die Zusammenfassung"]
     BL["<b>Berechnungslog</b><br/>schreibt das Protokoll jeder Periode"]

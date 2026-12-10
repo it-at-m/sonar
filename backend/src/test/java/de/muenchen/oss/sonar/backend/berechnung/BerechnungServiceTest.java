@@ -1,24 +1,20 @@
 package de.muenchen.oss.sonar.backend.berechnung;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungsArt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
+import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Mastzahlstufe;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Mastzeitindex;
 import de.muenchen.oss.sonar.backend.common.Adressart;
-import de.muenchen.oss.sonar.backend.common.NotFoundException;
-import de.muenchen.oss.sonar.backend.projekt.ProjektService;
+import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.math.BigDecimal;
@@ -45,9 +41,6 @@ class BerechnungServiceTest {
     private static final LocalDate ENDE = LocalDate.of(2025, 1, 26);
 
     @Mock
-    private ProjektService projektService;
-
-    @Mock
     private BerechnungRepository berechnungRepository;
 
     @Spy
@@ -69,10 +62,10 @@ class BerechnungServiceTest {
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of(mast));
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
                     BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
-            when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, new BigDecimal("42"), List.of()));
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, new BigDecimal("42"), List.of(), null,
+                    List.of(), List.of(), false, false);
 
-            unitUnderTest.calculateAndSave(abrechnung);
+            unitUnderTest.calculateAndSave(projekt, abrechnung, List.of());
 
             final ArgumentCaptor<BerechnungEntity> savedCaptor = ArgumentCaptor.forClass(BerechnungEntity.class);
             verify(berechnungRepository).save(savedCaptor.capture());
@@ -127,10 +120,10 @@ class BerechnungServiceTest {
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
                     BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
-            when(projektService.getProjekt(PROJEKT_ID)).thenReturn(
-                    new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30), BigDecimal.ZERO, List.of()));
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30), BigDecimal.ZERO,
+                    List.of(), null, List.of(), List.of(), false, false);
 
-            unitUnderTest.calculateAndSave(abrechnung);
+            unitUnderTest.calculateAndSave(projekt, abrechnung, List.of());
 
             final ArgumentCaptor<BerechnungEntity> savedCaptor = ArgumentCaptor.forClass(BerechnungEntity.class);
             verify(berechnungRepository).save(savedCaptor.capture());
@@ -139,14 +132,31 @@ class BerechnungServiceTest {
         }
 
         @Test
-        void givenAnUnknownProjekt_thenStoreNothing() {
+        void givenVorgaengerProjekt_thenCountItsFlaechenForTheGebuehrenstufe() {
+            final UUID vorgaengerProjektId = UUID.randomUUID();
+            final AbrechnungPosition eigenePosition = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
+                    new BigDecimal("8.00"), new BigDecimal("10.00"), new BigDecimal("80.00"));
+            final AbrechnungNutzungsobjekt eigenesNutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
+                    "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(eigenePosition), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of());
-            when(projektService.getProjekt(PROJEKT_ID)).thenThrow(new NotFoundException("not found"));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(eigenesNutzungsobjekt));
+            final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
+                    new BigDecimal("12.00"), new BigDecimal("10.00"), new BigDecimal("120.00"));
+            final AbrechnungNutzungsobjekt nutzungsobjektAmMarienplatz = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false,
+                    List.of(positionAmMarienplatz), List.of());
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
+                    List.of(), vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
 
-            assertThatThrownBy(() -> unitUnderTest.calculateAndSave(abrechnung))
-                    .isInstanceOf(NotFoundException.class);
-            verify(berechnungRepository, never()).save(any());
+            unitUnderTest.calculateAndSave(projekt, abrechnung,
+                    List.of(new VorgaengerProjekt("2026-0001", List.of(nutzungsobjektAmMarienplatz))));
+
+            final ArgumentCaptor<BerechnungEntity> savedCaptor = ArgumentCaptor.forClass(BerechnungEntity.class);
+            verify(berechnungRepository).save(savedCaptor.capture());
+            assertThat(savedCaptor.getValue().getFlaechenabschnitte()).singleElement()
+                    .satisfies(flaechenabschnitt -> assertThat(flaechenabschnitt.getPosten())
+                            .extracting(BerechnungFlaechenpostenEntity::getGebuehrenstufe)
+                            .containsOnly(Flaechengroessenstufe.STUFE_3));
         }
     }
 }
