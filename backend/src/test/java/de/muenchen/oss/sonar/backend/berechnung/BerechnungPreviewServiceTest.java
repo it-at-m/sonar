@@ -13,6 +13,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungsergebnis;
+import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.berechnung.flaechen.BescheiddatenFlaeche;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.ForbiddenException;
@@ -153,7 +154,7 @@ class BerechnungPreviewServiceTest {
         }
 
         @Test
-        void givenVorgaengerWithSeveralAbrechnungen_thenCountTheFlaechenOfAllOfThem() {
+        void givenVorgaengerWithSeveralNutzungsobjekte_thenCountTheFlaechenOfAllOfThem() {
             final UUID vorgaengerProjektId = UUID.randomUUID();
             final AbrechnungPosition eigenePosition = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
                     new BigDecimal("8.00"), new BigDecimal("10.00"), new BigDecimal("80.00"));
@@ -166,21 +167,17 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjektAmMarienplatz = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmMarienplatz), List.of());
-            final Abrechnung abrechnungAmMarienplatz = new Abrechnung(UUID.randomUUID(), vorgaengerProjektId, 1, null, "1000000002",
-                    false, null, null, BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjektAmMarienplatz));
             final AbrechnungPosition positionAmRindermarkt = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
                     new BigDecimal("6.00"), new BigDecimal("10.00"), new BigDecimal("60.00"));
             final AbrechnungNutzungsobjekt nutzungsobjektAmRindermarkt = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Rindermarkt", "3", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmRindermarkt), List.of());
-            final Abrechnung abrechnungAmRindermarkt = new Abrechnung(UUID.randomUUID(), vorgaengerProjektId, 1, null, "1000000003",
-                    false, null, null, BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjektAmRindermarkt));
-            when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
-                            List.of(), vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false));
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
+                    List.of(), vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
+            when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
-            when(abrechnungService.getNewestAbrechnungenOfProjekt(vorgaengerProjektId))
-                    .thenReturn(List.of(abrechnungAmMarienplatz, abrechnungAmRindermarkt));
+            when(abrechnungService.getVorgaengerProjekte(projekt))
+                    .thenReturn(List.of(new VorgaengerProjekt("2026-0001", List.of(nutzungsobjektAmMarienplatz, nutzungsobjektAmRindermarkt))));
 
             final Berechnungsergebnis ergebnis = unitUnderTest.previewBerechnungOfSavedAbrechnung(PROJEKT_ID, ABRECHNUNG_ID);
 
@@ -190,7 +187,7 @@ class BerechnungPreviewServiceTest {
         }
 
         @Test
-        void givenSeveralVorgaenger_thenMergeTheNewestAbrechnungenOfEachOfThem() {
+        void givenSeveralVorgaenger_thenCountTheFlaechenOfEachOfThem() {
             final UUID vorgaengerProjekt0001Id = UUID.randomUUID();
             final UUID vorgaengerProjekt0003Id = UUID.randomUUID();
             final AbrechnungPosition eigenePosition = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
@@ -204,23 +201,20 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjektAmMarienplatz = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmMarienplatz), List.of());
-            final Abrechnung abrechnungAmMarienplatz = new Abrechnung(UUID.randomUUID(), vorgaengerProjekt0001Id, 1, null, "1000000002",
-                    false, null, null, BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjektAmMarienplatz));
             final AbrechnungPosition positionAmRindermarkt = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
                     new BigDecimal("6.00"), new BigDecimal("10.00"), new BigDecimal("60.00"));
             final AbrechnungNutzungsobjekt nutzungsobjektAmRindermarkt = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Rindermarkt", "3", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmRindermarkt), List.of());
-            final Abrechnung abrechnungAmRindermarkt = new Abrechnung(UUID.randomUUID(), vorgaengerProjekt0003Id, 1, null, "1000000003",
-                    false, null, null, BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjektAmRindermarkt));
-            when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
-                            List.of(), vorgaengerProjekt0003Id, List.of(new LinkedProjekt(vorgaengerProjekt0001Id, "2026-0001"),
-                                    new LinkedProjekt(vorgaengerProjekt0003Id, "2026-0003")),
-                            List.of(), false, false));
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
+                    List.of(), vorgaengerProjekt0003Id, List.of(new LinkedProjekt(vorgaengerProjekt0001Id, "2026-0001"),
+                            new LinkedProjekt(vorgaengerProjekt0003Id, "2026-0003")),
+                    List.of(), false, false);
+            when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
-            when(abrechnungService.getNewestAbrechnungenOfProjekt(vorgaengerProjekt0001Id)).thenReturn(List.of(abrechnungAmMarienplatz));
-            when(abrechnungService.getNewestAbrechnungenOfProjekt(vorgaengerProjekt0003Id)).thenReturn(List.of(abrechnungAmRindermarkt));
+            when(abrechnungService.getVorgaengerProjekte(projekt)).thenReturn(List.of(
+                    new VorgaengerProjekt("2026-0001", List.of(nutzungsobjektAmMarienplatz)),
+                    new VorgaengerProjekt("2026-0003", List.of(nutzungsobjektAmRindermarkt))));
 
             final Berechnungsergebnis ergebnis = unitUnderTest.previewBerechnungOfSavedAbrechnung(PROJEKT_ID, ABRECHNUNG_ID);
 
@@ -230,29 +224,6 @@ class BerechnungPreviewServiceTest {
             assertThat(ergebnis.zusammenfassung())
                     .contains("Projekt 2026-0001, Marienplatz 8")
                     .contains("Projekt 2026-0003, Rindermarkt 3");
-        }
-
-        @Test
-        void givenNachfolger_thenLoadNoOtherAbrechnung() {
-            final UUID nachfolgerProjektId = UUID.randomUUID();
-            final AbrechnungPosition position = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
-                    new BigDecimal("8.00"), new BigDecimal("10.00"), new BigDecimal("80.00"));
-            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
-                    "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
-            final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
-            when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
-                            List.of(), null, List.of(), List.of(new LinkedProjekt(nachfolgerProjektId, "2026-0002")), false, false));
-            when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
-
-            final Berechnungsergebnis ergebnis = unitUnderTest.previewBerechnungOfSavedAbrechnung(PROJEKT_ID, ABRECHNUNG_ID);
-
-            verify(abrechnungService, never()).getNewestAbrechnungenOfProjekt(any());
-            assertThat(ergebnis.bescheiddatenFlaechen()).singleElement()
-                    .extracting(BescheiddatenFlaeche::gebuehrenstufe)
-                    .isEqualTo("80m² --> Gebührenstufe 2" + System.lineSeparator());
-            assertThat(ergebnis.zusammenfassung()).doesNotContain("2026-0002");
         }
 
         @Test
