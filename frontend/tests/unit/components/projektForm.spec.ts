@@ -3,10 +3,15 @@ import type { StadtbezirkOption } from "@/types/projekt/StadtbezirkOption";
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ProjektRequestDTOStadtbezirkEnum } from "@/api/generated/sonar-backend";
+import {
+  ProjektAdresseRequestDTOArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOStadtbezirkEnum,
+} from "@/api/generated/sonar-backend";
 import SonarDateField from "@/components/common/SonarDateField.vue";
 import ProjektForm from "@/components/projekt/ProjektForm.vue";
 import vuetify from "@/plugins/vuetify";
+import { createProjektAdresse } from "@/util/projekt/projektAdresseForm";
 
 function mountForm(stadtbezirkOptions: StadtbezirkOption[] = []) {
   return mount(ProjektForm, {
@@ -21,6 +26,17 @@ function dateField(wrapper: ReturnType<typeof mountForm>, label: string) {
     .find(
       (field) =>
         field.findComponent({ name: "VDateInput" }).props("label") === label
+    );
+}
+
+function enabledInputLabels(wrapper: ReturnType<typeof mount>): string[] {
+  return wrapper
+    .findAll("input:not([type=hidden])")
+    .filter((input) => !(input.element as HTMLInputElement).disabled)
+    .map(
+      (input) =>
+        input.element.closest(".v-input")?.querySelector("label")
+          ?.textContent ?? ""
     );
 }
 
@@ -70,6 +86,84 @@ describe("ProjektForm.vue", () => {
     );
 
     expect(allowedEnden(wrapper)(new Date(2026, 0, 4))).toBe(false);
+  });
+
+  it("givenVorlage_thenLockEveryInputEvenAnEmptyOne", () => {
+    const wrapper = mount(ProjektForm, {
+      props: {
+        saving: false,
+        stadtbezirkOptions: [],
+        vorlage: {
+          projektnummer: "2507318MMB0300",
+          stadtbezirk: null,
+          abrechnungBeginn: "2026-03-30",
+          abrechnungEnde: "",
+          adressen: [
+            {
+              ...createProjektAdresse(),
+              art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+              adresse: "FINKENBOGEN",
+              hausnummerVon: "27",
+              nutzungen: [ProjektAdresseRequestDTONutzungenEnum.BAUZAUN],
+            },
+          ],
+        },
+      },
+      global: { plugins: [vuetify] },
+    });
+
+    expect(wrapper.findAll("input").length).toBeGreaterThan(0);
+    expect(enabledInputLabels(wrapper)).toEqual([]);
+  });
+
+  it("givenNoVorlage_thenLeaveTheInputsEditable", () => {
+    const wrapper = mountForm();
+
+    expect(enabledInputLabels(wrapper)).toEqual(
+      expect.arrayContaining(["Projektnummer", "Stadtbezirk", "Adresse"])
+    );
+  });
+
+  it("givenVorlage_thenKeepItsAdressen", () => {
+    const wrapper = mount(ProjektForm, {
+      props: {
+        saving: false,
+        stadtbezirkOptions: [],
+        vorlage: {
+          projektnummer: "2507318MMB0300",
+          stadtbezirk: null,
+          abrechnungBeginn: "",
+          abrechnungEnde: "",
+          adressen: [
+            {
+              ...createProjektAdresse(),
+              adresse: "FINKENBOGEN",
+              hausnummerVon: "27",
+            },
+            {
+              ...createProjektAdresse(),
+              adresse: "AHORNWINKEL",
+              hausnummerVon: "12",
+            },
+          ],
+        },
+      },
+      global: { plugins: [vuetify] },
+    });
+
+    const entfernenButtons = wrapper
+      .findAll("button")
+      .filter((button) =>
+        button.attributes("aria-label")?.endsWith("entfernen")
+      );
+
+    expect(entfernenButtons).toHaveLength(2);
+    expect(
+      entfernenButtons.every(
+        (button) => button.attributes("disabled") !== undefined
+      )
+    ).toBe(true);
+    expect(wrapper.text()).not.toContain("Adresse/Flurstück hinzufügen");
   });
 
   it("givenStadtbezirkOptions_thenOfferOnlyThoseForSelection", () => {

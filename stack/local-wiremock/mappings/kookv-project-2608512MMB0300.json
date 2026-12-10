@@ -1,0 +1,112 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/kookv/projects/2608512MMB0300"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "quitt": "000",
+      "projnr_ds": "26085120200300",
+      "projnr_bs": "2608512MMB0300",
+      "beendet": "",
+      "kunden_dateien": {
+        "name1": "Lindenwerk Bau GmbH",
+        "name2": "",
+        "strkl": "Birkenhain",
+        "hnr": "018",
+        "bu": "",
+        "plz": "81379",
+        "ort": "Muenchen"
+      },
+      "bauleitung": {
+        "bauleiter_name": "Mara Winter"
+      },
+      "datum_beginn_ve": "20260903",
+      "datum_ende_ve": "20270331",
+      "datum_beginn_alte_ve": "20260330",
+      "datum_ende_alte_ve": "20260902",
+      "nutzungsart": {
+        "code": ["06", "11", "", "", "", "", "", "", "", "", "", ""],
+        "sonstiges_text": ""
+      },
+      "adressenperiode": [
+        {
+          "adresse": {
+            "strassenklartext": "FINKENBOGEN",
+            "str_nr": "99001",
+            "hnr_von": "0027",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": ""
+          },
+          "lage": "",
+          "stadtbezirk": "017",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "746.80",
+          "anzahl_masten": ""
+        },
+        {
+          "adresse": {
+            "strassenklartext": "EICHENSTEIG",
+            "str_nr": "99006",
+            "hnr_von": "0004",
+            "bu_von": "A",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": ""
+          },
+          "lage": "",
+          "stadtbezirk": "017",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "98.40",
+          "anzahl_masten": ""
+        },
+        {
+          "adresse": {
+            "strassenklartext": "",
+            "str_nr": "",
+            "hnr_von": "",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": ""
+          },
+          "lage": "",
+          "stadtbezirk": "",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "",
+          "anzahl_masten": ""
+        },
+        {
+          "adresse": {
+            "strassenklartext": "",
+            "str_nr": "",
+            "hnr_von": "",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": ""
+          },
+          "lage": "",
+          "stadtbezirk": "",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "",
+          "anzahl_masten": ""
+        }
+      ]
+    }
+  }
+}

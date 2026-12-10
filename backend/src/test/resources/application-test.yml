@@ -25,3 +25,6 @@ sonar:
       url: http://localhost/geschaeftspartner
       username: test
       password: test
+  spakoo:
+    client:
+      url: http://localhost/spakoo
