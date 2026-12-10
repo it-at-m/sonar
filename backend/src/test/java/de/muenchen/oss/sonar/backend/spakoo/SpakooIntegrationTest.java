@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import de.muenchen.oss.sonar.backend.TestSecurityConfiguration;
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungRepository;
+import de.muenchen.oss.sonar.backend.berechnung.BerechnungRepository;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdresseDto;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdressenperiodeDto;
@@ -55,6 +56,9 @@ class SpakooIntegrationTest {
 
     @MockitoBean
     private AbrechnungRepository abrechnungRepository;
+
+    @MockitoBean
+    private BerechnungRepository berechnungRepository;
 
     @MockitoBean
     private ProjektRepository projektRepository;
