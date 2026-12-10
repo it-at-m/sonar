@@ -102,6 +102,7 @@ paths:
          Linked Projekte follow each other, and the Berechnung of a Projekt counts all its Vorgaenger as
          if they and the Projekt were one. Only an unlinked Projekt can get a Vorgaenger, and only a
          Projekt without Nachfolger can be that Vorgaenger, so linked Projekte stay a straight line.
+         The Vorgaenger has to have the same ProjektArt as the Projekt.
       operationId: updateVorgaengerProjekt
       parameters:
       - name: projektId
@@ -120,7 +121,8 @@ paths:
         required: true
       responses:
         "400":
-          description: the Vorgaenger is missing or is the Projekt itself
+          description: "the Vorgaenger is missing, is the Projekt itself or has another\
+            \ ProjektArt"
         "404":
           description: the Projekt or the Vorgaenger does not exist
         "409":
@@ -346,8 +348,12 @@ paths:
       description: |-
         Create a new Projekt.
          Creates a new Projekt together with its Adressen in one call.
+         The ProjektArt is fixed when the Projekt is created.
          Abrechnungsende must not be before Abrechnungsbeginn.
          An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+         In a Projekt of the ProjektArt UEBERSPANNUNG, every Adresse carries the Nutzung UEBERSPANNUNG.
+         In a Projekt of the ProjektArt FLAECHE, no Adresse carries it. Every other Nutzung is allowed
+         in both.
          Per Adresse, the period of unerlaubte Nutzung needs both dates or neither.
          Either that period or tageUnerlaubteNutzung is given, never both.
          The Stadtbezirk has to be assigned to one of the roles of the user.
@@ -361,7 +367,8 @@ paths:
         required: true
       responses:
         "400":
-          description: the details of the Projekt are invalid
+          description: "the details of the Projekt are invalid, or the Nutzungen of\
+            \ an Adresse do not fit the ProjektArt"
         "403":
           description: the Stadtbezirk is not one of the Stadtbezirke of the user
         "201":
@@ -469,6 +476,8 @@ paths:
         Create a new Abrechnung for a Projekt.
          Creates the Abrechnung in one call. The end of a Zeitraum must not be before its beginn.
          An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+         In a Projekt of the ProjektArt FLAECHE, a Nutzungsobjekt carries only Positionen. In a Projekt
+         of the ProjektArt UEBERSPANNUNG, it carries only Masten.
          The first Abrechnung of a Projekt with a Vorgaenger has to start on the day that
          GET /projekt/{projektId}/abrechnung/anschluss names.
       operationId: saveAbrechnung
@@ -489,8 +498,9 @@ paths:
         required: true
       responses:
         "400":
-          description: "the details of the Abrechnung are invalid, or it does not\
-            \ start the day after the Vorgaenger stops"
+          description: "the details of the Abrechnung are invalid, its Positionen\
+            \ or Masten do not fit the ProjektArt, or it does not start the day after\
+            \ the Vorgaenger stops"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
@@ -557,6 +567,8 @@ paths:
         Create the next version of an Abrechnung.
          The given Abrechnung stays as it is and the details of the request become a version of its own.
          They may differ from the ones of the Vorgaenger in every field.
+         As for a new Abrechnung, the ProjektArt decides whether a Nutzungsobjekt carries Positionen or
+         Masten.
          Only the latest version can be carried forward, so an Abrechnung that already has a newer
          version is refused.
       operationId: saveAbrechnungVersion
@@ -584,7 +596,8 @@ paths:
         required: true
       responses:
         "400":
-          description: the details of the new version are invalid
+          description: "the details of the new version are invalid, or its Positionen\
+            \ or Masten do not fit the ProjektArt"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
@@ -656,6 +669,8 @@ paths:
          beginning after it is left out.
          A Nutzungsobjekt sent with the UUID of a stored one keeps its stored details, as it does when
          saving. Only its Positionen and Masten come from the request.
+         As when saving, a Nutzungsobjekt carries only Positionen in a Projekt of the ProjektArt FLAECHE
+         and only Masten in a Projekt of the ProjektArt UEBERSPANNUNG.
          The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
          Together with this Abrechnung they decide the Flächengrößenstufe, the Wochen and the
          Abrechnungszeitraum. Only this Abrechnung is charged. The Nachfolger of the Projekt do not take
@@ -678,7 +693,8 @@ paths:
         required: true
       responses:
         "400":
-          description: the details of the Abrechnung are invalid
+          description: "the details of the Abrechnung are invalid, or its Positionen\
+            \ or Masten do not fit the ProjektArt"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
@@ -791,6 +807,8 @@ paths:
       description: |-
         Retrieve a Projekt from SpaKoo, to take it over into Sonar.
          Translates the KOOKV data of the Projekt into the fields of a Projekt.
+         The ProjektArt is UEBERSPANNUNG when the Nutzungsarten in SpaKoo include Überspannung, otherwise
+         FLAECHE. Every known Nutzungsart is taken over, so the Nutzungen always fit the ProjektArt.
          A Projekt in a Stadtbezirk assigned to none of the roles of the user is refused.
       operationId: getProjektVorlage
       parameters:
@@ -858,10 +876,10 @@ paths:
       summary: Retrieve the Projekte that can become the Vorgaenger of a Projekt.
       description: |-
         Retrieve the Projekte that can become the Vorgaenger of a Projekt.
-         A Projekt can become the Vorgaenger when it has no Nachfolger and shares an Adresse with the
-         Projekt. Two Projekte share an Adresse when the Art, Adresse, Hausnummern, Flurstueck and
-         Gemarkung of one of their Adressen agree, regardless of case. The highest Projektnummer comes
-         first.
+         A Projekt can become the Vorgaenger when it has the same ProjektArt, has no Nachfolger and
+         shares an Adresse with the Projekt. Two Projekte share an Adresse when the Art, Adresse,
+         Hausnummern, Flurstueck and Gemarkung of one of their Adressen agree, regardless of case. The
+         highest Projektnummer comes first.
       operationId: getVorgaengerVorschlaege
       parameters:
       - name: projektId
@@ -1269,6 +1287,12 @@ components:
           format: uuid
         projektnummer:
           type: string
+        projektArt:
+          type: string
+          description: whether the Projekt bills Flächen or Überspannungen
+          enum:
+          - FLAECHE
+          - UEBERSPANNUNG
         stadtbezirk:
           type: string
           enum:
@@ -1406,6 +1430,7 @@ components:
       - abrechnungBeginn
       - abrechnungEnde
       - adressen
+      - projektArt
       - projektnummer
       - stadtbezirk
       type: object
@@ -1414,6 +1439,11 @@ components:
           maxLength: 20
           minLength: 1
           type: string
+        projektArt:
+          type: string
+          enum:
+          - FLAECHE
+          - UEBERSPANNUNG
         stadtbezirk:
           type: string
           enum:
@@ -2008,6 +2038,14 @@ components:
       properties:
         projektnummer:
           type: string
+        projektArt:
+          type: string
+          description: |-
+            UEBERSPANNUNG when the Nutzungsarten of the Projekt in SpaKoo include
+                        Überspannung, otherwise FLAECHE
+          enum:
+          - FLAECHE
+          - UEBERSPANNUNG
         stadtbezirk:
           type: string
           enum:
@@ -2048,7 +2086,7 @@ components:
             $ref: "#/components/schemas/ProjektVorlageAdresseResponseDTO"
       description: |-
         A Projekt as SpaKoo knows it, translated into the fields of a Projekt.
-         Every field may be empty.
+         Every field but projektArt may be empty.
     PagedModelProjektResponseDTO:
       required:
       - content

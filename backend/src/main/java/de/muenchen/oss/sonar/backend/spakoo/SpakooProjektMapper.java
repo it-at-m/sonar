@@ -2,6 +2,7 @@ package de.muenchen.oss.sonar.backend.spakoo;
 
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdresseDto;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdressenperiodeDto;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAntwortDto;
@@ -34,6 +35,7 @@ public class SpakooProjektMapper {
         final KookvNutzungsartDto nutzungsart = Objects.requireNonNullElseGet(kookv.getNutzungsart(), KookvNutzungsartDto::new);
         final List<Nutzung> nutzungen = toNutzungen(nutzungsart);
         final String nutzungSonstiges = nutzungen.contains(Nutzung.SONSTIGES) ? blankToNull(nutzungsart.getSonstigesText()) : null;
+        final ProjektArt projektArt = nutzungen.contains(Nutzung.UEBERSPANNUNG) ? ProjektArt.UEBERSPANNUNG : ProjektArt.FLAECHE;
 
         final LocalDate abrechnungBeginn = toDate(kookv.getDatumBeginnVe());
         final LocalDate abrechnungEnde = toDate(kookv.getDatumEndeVe());
@@ -42,6 +44,7 @@ public class SpakooProjektMapper {
 
         return new ProjektVorlageResponseDTO(
                 projektnummer,
+                projektArt,
                 stadtbezirk,
                 abrechnungBeginn,
                 abrechnungEnde,

@@ -1,6 +1,7 @@
 package de.muenchen.oss.sonar.backend.projekt.domain;
 
 import de.muenchen.oss.sonar.backend.common.Zeitraum;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,12 +16,14 @@ import java.util.UUID;
  *            Vorgaenger
  * @param nachfolgerProjekte all Projekte after this one, from the direct Nachfolger to the last one
  * @param verknuepfungAbgelehnt whether someone decided that this Projekt gets no Vorgaenger
- * @param verknuepfungMoeglich whether this Projekt is unlinked and another Projekt
- *            without Nachfolger shares an Adresse with it, so that it can become its Vorgaenger
+ * @param verknuepfungMoeglich whether this Projekt is unlinked and another Projekt of the same
+ *            ProjektArt without Nachfolger shares an Adresse with it, so that it can become its
+ *            Vorgaenger
  */
 public record Projekt(
         UUID id,
         String projektnummer,
+        ProjektArt projektArt,
         Stadtbezirk stadtbezirk,
         LocalDate abrechnungBeginn,
         LocalDate abrechnungEnde,

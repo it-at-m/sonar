@@ -100,10 +100,10 @@ public class ProjektController {
 
     /**
      * Retrieve the Projekte that can become the Vorgaenger of a Projekt.
-     * A Projekt can become the Vorgaenger when it has no Nachfolger and shares an Adresse with the
-     * Projekt. Two Projekte share an Adresse when the Art, Adresse, Hausnummern, Flurstueck and
-     * Gemarkung of one of their Adressen agree, regardless of case. The highest Projektnummer comes
-     * first.
+     * A Projekt can become the Vorgaenger when it has the same ProjektArt, has no Nachfolger and
+     * shares an Adresse with the Projekt. Two Projekte share an Adresse when the Art, Adresse,
+     * Hausnummern, Flurstueck and Gemarkung of one of their Adressen agree, regardless of case. The
+     * highest Projektnummer comes first.
      *
      * @param projektId the UUID of the Projekt that looks for its Vorgaenger
      * @return the Projekte that can become its Vorgaenger, each with the Adressen it shares with the
@@ -121,8 +121,12 @@ public class ProjektController {
     /**
      * Create a new Projekt.
      * Creates a new Projekt together with its Adressen in one call.
+     * The ProjektArt is fixed when the Projekt is created.
      * Abrechnungsende must not be before Abrechnungsbeginn.
      * An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+     * In a Projekt of the ProjektArt UEBERSPANNUNG, every Adresse carries the Nutzung UEBERSPANNUNG.
+     * In a Projekt of the ProjektArt FLAECHE, no Adresse carries it. Every other Nutzung is allowed
+     * in both.
      * Per Adresse, the period of unerlaubte Nutzung needs both dates or neither.
      * Either that period or tageUnerlaubteNutzung is given, never both.
      * The Stadtbezirk has to be assigned to one of the roles of the user.
@@ -132,7 +136,10 @@ public class ProjektController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "400", description = "the details of the Projekt are invalid", content = @Content)
+    @ApiResponse(
+            responseCode = "400", description = "the details of the Projekt are invalid, or the Nutzungen of an Adresse do not fit the ProjektArt",
+            content = @Content
+    )
     @ApiResponse(responseCode = "403", description = "the Stadtbezirk is not one of the Stadtbezirke of the user", content = @Content)
     public ProjektResponseDTO saveProjekt(@Valid @RequestBody final ProjektRequestDTO projektRequestDTO) {
         return projektDTOMapper.toDTO(projektService.createProjekt(projektDTOMapper.toProjekt(projektRequestDTO)));
@@ -143,6 +150,7 @@ public class ProjektController {
      * Linked Projekte follow each other, and the Berechnung of a Projekt counts all its Vorgaenger as
      * if they and the Projekt were one. Only an unlinked Projekt can get a Vorgaenger, and only a
      * Projekt without Nachfolger can be that Vorgaenger, so linked Projekte stay a straight line.
+     * The Vorgaenger has to have the same ProjektArt as the Projekt.
      *
      * @param projektId the UUID of the Projekt that gets the Vorgaenger
      * @param vorgaengerProjektRequestDTO the Projekt it follows
@@ -150,7 +158,10 @@ public class ProjektController {
      */
     @PutMapping("{projektId}/vorgaenger")
     @ResponseStatus(HttpStatus.OK)
-    @ApiResponse(responseCode = "400", description = "the Vorgaenger is missing or is the Projekt itself", content = @Content)
+    @ApiResponse(
+            responseCode = "400", description = "the Vorgaenger is missing, is the Projekt itself or has another ProjektArt",
+            content = @Content
+    )
     @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt or the Vorgaenger does not exist", content = @Content)
     @ApiResponse(
             responseCode = "409", description = "the Projekt is already linked, or the Vorgaenger has a Nachfolger",

@@ -1,5 +1,6 @@
 package de.muenchen.oss.sonar.backend.projekt.dto;
 
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.time.LocalDate;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.UUID;
  * A linked Projekt never has verknuepfungMoeglich, because only an unlinked Projekt can get a
  * Vorgaenger.
  *
+ * @param projektArt whether the Projekt bills Flächen or Überspannungen
  * @param vorgaengerProjekte all Projekte before this one, from the first one to the direct
  *            Vorgaenger
  * @param nachfolgerProjekte all Projekte after this one, from the direct Nachfolger to the last one
@@ -18,6 +20,7 @@ import java.util.UUID;
 public record ProjektResponseDTO(
         UUID id,
         String projektnummer,
+        ProjektArt projektArt,
         Stadtbezirk stadtbezirk,
         LocalDate abrechnungBeginn,
         LocalDate abrechnungEnde,

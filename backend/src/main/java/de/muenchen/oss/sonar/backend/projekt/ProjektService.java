@@ -56,6 +56,13 @@ public class ProjektService {
         return vorgaengerService.toProjekt(projektEntity);
     }
 
+    @Transactional(readOnly = true)
+    public ProjektArt getProjektArt(final UUID projektId) {
+        return projektRepository.findById(projektId)
+                .map(ProjektEntity::getProjektArt)
+                .orElseThrow(() -> new NotFoundException(String.format(MSG_NOT_FOUND, projektId)));
+    }
+
     @Transactional
     public Projekt createProjekt(final Projekt projekt) {
         projektZugriffService.checkZugriffOnStadtbezirk(projekt.stadtbezirk());

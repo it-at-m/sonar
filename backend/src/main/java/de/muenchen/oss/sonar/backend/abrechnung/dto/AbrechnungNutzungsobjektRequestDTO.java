@@ -39,8 +39,8 @@ public record AbrechnungNutzungsobjektRequestDTO(
 
     /**
      * Copies the Positionen and the Masten in, so that the request stays immutable however the caller
-     * treats the lists it passed. A missing list becomes an empty one, because a Nutzungsobjekt can
-     * carry Flächen, Masten or both.
+     * treats the lists it passed. A missing list becomes an empty one, because a Nutzungsobjekt
+     * carries only Flächen or only Masten.
      */
     public AbrechnungNutzungsobjektRequestDTO {
         nutzungen = List.copyOf(Nutzung.distinctSorted(nutzungen));

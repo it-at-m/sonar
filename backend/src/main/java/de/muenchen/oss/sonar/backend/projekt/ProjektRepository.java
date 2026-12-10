@@ -24,6 +24,7 @@ public interface ProjektRepository extends CrudRepository<ProjektEntity, UUID>, 
                     ProjektEntity vorgaenger join vorgaenger.adressen vorgaengerAdresse
                 where projekt.id in :projektIds
                     and vorgaenger.id <> projekt.id
+                    and vorgaenger.projektArt = projekt.projektArt
                     and not exists (select nachfolger.id from ProjektEntity nachfolger where nachfolger.vorgaengerProjektId = vorgaenger.id)
                     and vorgaengerAdresse.adressdaten.art = adresse.adressdaten.art
                     and lower(coalesce(vorgaengerAdresse.adressdaten.adresse, '')) = lower(coalesce(adresse.adressdaten.adresse, ''))

@@ -4,6 +4,7 @@ import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_PROJEKT_ALREADY_LINKED;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_PROJEKT_HAS_NACHFOLGER;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_PROJEKT_LINKED_TO_ITSELF;
+import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_VORGAENGER_OF_ANOTHER_PROJEKT_ART;
 
 import de.muenchen.oss.sonar.backend.common.BadRequestException;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
@@ -69,7 +70,7 @@ public class VorgaengerService {
         final ProjektEntity projektEntity = projektRepository.findById(projektId)
                 .orElseThrow(() -> new NotFoundException(String.format(MSG_NOT_FOUND, projektId)));
         checkUnlinked(projektId, projektEntity);
-        checkCanBeVorgaenger(vorgaengerProjektId);
+        checkCanBeVorgaenger(projektEntity, vorgaengerProjektId);
         projektEntity.setVorgaengerProjektId(vorgaengerProjektId);
         projektEntity.setVerknuepfungAbgelehnt(false);
         log.debug("Link Projekt {} to its Vorgaenger {}", projektId, vorgaengerProjektId);
@@ -117,9 +118,11 @@ public class VorgaengerService {
         }
     }
 
-    private void checkCanBeVorgaenger(final UUID vorgaengerProjektId) {
-        if (!projektRepository.existsById(vorgaengerProjektId)) {
-            throw new NotFoundException(String.format(MSG_NOT_FOUND, vorgaengerProjektId));
+    private void checkCanBeVorgaenger(final ProjektEntity projektEntity, final UUID vorgaengerProjektId) {
+        final ProjektEntity vorgaenger = projektRepository.findById(vorgaengerProjektId)
+                .orElseThrow(() -> new NotFoundException(String.format(MSG_NOT_FOUND, vorgaengerProjektId)));
+        if (vorgaenger.getProjektArt() != projektEntity.getProjektArt()) {
+            throw new BadRequestException(String.format(MSG_VORGAENGER_OF_ANOTHER_PROJEKT_ART, vorgaengerProjektId));
         }
         if (projektRepository.existsByVorgaengerProjektId(vorgaengerProjektId)) {
             throw new ConflictException(String.format(MSG_PROJEKT_HAS_NACHFOLGER, vorgaengerProjektId));

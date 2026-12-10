@@ -1,7 +1,9 @@
 package de.muenchen.oss.sonar.backend.abrechnung;
 
+import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_MASTEN_IN_FLAECHE_PROJEKT;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_NEWER_VERSION_ALREADY_EXISTS;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_NOT_FOUND;
+import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_POSITIONEN_IN_UEBERSPANNUNG_PROJEKT;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_VORGAENGER_WITHOUT_ABRECHNUNG;
 import static de.muenchen.oss.sonar.backend.common.ExceptionMessageConstants.MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER;
 
@@ -14,6 +16,8 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnungsanschluss;
 import de.muenchen.oss.sonar.backend.common.BadRequestException;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
+import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
 import de.muenchen.oss.sonar.backend.projekt.VorgaengerService;
 import java.util.ArrayDeque;
@@ -50,6 +54,7 @@ public class AbrechnungService {
 
     private final AbrechnungRepository abrechnungRepository;
     private final ProjektZugriffService projektZugriffService;
+    private final ProjektService projektService;
     private final VorgaengerService vorgaengerService;
     private final AbrechnungEntityMapper abrechnungEntityMapper;
     private final NutzungsobjektService nutzungsobjektService;
@@ -145,6 +150,7 @@ public class AbrechnungService {
     @Transactional
     public Abrechnung createAbrechnung(final Abrechnung abrechnung) {
         projektZugriffService.checkZugriffOnProjekt(abrechnung.projektId());
+        checkNutzungsobjekteFitProjektArt(abrechnung);
         checkContinuesVorgaengerProjekt(abrechnung);
         final AbrechnungEntity abrechnungEntity = toAbrechnungEntity(abrechnung);
         abrechnungEntity.setVersionsnummer(FIRST_VERSION_NUMBER);
@@ -170,6 +176,7 @@ public class AbrechnungService {
     @Transactional
     public Abrechnung createNextVersion(final UUID vorgaengerAbrechnungId, final Abrechnung abrechnung) {
         projektZugriffService.checkZugriffOnProjekt(abrechnung.projektId());
+        checkNutzungsobjekteFitProjektArt(abrechnung);
         final AbrechnungEntity vorgaenger = abrechnungRepository.findByIdAndProjektId(vorgaengerAbrechnungId, abrechnung.projektId())
                 .orElseThrow(() -> new NotFoundException(String.format(MSG_NOT_FOUND, vorgaengerAbrechnungId)));
         if (abrechnungRepository.existsByVorgaengerAbrechnungId(vorgaengerAbrechnungId)) {
@@ -185,6 +192,7 @@ public class AbrechnungService {
     @Transactional(readOnly = true)
     public Abrechnung resolvePreexistingNutzungsobjekte(final Abrechnung abrechnung) {
         projektZugriffService.checkZugriffOnProjekt(abrechnung.projektId());
+        checkNutzungsobjekteFitProjektArt(abrechnung);
         final Map<UUID, NutzungsobjektEntity> selectedPreexistingNutzungsobjekte = nutzungsobjektService
                 .selectedPreexistingNutzungsobjekte(abrechnung);
         final List<AbrechnungNutzungsobjekt> nutzungsobjekte = abrechnung.nutzungsobjekte().stream()
@@ -199,6 +207,17 @@ public class AbrechnungService {
                 abrechnung.zustellungsbevollmaechtigterTyp(), abrechnung.zeitraumVon(), abrechnung.zeitraumBis(),
                 abrechnung.abrechnungsArt(), abrechnung.widerspruch(), abrechnung.neuereVersionVorhanden(),
                 nutzungsobjekte);
+    }
+
+    private void checkNutzungsobjekteFitProjektArt(final Abrechnung abrechnung) {
+        final ProjektArt projektArt = projektService.getProjektArt(abrechnung.projektId());
+        final List<AbrechnungNutzungsobjekt> nutzungsobjekte = abrechnung.nutzungsobjekte();
+        if (projektArt == ProjektArt.FLAECHE && nutzungsobjekte.stream().anyMatch(nutzungsobjekt -> !nutzungsobjekt.masten().isEmpty())) {
+            throw new BadRequestException(String.format(MSG_MASTEN_IN_FLAECHE_PROJEKT, abrechnung.projektId()));
+        }
+        if (projektArt == ProjektArt.UEBERSPANNUNG && nutzungsobjekte.stream().anyMatch(nutzungsobjekt -> !nutzungsobjekt.positionen().isEmpty())) {
+            throw new BadRequestException(String.format(MSG_POSITIONEN_IN_UEBERSPANNUNG_PROJEKT, abrechnung.projektId()));
+        }
     }
 
     private AbrechnungEntity toAbrechnungEntity(final Abrechnung abrechnung) {

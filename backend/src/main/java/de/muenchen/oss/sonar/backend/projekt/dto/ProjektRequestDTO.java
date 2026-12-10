@@ -1,6 +1,7 @@
 package de.muenchen.oss.sonar.backend.projekt.dto;
 
 import de.muenchen.oss.sonar.backend.common.ZeitraumOrdered;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -10,8 +11,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 @ZeitraumOrdered(von = "abrechnungBeginn", bis = "abrechnungEnde", message = "Das Ende der Abrechnung darf nicht vor deren Beginn liegen.")
+@ProjektArtNutzungValid
 public record ProjektRequestDTO(
         @NotNull @Size(min = 1, max = 20) String projektnummer,
+        @NotNull ProjektArt projektArt,
         @NotNull Stadtbezirk stadtbezirk,
         @NotNull LocalDate abrechnungBeginn,
         @NotNull LocalDate abrechnungEnde,
