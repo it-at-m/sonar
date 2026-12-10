@@ -19,14 +19,14 @@ class FlaechenadresseTest {
                     new BigDecimal("100"), new BigDecimal("100"), false);
             final Flaeche spaetere = new Flaeche("Position 2", LocalDate.of(2026, 1, 15), LocalDate.of(2026, 1, 31), 3,
                     new BigDecimal("150"), new BigDecimal("50"), false);
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(fruehere, spaetere), 5);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(fruehere, spaetere), 5);
 
             assertThat(adresse.beginn()).contains(LocalDate.of(2026, 1, 1));
         }
 
         @Test
         void givenNoFlaeche_thenReturnEmpty() {
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(), 0);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(), 0);
 
             assertThat(adresse.beginn()).isEmpty();
         }
@@ -41,14 +41,14 @@ class FlaechenadresseTest {
                     new BigDecimal("100"), new BigDecimal("100"), false);
             final Flaeche laengere = new Flaeche("Position 2", LocalDate.of(2026, 1, 8), LocalDate.of(2026, 1, 31), 2,
                     new BigDecimal("150"), new BigDecimal("50"), false);
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(kuerzere, laengere), 5);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(kuerzere, laengere), 5);
 
             assertThat(adresse.ende()).contains(LocalDate.of(2026, 1, 31));
         }
 
         @Test
         void givenNoFlaeche_thenReturnEmpty() {
-            final Flaechenadresse adresse = new Flaechenadresse("Marienplatz 8", false, List.of(), 0);
+            final Flaechenadresse adresse = new Flaechenadresse(null, "Marienplatz 8", false, List.of(), 0);
 
             assertThat(adresse.ende()).isEmpty();
         }

@@ -23,8 +23,8 @@ class FlaechenabrechnungServiceTest {
                     new BigDecimal("120"), new BigDecimal("120"), false);
 
             final Flaechenabrechnung flaechen = FlaechenabrechnungService.berechne(
-                    List.of(new Flaechenadresse("Musterstrasse 50", false, List.of(eigeneFlaeche), 3)),
-                    List.of(new Flaechenadresse("Projekt 2026-0001, Marienplatz 8", false, List.of(vorgaengerFlaeche), 5)),
+                    List.of(new Flaechenadresse(null, "Musterstrasse 50", false, List.of(eigeneFlaeche), 3)),
+                    List.of(new Flaechenadresse(null, "Projekt 2026-0001, Marienplatz 8", false, List.of(vorgaengerFlaeche), 5)),
                     5);
 
             assertThat(flaechen.abschnitte()).last().satisfies(abschnitt -> {

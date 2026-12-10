@@ -1,6 +1,7 @@
 package de.muenchen.oss.sonar.backend.berechnung.flaechen;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * One Abschnitt of the Flächen as the Bescheid prints it. Every Text is a block of lines and
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
  * @param gebuehrenstufe the Gesamtfläche of that Woche and the Stufe it reaches
  * @param berechnung one line per Gebührenposten of that Woche, charged for every Woche of the
  *            Abschnitt
+ * @param posten the Gebührenposten of that Woche, charged for every Woche of the Abschnitt
  */
 public record BescheiddatenFlaeche(
         int wocheBeginn,
@@ -24,5 +26,10 @@ public record BescheiddatenFlaeche(
         String grund,
         String gebuehrenstufe,
         String berechnung,
-        BigDecimal gebuehr) {
+        BigDecimal gebuehr,
+        List<BescheiddatenFlaechenposten> posten) {
+
+    public BescheiddatenFlaeche {
+        posten = List.copyOf(posten);
+    }
 }

@@ -31,7 +31,7 @@ class ZusammenfassungTest {
                     1, new BigDecimal("20"), new BigDecimal("20"), false);
 
             final String zusammenfassung = Zusammenfassung.schreibe(1, projekt, "mustermann", new Massnahmezeitraum(BEGINN, ENDE, 1),
-                    List.of(new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 1)), List.of(), List.of());
+                    List.of(new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 1)), List.of(), List.of());
 
             assertThat(zusammenfassung).startsWith("Abrechnung 1 von Bauprojekt 2026-0001");
             assertThat(zusammenfassung).contains("    Ersteller Abrechnung : mustermann");
@@ -50,8 +50,8 @@ class ZusammenfassungTest {
             final Mast mast = new Mast(1, BEGINN, ENDE, 1);
 
             final String zusammenfassung = Zusammenfassung.schreibe(1, projekt, "mustermann", new Massnahmezeitraum(BEGINN, ENDE, 1),
-                    List.of(new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 1)),
-                    List.of(new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 3)), List.of());
+                    List.of(new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 1)),
+                    List.of(new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 3)), List.of());
 
             assertThat(zusammenfassung).contains("Flächen");
             assertThat(zusammenfassung).contains("Überspannungen");
@@ -68,7 +68,7 @@ class ZusammenfassungTest {
                     1, new BigDecimal("20"), new BigDecimal("20"), false);
 
             final String zusammenfassung = Zusammenfassung.schreibe(1, projekt, "mustermann", new Massnahmezeitraum(BEGINN, ENDE, 1),
-                    List.of(new Flaechenadresse("Marienplatz 8", false, List.of(flaeche), 1)), List.of(), List.of());
+                    List.of(new Flaechenadresse(null, "Marienplatz 8", false, List.of(flaeche), 1)), List.of(), List.of());
 
             assertThat(zusammenfassung).doesNotContain("Überspannungen");
         }

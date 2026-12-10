@@ -8,6 +8,7 @@ import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,19 @@ class UeberspannungsadresseServiceTest {
 
     @Nested
     class Berechne {
+
+        @Test
+        void givenNutzungsobjekt_thenKeepItsId() {
+            final UUID nutzungsobjektId = UUID.randomUUID();
+            final AbrechnungMast mast = new AbrechnungMast(null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30));
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    nutzungsobjektId, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.UEBERSPANNUNG), null,
+                    null, null, null, null, false, null, List.of(mast));
+
+            final Ueberspannungsadresse adresse = UeberspannungsadresseService.berechne(nutzungsobjekt, BERECHNUNGSDATUM);
+
+            assertThat(adresse.nutzungsobjektId()).isEqualTo(nutzungsobjektId);
+        }
 
         @Test
         void givenMasten_thenNumberThemInTheOrderTheyWereEntered() {
@@ -116,7 +130,7 @@ class UeberspannungsadresseServiceTest {
         void givenMastenOfDifferentAlter_thenPutTheOldestFirst() {
             final Mast juenger = new Mast(1, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 6, 30), 3);
             final Mast aelter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(juenger, aelter), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(juenger, aelter), 6);
 
             assertThat(UeberspannungsadresseService.activeMastenOldestFirst(adresse, 4)).extracting(Mast::nummer)
                     .containsExactly(2, 1);
@@ -127,7 +141,7 @@ class UeberspannungsadresseServiceTest {
             final Mast erster = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
             final Mast zweiter = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
             final Mast dritter = new Mast(3, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(erster, zweiter, dritter), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(erster, zweiter, dritter), 6);
 
             assertThat(UeberspannungsadresseService.activeMastenOldestFirst(adresse, 4)).extracting(Mast::nummer)
                     .containsExactly(1, 2, 3);
@@ -137,7 +151,7 @@ class UeberspannungsadresseServiceTest {
         void givenMastThatHasNotStartedYet_thenLeaveItOut() {
             final Mast laufend = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
             final Mast spaeter = new Mast(2, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 6, 30), 3);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(laufend, spaeter), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(laufend, spaeter), 6);
 
             assertThat(UeberspannungsadresseService.activeMastenOldestFirst(adresse, 2)).extracting(Mast::nummer)
                     .containsExactly(1);
@@ -147,7 +161,7 @@ class UeberspannungsadresseServiceTest {
         void givenMastThatHasEnded_thenLeaveItOut() {
             final Mast beendet = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28), 1);
             final Mast laufend = new Mast(2, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(beendet, laufend), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(beendet, laufend), 6);
 
             assertThat(UeberspannungsadresseService.activeMastenOldestFirst(adresse, 3)).extracting(Mast::nummer)
                     .containsExactly(2);
@@ -156,7 +170,7 @@ class UeberspannungsadresseServiceTest {
         @Test
         void givenMonatBeforeTheFirstOne_thenFindNoMast() {
             final Mast mast = new Mast(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), 1);
-            final Ueberspannungsadresse adresse = new Ueberspannungsadresse("Marienplatz 8", List.of(mast), 6);
+            final Ueberspannungsadresse adresse = new Ueberspannungsadresse(null, "Marienplatz 8", List.of(mast), 6);
 
             assertThat(UeberspannungsadresseService.activeMastenOldestFirst(adresse, 0)).isEmpty();
         }

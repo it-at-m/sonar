@@ -56,7 +56,8 @@ public final class FlaechenwocheService {
         for (final Flaechenbeitrag beitrag : beitraege) {
             beitrag.flaechenzeitindex().ifPresent(flaechenzeitindex -> perFlaechenzeitindex.merge(
                     flaechenzeitindex,
-                    new Flaechenverteilung(adresse.adressbezeichnung(), adresse.isAufschlag50Prozent(), flaechenzeitindex,
+                    new Flaechenverteilung(adresse.nutzungsobjektId(), adresse.adressbezeichnung(), adresse.isAufschlag50Prozent(),
+                            flaechenzeitindex,
                             beitrag.flaecheQm(), beitrag.flaeche().bezeichnung()),
                     FlaechenwocheService::plus));
         }
@@ -65,7 +66,8 @@ public final class FlaechenwocheService {
     }
 
     private static Flaechenverteilung plus(final Flaechenverteilung verteilung, final Flaechenverteilung weitere) {
-        return new Flaechenverteilung(verteilung.adressbezeichnung(), verteilung.isAufschlag50Prozent(), verteilung.flaechenzeitindex(),
+        return new Flaechenverteilung(verteilung.nutzungsobjektId(), verteilung.adressbezeichnung(), verteilung.isAufschlag50Prozent(),
+                verteilung.flaechenzeitindex(),
                 verteilung.flaecheQm().add(weitere.flaecheQm()),
                 verteilung.flaechennamen() + ", " + weitere.flaechennamen());
     }

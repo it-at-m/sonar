@@ -28,7 +28,7 @@ public final class UeberspannungsadresseService {
                 .mapToInt(Mast::letzterMonat)
                 .max().orElse(0);
 
-        return new Ueberspannungsadresse(nutzungsobjekt.adressbezeichnung(), masten, letzterMonat);
+        return new Ueberspannungsadresse(nutzungsobjekt.id(), nutzungsobjekt.adressbezeichnung(), masten, letzterMonat);
     }
 
     public static List<Mast> activeMastenOldestFirst(final Ueberspannungsadresse adresse, final int monat) {

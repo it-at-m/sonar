@@ -39,8 +39,8 @@ public final class FlaechenadresseService {
 
         final int letzteWoche = adressflaechen.stream().mapToInt(Flaeche::letzteWoche).max().orElse(0);
 
-        return new Flaechenadresse(nutzungsobjekt.adressbezeichnung(), nutzungsobjekt.aufschlag50prozent(), adressflaechen,
-                letzteWoche);
+        return new Flaechenadresse(nutzungsobjekt.id(), nutzungsobjekt.adressbezeichnung(), nutzungsobjekt.aufschlag50prozent(),
+                adressflaechen, letzteWoche);
     }
 
     public static boolean isChargedInOtherProjekt(final Flaechenadresse adresse, final int woche) {

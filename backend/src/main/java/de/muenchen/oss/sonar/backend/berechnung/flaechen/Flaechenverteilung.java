@@ -2,6 +2,7 @@ package de.muenchen.oss.sonar.backend.berechnung.flaechen;
 
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * What one Adresse contributes to a Woche under one Flaechenzeitindex. The Bescheid lists these so
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
  * @param flaechennamen the Bezeichnungen behind that Fläche, in the order the Flächen begin
  */
 public record Flaechenverteilung(
+        UUID nutzungsobjektId,
         String adressbezeichnung,
         boolean isAufschlag50Prozent,
         Flaechenzeitindex flaechenzeitindex,
