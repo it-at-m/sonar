@@ -110,6 +110,23 @@ class FlaechenadresseServiceTest {
         }
 
         @Test
+        void givenFractionalVorgaengerPosition_thenCalculateTheExtensionFromRoundedGesamtflaechen() {
+            final AbrechnungPosition eigenePosition = new AbrechnungPosition(null, LocalDate.of(2026, 4, 20), LocalDate.of(2026, 6, 28),
+                    BigDecimal.TEN, BigDecimal.TEN, new BigDecimal("79.60"));
+            final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
+                    null, Adressart.ADRESSE, "Musterstrasse", "1", null, null, null, null, null,
+                    null, null, null, null, false, List.of(eigenePosition), List.of());
+            final AbrechnungPosition vorgaengerPosition = new AbrechnungPosition(null, LocalDate.of(2026, 1, 5), LocalDate.of(2026, 4, 19),
+                    BigDecimal.TEN, BigDecimal.TEN, new BigDecimal("59.50"));
+
+            final Flaechenadresse adresse = FlaechenadresseService.berechne(nutzungsobjekt,
+                    List.of(new VorgaengerPosition("2026-0001", vorgaengerPosition)), LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 5));
+
+            assertThat(adresse.flaechen()).extracting(flaeche -> flaeche.flaechenaenderung().toString())
+                    .containsExactly("60", "20");
+        }
+
+        @Test
         void givenOwnAndVorgaengerPositionOnTheSameBeginn_thenPutTheOwnOneLast() {
             final AbrechnungPosition eigenePosition = new AbrechnungPosition(null, LocalDate.of(2026, 1, 5), LocalDate.of(2026, 2, 1),
                     BigDecimal.TEN, new BigDecimal("30"), new BigDecimal("300"));

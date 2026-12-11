@@ -3,6 +3,7 @@ package de.muenchen.oss.sonar.backend.berechnung.flaechen;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.common.Zeitraum;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import lombok.AccessLevel;
@@ -15,6 +16,8 @@ public final class FlaecheService {
             final LocalDate berechnungsdatum, final LocalDate beginnWochenlauf, final BigDecimal gesamtflaecheVorher) {
 
         final BigDecimal gesamtflaecheAdresse = withoutTrailingZeros(position.flaeche());
+        final BigDecimal gerundeteGesamtflaecheAdresse = gesamtflaecheAdresse.setScale(0, RoundingMode.CEILING);
+        final BigDecimal gerundeteFlaecheVorher = gesamtflaecheVorher.setScale(0, RoundingMode.CEILING);
 
         return new Flaeche(
                 bezeichnung,
@@ -22,14 +25,13 @@ public final class FlaecheService {
                 Zeitraum.notAfter(position.ende(), berechnungsdatum),
                 firstWeek(position.beginn(), beginnWochenlauf),
                 gesamtflaecheAdresse,
-                gesamtflaecheAdresse.subtract(gesamtflaecheVorher),
+                gerundeteGesamtflaecheAdresse.subtract(gerundeteFlaecheVorher),
                 isFromOtherProjekt);
     }
 
     private static BigDecimal withoutTrailingZeros(final BigDecimal flaeche) {
         final BigDecimal gekuerzt = flaeche.stripTrailingZeros();
-        // stripTrailingZeros does not stop at Skalierung 0: it turns 50.00 into 5E+1, which prints so.
-        return gekuerzt.scale() < 0 ? gekuerzt.setScale(0) : gekuerzt;
+        return gekuerzt.scale() < 0 ? gekuerzt.setScale(0, RoundingMode.UNNECESSARY) : gekuerzt;
     }
 
     private static int firstWeek(final LocalDate beginn, final LocalDate beginnWochenlauf) {
