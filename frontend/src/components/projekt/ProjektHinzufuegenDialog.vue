@@ -73,10 +73,10 @@ const router = useRouter();
 const dialog = ref(false);
 
 function openUnerlaubteNutzungFlaeche(): void {
-  void router.push("/projekte/anlegen");
+  void router.push("/projekte/flaeche/anlegen");
 }
 
 function openUnerlaubteNutzungUeberspannung(): void {
-  void router.push("/projekte/anlegen");
+  void router.push("/projekte/ueberspannung/anlegen");
 }
 </script>

@@ -36,7 +36,7 @@
     />
 
     <v-progress-circular
-      v-if="angezeigteAbrechnung === undefined"
+      v-if="angezeigteAbrechnung === undefined || projektArt === undefined"
       color="primary"
       indeterminate
     />
@@ -52,6 +52,7 @@
     >
       <abrechnung-tabs
         v-model="abrechnung"
+        :projekt-art="projektArt"
         readonly
       />
     </v-form>
@@ -59,15 +60,21 @@
 </template>
 
 <script setup lang="ts">
-import type { AbrechnungResponseDTO } from "@/api/generated/sonar-backend";
+import type {
+  AbrechnungResponseDTO,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import type { AbrechnungVersion } from "@/types/abrechnung/AbrechnungVersion";
 
 import { mdiArrowLeft } from "@mdi/js";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { ApiFactory } from "@/api/ApiFactory";
-import { AbrechnungControllerApi } from "@/api/generated/sonar-backend";
+import {
+  AbrechnungControllerApi,
+  ProjektControllerApi,
+} from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
 import { STATUS_INDICATORS } from "@/constants";
@@ -88,6 +95,7 @@ const snackbarStore = useSnackbarStore();
 
 const angezeigteAbrechnung = ref<AbrechnungResponseDTO>();
 const versionen = ref<AbrechnungVersion[]>([]);
+const projektArt = ref<ProjektRequestDTOProjektArtEnum>();
 
 const { abrechnung, uebernehmen } = useAbrechnungForm();
 
@@ -103,6 +111,21 @@ const versionOptions = computed(() =>
 
 function switchToVersion(id: string): void {
   void router.push(`/projekte/${projektId}/abrechnungen/${id}/ansehen`);
+}
+
+async function loadProjektArt(): Promise<void> {
+  const projekt = await ApiFactory.getInstance(ProjektControllerApi)
+    .getProjekt(projektId)
+    .catch(() => undefined);
+  if (projekt?.projektArt === undefined) {
+    snackbarStore.push({
+      text: "Das Projekt konnte nicht geladen werden.",
+      color: STATUS_INDICATORS.ERROR,
+    });
+    await router.push(`/projekte/${projektId}/abrechnungen`);
+    return;
+  }
+  projektArt.value = projekt.projektArt;
 }
 
 async function loadAbrechnung(
@@ -169,4 +192,8 @@ watch(
   },
   { immediate: true }
 );
+
+onMounted(() => {
+  void loadProjektArt();
+});
 </script>

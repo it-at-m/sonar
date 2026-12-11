@@ -88,6 +88,7 @@
         :disabled="uebernommen"
         :id-prefix="idPrefix"
         :model-value="nutzungsobjekt"
+        :projekt-art="projektArt"
       >
         <template #after-nutzung>
           <v-checkbox
@@ -100,23 +101,27 @@
         </template>
       </adresse-fields>
 
-      <h3 class="text-title-small mt-2 mb-2">Positionen</h3>
+      <template v-if="showsPositionen">
+        <h3 class="text-title-small mt-2 mb-2">Positionen</h3>
 
-      <abrechnung-positionen-table
-        v-model="nutzungsobjekt.positionen"
-        :id-prefix="`${idPrefix}-position`"
-        :readonly="readonly"
-        :removable="removableEintraege"
-      />
+        <abrechnung-positionen-table
+          v-model="nutzungsobjekt.positionen"
+          :id-prefix="`${idPrefix}-position`"
+          :readonly="readonly"
+          :removable="removableEintraege"
+        />
+      </template>
 
-      <h3 class="text-title-small mt-4 mb-2">Masten</h3>
+      <template v-if="showsMasten">
+        <h3 class="text-title-small mt-4 mb-2">Masten</h3>
 
-      <abrechnung-masten-table
-        v-model="nutzungsobjekt.masten"
-        :id-prefix="`${idPrefix}-mast`"
-        :readonly="readonly"
-        :removable="removableEintraege"
-      />
+        <abrechnung-masten-table
+          v-model="nutzungsobjekt.masten"
+          :id-prefix="`${idPrefix}-mast`"
+          :readonly="readonly"
+          :removable="removableEintraege"
+        />
+      </template>
 
       <unerlaubte-nutzung-fields
         :disabled="nutzungsobjektUebernommen"
@@ -156,6 +161,7 @@ import {
 } from "@mdi/js";
 import { computed } from "vue";
 
+import { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import AbrechnungMastenTable from "@/components/AbrechnungMastenTable.vue";
 import AbrechnungPositionenTable from "@/components/AbrechnungPositionenTable.vue";
 import AdresseFields from "@/components/common/AdresseFields.vue";
@@ -171,9 +177,14 @@ const nutzungsobjekt = defineModel<AbrechnungNutzungsobjektForm>({
   required: true,
 });
 
-const { nutzungsobjektSuggestions = [], readonly = false } = defineProps<{
+const {
+  nutzungsobjektSuggestions = [],
+  projektArt,
+  readonly = false,
+} = defineProps<{
   idPrefix: string;
   label: string;
+  projektArt: ProjektRequestDTOProjektArtEnum;
   removable: boolean;
   suggestions: ProjektAdresseSuggestion[];
   nutzungsobjektSuggestions?: NutzungsobjektSuggestion[];
@@ -184,14 +195,30 @@ const emit = defineEmits<{ remove: [] }>();
 
 const uebernommen = computed(() => nutzungsobjekt.value.uebernahme !== null);
 
+const isUeberspannung = computed(
+  () => projektArt === ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+);
+
+// An Abrechnung stored before the Projektart existed may hold rows of the other kind.
+const showsPositionen = computed(
+  () => !isUeberspannung.value || nutzungsobjekt.value.positionen.length > 0
+);
+const showsMasten = computed(
+  () => isUeberspannung.value || nutzungsobjekt.value.masten.length > 0
+);
+
 function uebernahmeHinweis(uebernahme: Uebernahme): string {
+  const eintraege = isUeberspannung.value ? "die Masten" : "die Positionen";
   if (uebernahme.quelle === "PROJEKT") {
-    return "Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die unerlaubte Nutzung, die Positionen und die Masten gehören zu dieser Abrechnung.";
+    return `Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die unerlaubte Nutzung und ${eintraege} gehören zu dieser Abrechnung.`;
   }
   if (uebernahme.vorgaengerProjektnummer) {
-    return `Das Nutzungsobjekt stammt aus dem Vorgängerprojekt ${uebernahme.vorgaengerProjektnummer}. Die Berechnung zählt das Alter seiner Flächen weiter. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.`;
+    const alterDerFlaechen = isUeberspannung.value
+      ? ""
+      : " Die Berechnung zählt das Alter seiner Flächen weiter.";
+    return `Das Nutzungsobjekt stammt aus dem Vorgängerprojekt ${uebernahme.vorgaengerProjektnummer}.${alterDerFlaechen} Seine Daten lassen sich hier nicht ändern, nur ${eintraege} gehören zu dieser Abrechnung.`;
   }
-  return "Das Nutzungsobjekt gehört auch zu anderen Abrechnungen. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung.";
+  return `Das Nutzungsobjekt gehört auch zu anderen Abrechnungen. Seine Daten lassen sich hier nicht ändern, nur ${eintraege} gehören zu dieser Abrechnung.`;
 }
 
 const nutzungsobjektUebernommen = computed(

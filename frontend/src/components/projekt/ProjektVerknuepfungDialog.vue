@@ -132,7 +132,7 @@ const linkedProjektePreview = computed<LinkedProjektEintrag[]>(() => {
 function errorText(error: unknown, conflictText: string): string {
   if (error instanceof ResponseError) {
     if (error.response.status === 400) {
-      return "Ein Projekt kann nicht sein eigener Vorgänger sein.";
+      return "Das gewählte Projekt kann nicht der Vorgänger sein. Ein Vorgänger muss ein anderes Projekt derselben Art sein.";
     }
     if (error.response.status === 404) {
       return "Das Projekt wurde nicht gefunden.";

@@ -1,9 +1,19 @@
 <template>
   <v-container>
-    <h1 class="text-display-medium font-weight-bold mb-6">Projekt anlegen</h1>
+    <div class="d-flex align-center flex-wrap ga-4 mb-6">
+      <h1 class="text-display-medium font-weight-bold">Projekt anlegen</h1>
+      <v-chip
+        v-if="formProjektArt !== undefined"
+        id="projekt-art"
+        color="primary"
+        label
+      >
+        {{ projektArtLabel(formProjektArt) }}
+      </v-chip>
+    </div>
 
     <v-progress-circular
-      v-if="loadingVorlage"
+      v-if="formProjektArt === undefined"
       color="primary"
       indeterminate
     />
@@ -19,6 +29,7 @@
 
       <projekt-form
         ref="projektForm"
+        :projekt-art="formProjektArt"
         :vorlage="vorlage"
         :saving="saving"
         :stadtbezirk-options="stadtbezirkOptions"
@@ -38,11 +49,14 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjektRequestDTO } from "@/api/generated/sonar-backend";
+import type {
+  ProjektRequestDTO,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import type { ProjektForm as ProjektFormValues } from "@/types/projekt/ProjektForm";
 import type { StadtbezirkOption } from "@/types/projekt/StadtbezirkOption";
 
-import { onMounted, ref, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 
 import { ApiFactory } from "@/api/ApiFactory.ts";
@@ -55,13 +69,16 @@ import ProjektForm from "@/components/projekt/ProjektForm.vue";
 import { useSaveLeave } from "@/composables/saveLeave.ts";
 import { STATUS_INDICATORS } from "@/constants.ts";
 import { useSnackbarStore } from "@/stores/snackbar.ts";
+import { projektArtLabel } from "@/util/projekt/projektArt";
 import { toProjektForm } from "@/util/projekt/projektVorlageMapper";
 import { fetchStadtbezirkOptionsOfCurrentUser } from "@/util/projekt/stadtbezirk";
 import { lookupProjektVorlage } from "@/util/spakoo/projektVorlageLookup";
 
-const { spakooProjektnummer = undefined } = defineProps<{
-  spakooProjektnummer?: string;
-}>();
+const { projektArt = undefined, spakooProjektnummer = undefined } =
+  defineProps<{
+    projektArt?: ProjektRequestDTOProjektArtEnum;
+    spakooProjektnummer?: string;
+  }>();
 
 const router = useRouter();
 const snackbarStore = useSnackbarStore();
@@ -70,8 +87,9 @@ const projektForm =
   useTemplateRef<InstanceType<typeof ProjektForm>>("projektForm");
 const saving = ref(false);
 const stadtbezirkOptions = ref<StadtbezirkOption[]>([]);
-const loadingVorlage = ref(spakooProjektnummer !== undefined);
 const vorlage = ref<ProjektFormValues>();
+
+const formProjektArt = computed(() => vorlage.value?.projektArt ?? projektArt);
 
 const {
   cancel,
@@ -105,17 +123,25 @@ async function loadStadtbezirkOptions(): Promise<void> {
   }
 }
 
+async function leaveWithError(text: string): Promise<void> {
+  snackbarStore.push({ text, color: STATUS_INDICATORS.ERROR });
+  await router.push("/projekte");
+}
+
 async function loadVorlage(projektnummer: string): Promise<void> {
   const result = await lookupProjektVorlage(projektnummer);
-  if (result.data) {
-    vorlage.value = toProjektForm(result.data);
-  } else {
-    snackbarStore.push({
-      text: result.errorMessage,
-      color: STATUS_INDICATORS.ERROR,
-    });
+  if (!result.data) {
+    await leaveWithError(result.errorMessage);
+    return;
   }
-  loadingVorlage.value = false;
+  const geladeneVorlage = toProjektForm(result.data);
+  if (geladeneVorlage === undefined) {
+    await leaveWithError(
+      "Die Projektdaten aus SpaKoo konnten nicht übernommen werden."
+    );
+    return;
+  }
+  vorlage.value = geladeneVorlage;
 }
 
 async function save(request: ProjektRequestDTO): Promise<void> {

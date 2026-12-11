@@ -14,7 +14,7 @@
     </h1>
 
     <v-progress-circular
-      v-if="loading"
+      v-if="loading || projektArt === undefined"
       color="primary"
       indeterminate
     />
@@ -29,6 +29,7 @@
         v-model="abrechnung"
         :invalid-nutzungsobjekte="invalidNutzungsobjekte"
         :nutzungsobjekt-suggestions="nutzungsobjektSuggestions"
+        :projekt-art="projektArt"
         :suggestions="suggestions"
         :zeitraum-von-vorgegeben="zeitraumVonVorgegeben"
       />
@@ -90,6 +91,8 @@ import { useRouter } from "vue-router";
 import { ApiFactory } from "@/api/ApiFactory";
 import {
   AbrechnungControllerApi,
+  ProjektControllerApi,
+  ProjektRequestDTOProjektArtEnum,
   ResponseError,
 } from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
@@ -103,13 +106,21 @@ import {
   toAbrechnungForm,
   toAbrechnungRequestDTO,
 } from "@/util/abrechnung/abrechnungMapper";
+import { dropRowsOfOtherProjektArt } from "@/util/abrechnung/abrechnungNutzungsobjektForm";
 import { nutzungsobjektOfError } from "@/util/abrechnung/abrechnungTabs";
 import { fetchNutzungsobjektSuggestions } from "@/util/abrechnung/nutzungsobjektSuggestion";
 import { toIsoDateString } from "@/util/formatter";
-import { fetchProjektAdresseSuggestions } from "@/util/projekt/projektAdresseSuggestion";
+import { toProjektAdresseSuggestion } from "@/util/projekt/projektAdresseMapper";
 
 const VORGAENGER_OHNE_ABRECHNUNG_TEXT =
   "Das Vorgängerprojekt hat noch keine Abrechnung. Es lässt sich daher keine Abrechnung anlegen.";
+
+const DROPPED_ROWS_TEXT: Record<ProjektRequestDTOProjektArtEnum, string> = {
+  [ProjektRequestDTOProjektArtEnum.FLAECHE]:
+    "Die bisherige Version enthält Masten. Ein Projekt der Art Fläche rechnet nur Positionen ab, deshalb übernimmt die neue Version die Masten nicht.",
+  [ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG]:
+    "Die bisherige Version enthält Positionen. Ein Projekt der Art Überspannung rechnet nur Masten ab, deshalb übernimmt die neue Version die Positionen nicht.",
+};
 
 const { projektId, vorgaengerAbrechnungId = undefined } = defineProps<{
   projektId: string;
@@ -129,6 +140,8 @@ const loading = ref(true);
 const {
   abrechnung,
   isDirty,
+  projektArt,
+  startWithProjektArt,
   uebernehmen,
   zeitraumVonVorgeben,
   zeitraumVonVorgegeben,
@@ -255,15 +268,23 @@ function abbrechen(): void {
   void router.push(`/projekte/${projektId}/abrechnungen`);
 }
 
-async function loadProjektAdressen(): Promise<void> {
-  try {
-    suggestions.value = await fetchProjektAdresseSuggestions(projektId);
-  } catch {
+async function loadProjekt(): Promise<void> {
+  const projekt = await ApiFactory.getInstance(ProjektControllerApi)
+    .getProjekt(projektId)
+    .catch(() => undefined);
+  if (projekt?.projektArt === undefined) {
     snackbarStore.push({
-      text: "Die Adressen des Projekts konnten nicht geladen werden. Sie lassen sich daher nicht übernehmen.",
-      color: STATUS_INDICATORS.WARNING,
+      text:
+        vorgaengerAbrechnungId === undefined
+          ? "Das Projekt konnte nicht geladen werden. Es lässt sich daher keine Abrechnung anlegen."
+          : "Das Projekt konnte nicht geladen werden. Es lässt sich daher keine neue Version anlegen.",
+      color: STATUS_INDICATORS.ERROR,
     });
+    await router.push(`/projekte/${projektId}/abrechnungen`);
+    return;
   }
+  startWithProjektArt(projekt.projektArt);
+  suggestions.value = (projekt.adressen ?? []).map(toProjektAdresseSuggestion);
 }
 
 async function loadNutzungsobjekte(): Promise<void> {
@@ -278,12 +299,26 @@ async function loadNutzungsobjekte(): Promise<void> {
   }
 }
 
-async function loadVorgaenger(abrechnungId: string): Promise<void> {
+async function loadVorgaenger(
+  abrechnungId: string,
+  geladeneProjektArt: ProjektRequestDTOProjektArtEnum
+): Promise<void> {
   try {
     const vorgaenger = await ApiFactory.getInstance(
       AbrechnungControllerApi
     ).getAbrechnung(projektId, abrechnungId);
-    uebernehmen(toAbrechnungForm(vorgaenger));
+    const form = toAbrechnungForm(vorgaenger);
+    const droppedRows = dropRowsOfOtherProjektArt(
+      form.nutzungsobjekte,
+      geladeneProjektArt
+    );
+    uebernehmen(form);
+    if (droppedRows) {
+      snackbarStore.push({
+        text: DROPPED_ROWS_TEXT[geladeneProjektArt],
+        color: STATUS_INDICATORS.WARNING,
+      });
+    }
     loading.value = false;
   } catch {
     snackbarStore.push({
@@ -317,13 +352,21 @@ async function loadAbrechnungsanschluss(): Promise<void> {
   loading.value = false;
 }
 
-onMounted(() => {
-  void loadProjektAdressen();
-  void loadNutzungsobjekte();
-  if (vorgaengerAbrechnungId === undefined) {
-    void loadAbrechnungsanschluss();
-  } else {
-    void loadVorgaenger(vorgaengerAbrechnungId);
+async function loadForm(): Promise<void> {
+  await loadProjekt();
+  const geladeneProjektArt = projektArt.value;
+  if (geladeneProjektArt === undefined) {
+    return;
   }
+  if (vorgaengerAbrechnungId === undefined) {
+    await loadAbrechnungsanschluss();
+  } else {
+    await loadVorgaenger(vorgaengerAbrechnungId, geladeneProjektArt);
+  }
+}
+
+onMounted(() => {
+  void loadNutzungsobjekte();
+  void loadForm();
 });
 </script>

@@ -4,6 +4,7 @@ import type { Verknuepfungsstatus } from "@/types/projekt/Verknuepfungsstatus";
 export interface ProjektTableRow {
   id?: string;
   projektnummer?: string;
+  projektArt: string;
   stadtbezirk: string;
   abrechnungBeginn: string;
   abrechnungEnde: string;

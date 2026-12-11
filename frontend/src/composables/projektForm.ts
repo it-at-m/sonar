@@ -1,3 +1,4 @@
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { ProjektForm } from "@/types/projekt/ProjektForm";
 
 import { reactive } from "vue";
@@ -7,19 +8,23 @@ import {
   isProjektAdresseDirty,
 } from "@/util/projekt/projektAdresseForm";
 
-export function useProjektForm(initialProjekt?: ProjektForm) {
+export function useProjektForm(
+  projektArt: ProjektRequestDTOProjektArtEnum,
+  initialProjekt?: ProjektForm
+) {
   const projekt = reactive<ProjektForm>(
     initialProjekt ?? {
+      projektArt,
       projektnummer: "",
       stadtbezirk: null,
       abrechnungBeginn: "",
       abrechnungEnde: "",
-      adressen: [createProjektAdresse()],
+      adressen: [createProjektAdresse(projektArt)],
     }
   );
 
   function addAdresse(): void {
-    projekt.adressen.push(createProjektAdresse());
+    projekt.adressen.push(createProjektAdresse(projektArt));
   }
 
   function removeAdresse(index: number): void {
@@ -38,7 +43,9 @@ export function useProjektForm(initialProjekt?: ProjektForm) {
     if (projekt.adressen.length > 1) {
       return true;
     }
-    return projekt.adressen.some(isProjektAdresseDirty);
+    return projekt.adressen.some((adresse) =>
+      isProjektAdresseDirty(adresse, projektArt)
+    );
   }
 
   return {

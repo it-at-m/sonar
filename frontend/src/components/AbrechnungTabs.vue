@@ -25,6 +25,7 @@
         v-model="abrechnung"
         :invalid-nutzungsobjekte="invalidNutzungsobjekte"
         :nutzungsobjekt-suggestions="nutzungsobjektSuggestions"
+        :projekt-art="projektArt"
         :readonly="readonly"
         :suggestions="suggestions"
         :zeitraum-von-vorgegeben="zeitraumVonVorgegeben"
@@ -34,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { AbrechnungForm } from "@/types/abrechnung/AbrechnungForm";
 import type { NutzungsobjektSuggestion } from "@/types/abrechnung/NutzungsobjektSuggestion";
 import type { ProjektAdresseSuggestion } from "@/types/projekt/ProjektAdresseSuggestion";
@@ -49,12 +51,14 @@ const abrechnung = defineModel<AbrechnungForm>({ required: true });
 const {
   invalidNutzungsobjekte = [],
   nutzungsobjektSuggestions = [],
+  projektArt,
   readonly = false,
   suggestions = [],
   zeitraumVonVorgegeben = false,
 } = defineProps<{
   invalidNutzungsobjekte?: number[];
   nutzungsobjektSuggestions?: NutzungsobjektSuggestion[];
+  projektArt: ProjektRequestDTOProjektArtEnum;
   readonly?: boolean;
   suggestions?: ProjektAdresseSuggestion[];
   zeitraumVonVorgegeben?: boolean;
