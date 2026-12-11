@@ -49,7 +49,7 @@
       ""
     ],
     "$.bescheiddatenFlaechen[0].gebuehrenstufe": [
-      "501m² --> Gebührenstufe 5",
+      "500.01m² --> Gebührenstufe 5",
       ""
     ],
     "$.bescheiddatenFlaechen[0].berechnung": [

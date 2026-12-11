@@ -15,7 +15,8 @@ public final class FlaecheService {
     public static Flaeche berechne(final AbrechnungPosition position, final String bezeichnung, final boolean isFromOtherProjekt,
             final LocalDate berechnungsdatum, final LocalDate beginnWochenlauf, final BigDecimal gesamtflaecheVorher) {
 
-        final BigDecimal gesamtflaecheAdresse = position.flaeche().setScale(0, RoundingMode.CEILING);
+        final BigDecimal gesamtflaecheAdresse = withoutTrailingZeros(position.flaeche());
+        final BigDecimal gerundeteGesamtflaecheAdresse = gesamtflaecheAdresse.setScale(0, RoundingMode.CEILING);
         final BigDecimal gerundeteFlaecheVorher = gesamtflaecheVorher.setScale(0, RoundingMode.CEILING);
 
         return new Flaeche(
@@ -24,8 +25,13 @@ public final class FlaecheService {
                 Zeitraum.notAfter(position.ende(), berechnungsdatum),
                 firstWeek(position.beginn(), beginnWochenlauf),
                 gesamtflaecheAdresse,
-                gesamtflaecheAdresse.subtract(gerundeteFlaecheVorher),
+                gerundeteGesamtflaecheAdresse.subtract(gerundeteFlaecheVorher),
                 isFromOtherProjekt);
+    }
+
+    private static BigDecimal withoutTrailingZeros(final BigDecimal flaeche) {
+        final BigDecimal gekuerzt = flaeche.stripTrailingZeros();
+        return gekuerzt.scale() < 0 ? gekuerzt.setScale(0, RoundingMode.UNNECESSARY) : gekuerzt;
     }
 
     private static int firstWeek(final LocalDate beginn, final LocalDate beginnWochenlauf) {

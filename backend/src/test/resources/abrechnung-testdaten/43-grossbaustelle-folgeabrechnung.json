@@ -4,7 +4,7 @@
   "letzteAbrechnung": {
     "lfdNr": 1,
     "abrechnungszeitraumBis": "2026-12-31",
-    "gebuehrGesamt": 4845.5
+    "gebuehrGesamt": 4670
   },
   "input": {
     "projektName": "Testprojekt Grossbaustelle",
@@ -102,10 +102,10 @@
     "$.abrechnungLfdNr": 2,
     "$.abrechnungszeitraumVon": "2027-01-01",
     "$.abrechnungszeitraumBis": "2027-12-31",
-    "$.gebuehrFlaechen": 28706.5,
+    "$.gebuehrFlaechen": 28531,
     "$.gebuehrUeberspannungen": 0,
     "$.gebuehrVerwaltung": 0,
-    "$.gebuehrGesamt": 28706.5,
+    "$.gebuehrGesamt": 28531,
     "$.gebuehrZahlung": 23861,
     "$.bescheiddatenFlaechen.length()": 16,
     "$.bescheiddatenFlaechen[0].wocheBeginn": 1,
@@ -120,7 +120,7 @@
       ""
     ],
     "$.bescheiddatenFlaechen[0].gebuehrenstufe": [
-      "21m² --> Gebührenstufe 1",
+      "20.1m² --> Gebührenstufe 1",
       ""
     ],
     "$.bescheiddatenFlaechen[0].berechnung": [
@@ -140,7 +140,7 @@
       ""
     ],
     "$.bescheiddatenFlaechen[1].gebuehrenstufe": [
-      "21m² --> Gebührenstufe 1",
+      "20.1m² --> Gebührenstufe 1",
       ""
     ],
     "$.bescheiddatenFlaechen[1].berechnung": [
@@ -161,7 +161,7 @@
       ""
     ],
     "$.bescheiddatenFlaechen[2].gebuehrenstufe": [
-      "26m² --> Gebührenstufe 1",
+      "24.2m² --> Gebührenstufe 1",
       ""
     ],
     "$.bescheiddatenFlaechen[2].berechnung": [
@@ -172,7 +172,7 @@
     "$.bescheiddatenFlaechen[3].wocheBeginn": 35,
     "$.bescheiddatenFlaechen[3].wocheEnde": 43,
     "$.bescheiddatenFlaechen[3].wocheDauer": 9,
-    "$.bescheiddatenFlaechen[3].gebuehr": 1174.5,
+    "$.bescheiddatenFlaechen[3].gebuehr": 999,
     "$.bescheiddatenFlaechen[3].grund": [
       "    Beispielplatz 1: Flächenerweiterung +20m² (Fläche Position 2) (50%-Aufschlag)",
       "    Beispielstraße 20: Flächenerweiterung +5m² (Fläche Position 1)",
@@ -187,13 +187,13 @@
       ""
     ],
     "$.bescheiddatenFlaechen[3].gebuehrenstufe": [
-      "51m² --> Gebührenstufe 2",
+      "48.3m² --> Gebührenstufe 1",
       ""
     ],
     "$.bescheiddatenFlaechen[3].berechnung": [
-      "    9 Wochen x 5m² (5m²) x 1,50€ (Gebührenstufe 2 / Zeitindex 1) = 67,50€",
-      "    9 Wochen x 20m² (20m²) x 2,25€ (Gebührenstufe 2 / Zeitindex 1) = 405,00€ (50%-Aufschlag)",
-      "    9 Wochen x 26m² (26m²) x 3,00€ (Gebührenstufe 2 / Zeitindex 2) = 702,00€ (50%-Aufschlag)",
+      "    9 Wochen x 5m² (5m²) x 1,50€ (Gebührenstufe 1 / Zeitindex 1) = 67,50€",
+      "    9 Wochen x 20m² (20m²) x 2,25€ (Gebührenstufe 1 / Zeitindex 1) = 405,00€ (50%-Aufschlag)",
+      "    9 Wochen x 26m² (26m²) x 2,25€ (Gebührenstufe 1 / Zeitindex 2) = 526,50€ (50%-Aufschlag)",
       ""
     ],
     "$.bescheiddatenFlaechen[4].wocheBeginn": 44,
@@ -214,7 +214,7 @@
       ""
     ],
     "$.bescheiddatenFlaechen[4].gebuehrenstufe": [
-      "91m² --> Gebührenstufe 2",
+      "90.1m² --> Gebührenstufe 2",
       ""
     ],
     "$.bescheiddatenFlaechen[4].berechnung": [
@@ -241,7 +241,7 @@
       ""
     ],
     "$.bescheiddatenFlaechen[5].gebuehrenstufe": [
-      "91m² --> Gebührenstufe 2",
+      "90.1m² --> Gebührenstufe 2",
       ""
     ],
     "$.bescheiddatenFlaechen[5].berechnung": [

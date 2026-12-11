@@ -76,7 +76,7 @@ class FlaecheServiceTest {
             final Flaeche flaeche = FlaecheService.berechne(position, "Position 1", false, LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1),
                     BigDecimal.ZERO);
 
-            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("51");
+            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("50.5");
             assertThat(flaeche.flaechenaenderung()).hasToString("51");
             assertThat(position.flaeche()).hasToString("50.50");
         }
@@ -89,7 +89,7 @@ class FlaecheServiceTest {
             final Flaeche flaeche = FlaecheService.berechne(position, "Position 1", false, LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1),
                     new BigDecimal("59.50"));
 
-            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("80");
+            assertThat(flaeche.gesamtflaecheAdresse()).hasToString("79.6");
             assertThat(flaeche.flaechenaenderung()).hasToString("20");
         }
 
