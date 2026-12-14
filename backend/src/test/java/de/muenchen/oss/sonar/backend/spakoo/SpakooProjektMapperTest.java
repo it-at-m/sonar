@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdresseDto;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAdressenperiodeDto;
 import de.muenchen.oss.sonar.backend.spakoo.api.KookvAntwortDto;
@@ -42,7 +43,7 @@ class SpakooProjektMapperTest {
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
             assertThat(vorlage).isEqualTo(new ProjektVorlageResponseDTO(
-                    "2507318MMB0300",
+                    "2507318MMB0300", ProjektArt.FLAECHE,
                     Stadtbezirk.BEZIRK_17_OBERGIESING_FASANGARTEN,
                     LocalDate.of(2026, 3, 30),
                     LocalDate.of(2026, 9, 2),
@@ -89,7 +90,7 @@ class SpakooProjektMapperTest {
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
             assertThat(vorlage).isEqualTo(new ProjektVorlageResponseDTO(
-                    "2507318MMB0300",
+                    "2507318MMB0300", ProjektArt.FLAECHE,
                     null,
                     LocalDate.of(2026, 3, 30),
                     LocalDate.of(2026, 9, 2),
@@ -220,6 +221,30 @@ class SpakooProjektMapperTest {
             final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
 
             assertThat(vorlage.adressen().getFirst().nutzungSonstiges()).isNull();
+        }
+
+        @Test
+        void givenNutzungsartUeberspannungAmongOthers_thenUeberspannungProjektKeepingEveryNutzung() {
+            final KookvAntwortDto kookv = new KookvAntwortDto()
+                    .datumBeginnVe("")
+                    .datumEndeVe("")
+                    .nutzungsart(new KookvNutzungsartDto().code(List.of("06", "13", "11")).sonstigesText(""))
+                    .adressenperiode(List.of(
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("FINKENBOGEN").hnrVon("0027").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017"),
+                            new KookvAdressenperiodeDto()
+                                    .adresse(new KookvAdresseDto().strassenklartext("AHORNWINKEL").hnrVon("0012").buVon("").hnrBis("").buBis(""))
+                                    .flurstueck(new KookvFlurstueckDto().flurnr(""))
+                                    .stadtbezirk("017")));
+
+            final ProjektVorlageResponseDTO vorlage = unitUnderTest.toProjektVorlage("2507318MMB0300", kookv);
+
+            assertThat(vorlage.projektArt()).isEqualTo(ProjektArt.UEBERSPANNUNG);
+            assertThat(vorlage.adressen()).extracting(ProjektVorlageAdresseResponseDTO::nutzungen).containsExactly(
+                    List.of(Nutzung.BAUZAUN, Nutzung.MATERIALLAGERUNG, Nutzung.UEBERSPANNUNG),
+                    List.of(Nutzung.BAUZAUN, Nutzung.MATERIALLAGERUNG, Nutzung.UEBERSPANNUNG));
         }
     }
 }

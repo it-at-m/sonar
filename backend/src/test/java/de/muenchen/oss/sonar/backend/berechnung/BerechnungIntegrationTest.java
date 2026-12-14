@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.muenchen.oss.sonar.backend.TestConstants;
 import de.muenchen.oss.sonar.backend.TestSecurityConfiguration;
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungEntity;
+import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungMastEntity;
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungPositionEntity;
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungRepository;
 import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungsArt;
@@ -20,6 +21,7 @@ import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
 import de.muenchen.oss.sonar.backend.projekt.ProjektAdresseEntity;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.ProjektEntity;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -91,6 +93,7 @@ class BerechnungIntegrationTest {
 
         final ProjektEntity projekt = new ProjektEntity();
         projekt.setProjektnummer("2025-0001");
+        projekt.setProjektArt(ProjektArt.FLAECHE);
         projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
         projekt.setAbrechnungBeginn(BEGINN);
         projekt.setAbrechnungEnde(ENDE);
@@ -131,7 +134,7 @@ class BerechnungIntegrationTest {
         }
 
         @Test
-        void givenUebernommenesNutzungsobjekt_thenChargeWhatSavingStores() {
+        void givenUebernommenesNutzungsobjektInFlaecheProjekt_thenChargeWhatSavingStores() {
             final AbrechnungPositionEntity storedPosition = new AbrechnungPositionEntity();
             storedPosition.setBeginn(BEGINN);
             storedPosition.setEnde(ENDE);
@@ -171,8 +174,9 @@ class BerechnungIntegrationTest {
             final AbrechnungNutzungsobjektRequestDTO newNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Kaufingerstraße", "1", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, null, false,
-                    List.of(),
-                    List.of(new AbrechnungMastRequestDTO(BEGINN, ENDE)));
+                    List.of(new AbrechnungPositionRequestDTO(BEGINN, ENDE, new BigDecimal("8.00"), new BigDecimal("2.00"),
+                            new BigDecimal("16.00"))),
+                    List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, BEGINN, ENDE,
                     AbrechnungsArt.ENDABRECHNUNG, List.of(uebernommenesNutzungsobjekt, newNutzungsobjekt));
 
@@ -211,6 +215,103 @@ class BerechnungIntegrationTest {
 
             assertThat(beforeSaving).isNotNull();
             assertThat(beforeSaving.gebuehrFlaechen()).isPositive();
+            assertThat(beforeSaving)
+                    .usingRecursiveComparison()
+                    .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                    .isEqualTo(afterSaving);
+        }
+
+        @Test
+        void givenUebernommenesNutzungsobjektInUeberspannungProjekt_thenChargeWhatSavingStores() {
+            final ProjektAdresseEntity ueberspannungAdresse = new ProjektAdresseEntity();
+            ueberspannungAdresse.setAnzahlMahnungen(0);
+            ueberspannungAdresse.setSondernutzungErlaubt(false);
+            ueberspannungAdresse.getAdressdaten().setArt(Adressart.ADRESSE);
+            ueberspannungAdresse.getAdressdaten().setAdresse("Marienplatz");
+            ueberspannungAdresse.getAdressdaten().setHausnummerVon("8");
+            ueberspannungAdresse.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final ProjektEntity ueberspannungProjekt = new ProjektEntity();
+            ueberspannungProjekt.setProjektnummer("2025-0002");
+            ueberspannungProjekt.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            ueberspannungProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            ueberspannungProjekt.setAbrechnungBeginn(BEGINN);
+            ueberspannungProjekt.setAbrechnungEnde(ENDE);
+            ueberspannungProjekt.addAdresse(ueberspannungAdresse);
+            final UUID ueberspannungProjektId = projektRepository.save(ueberspannungProjekt).getId();
+
+            final AbrechnungMastEntity storedMast = new AbrechnungMastEntity();
+            storedMast.setBeginn(BEGINN);
+            storedMast.setEnde(ENDE);
+
+            final NutzungsobjektEntity storedNutzungsobjekt = new NutzungsobjektEntity();
+            storedNutzungsobjekt.setAufschlag50prozent(false);
+            storedNutzungsobjekt.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final AdressdatenEmbeddable storedAdressdaten = storedNutzungsobjekt.getAdressdaten();
+            storedAdressdaten.setArt(Adressart.ADRESSE);
+            storedAdressdaten.setAdresse("Marienplatz");
+            storedAdressdaten.setHausnummerVon("8");
+
+            final AbrechnungEntity storedAbrechnung = new AbrechnungEntity();
+            storedAbrechnung.setProjektId(ueberspannungProjektId);
+            storedAbrechnung.setVersionsnummer(1);
+            storedAbrechnung.setGeschaeftspartnerId("1000000001");
+            storedAbrechnung.setZeitraumVon(BEGINN);
+            storedAbrechnung.setZeitraumBis(ENDE);
+            storedAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            storedMast.setNutzungsobjekt(storedNutzungsobjekt);
+            storedAbrechnung.addNutzungsobjekt(storedNutzungsobjekt);
+            storedAbrechnung.addMast(storedMast);
+            final UUID nutzungsobjektId = abrechnungRepository.save(storedAbrechnung).getNutzungsobjekte().getFirst().getId();
+
+            final AbrechnungNutzungsobjektRequestDTO uebernommenesNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(
+                    nutzungsobjektId, Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, List.of(Nutzung.CONTAINER), null,
+                    null, null, null, "Wird ignoriert", false,
+                    List.of(),
+                    List.of(new AbrechnungMastRequestDTO(BEGINN, ENDE), new AbrechnungMastRequestDTO(BEGINN, ENDE)));
+            final AbrechnungNutzungsobjektRequestDTO newNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Kaufingerstraße", "1", null, null, null, List.of(Nutzung.UEBERSPANNUNG), null,
+                    null, null, null, null, false,
+                    List.of(),
+                    List.of(new AbrechnungMastRequestDTO(BEGINN, ENDE)));
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, BEGINN, ENDE,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(uebernommenesNutzungsobjekt, newNutzungsobjekt));
+
+            final BerechnungResponseDTO beforeSaving = restTestClient.post()
+                    .uri(UNSAVED_PREVIEW_PATH, ueberspannungProjektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody(BerechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+
+            final AbrechnungResponseDTO saved = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, ueberspannungProjektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+            assertThat(saved).isNotNull();
+
+            final BerechnungResponseDTO afterSaving = restTestClient.post()
+                    .uri(STORED_PREVIEW_PATH, ueberspannungProjektId, saved.id())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody(BerechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+
+            assertThat(beforeSaving).isNotNull();
             assertThat(beforeSaving.gebuehrUeberspannungen()).isPositive();
             assertThat(beforeSaving)
                     .usingRecursiveComparison()

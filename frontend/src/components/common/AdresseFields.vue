@@ -100,7 +100,7 @@
         clearable
         closable-chips
         :disabled="disabled || undefined"
-        :items="NUTZUNG_SELECT_ITEMS"
+        :items="NUTZUNG_OPTIONS"
         label="Nutzung"
         multiple
         @update:model-value="updateNutzungen"
@@ -146,10 +146,8 @@ import {
   clearFieldsOfUnselectedArt,
   clearSonstigesOfUnselectedNutzung,
 } from "@/util/common/adresseForm";
-import {
-  NUTZUNG_SELECT_ITEMS,
-  preselectedNutzungen,
-} from "@/util/common/nutzungOptions";
+import { preselectedNutzungen } from "@/util/common/nutzungForm";
+import { NUTZUNG_OPTIONS } from "@/util/common/nutzungOptions";
 import { requiredRule } from "@/util/validationRules";
 
 const adresse = defineModel<Adresse>({ required: true });

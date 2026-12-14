@@ -1,9 +1,11 @@
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { Adresse } from "@/types/common/Adresse";
 
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
 } from "@/api/generated/sonar-backend";
+import { preselectedNutzungen } from "@/util/common/nutzungForm";
 
 export function clearFieldsOfUnselectedArt(adresse: Adresse): void {
   if (adresse.art === ProjektAdresseRequestDTOArtEnum.ADRESSE) {
@@ -24,7 +26,11 @@ export function clearSonstigesOfUnselectedNutzung(adresse: Adresse): void {
   }
 }
 
-export function isAdresseDirty(adresse: Adresse): boolean {
+export function isAdresseDirty(
+  adresse: Adresse,
+  projektArt: ProjektRequestDTOProjektArtEnum
+): boolean {
+  const preselected = preselectedNutzungen(projektArt);
   return (
     adresse.art !== ProjektAdresseRequestDTOArtEnum.ADRESSE ||
     adresse.adresse !== "" ||
@@ -32,7 +38,7 @@ export function isAdresseDirty(adresse: Adresse): boolean {
     adresse.hausnummerBis !== "" ||
     adresse.flurstueck !== "" ||
     adresse.gemarkung !== "" ||
-    adresse.nutzungen.length > 0 ||
+    adresse.nutzungen.some((nutzung) => !preselected.includes(nutzung)) ||
     adresse.nutzungSonstiges !== ""
   );
 }

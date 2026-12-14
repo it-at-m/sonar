@@ -14,6 +14,7 @@ import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
 import de.muenchen.oss.sonar.backend.berechnung.ueberspannungen.Ueberspannungsadressabrechnung;
 import de.muenchen.oss.sonar.backend.common.Adressart;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
 import java.math.BigDecimal;
@@ -35,7 +36,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNoVorabrechnung_thenStartAtLfdNrOneAndChargeTheWholeBetrag() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -59,7 +61,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNoVorabrechnung_thenStartTheZeitraumOnTheBeginnOfTheMassnahme() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -79,7 +82,8 @@ class BerechnungsergebnisServiceTest {
         @Test
         void givenVorabrechnung_thenContinueItsLfdNrAndChargeOnlyWhatItLeftOver() {
             final Vorabrechnung vorabrechnung = new Vorabrechnung(1, LocalDate.of(2025, 12, 31), new BigDecimal("50.00"));
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -100,7 +104,8 @@ class BerechnungsergebnisServiceTest {
         @Test
         void givenVorabrechnung_thenStartTheZeitraumOnTheDayAfterIt() {
             final Vorabrechnung vorabrechnung = new Vorabrechnung(1, LocalDate.of(2026, 1, 3), new BigDecimal("50.00"));
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -118,7 +123,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNutzungsobjektWithoutMasten_thenLeaveItOutOfTheUeberspannungen() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition mitMast = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -144,7 +150,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenAdresseBeginningLater_thenCountItsWochenFromTheEarliestBeginnOfAll() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition ersteWoche = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -169,7 +176,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenPositionReachingBeyondTheBerechnungsdatum_thenChargeOnlyUpToIt() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 12, 31),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -188,7 +196,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenMastReachingBeyondTheBerechnungsdatum_thenChargeOnlyUpToIt() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -209,7 +218,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenNutzungsobjektWithoutPosition_thenChargeNoFlaeche() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
                     null, Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
@@ -228,7 +238,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenFlaechenWithAndWithoutAufschlag_thenChargeTheAbschnittOnOnePostenEach() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition ohneAufschlag = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));
@@ -260,7 +271,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenTwoNutzungsobjekteInOnePosten_thenChargeTheRoundedSumAndKeepEachUnroundedShare() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 21),
                     null, null, new BigDecimal("10.50"));
@@ -293,7 +305,8 @@ class BerechnungsergebnisServiceTest {
         void givenFlaecheReachingTheSecondZeitindex_thenChargeTheLaterAbschnittAtIt() {
             final LocalDate beginn = LocalDate.of(2025, 1, 6);
             final LocalDate ende = LocalDate.of(2025, 6, 29);
-            final Projekt projekt = new Projekt(null, "2025-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, beginn, ende, Projekt.VERWALTUNGSGEBUEHR,
+            final Projekt projekt = new Projekt(null, "2025-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, beginn, ende,
+                    Projekt.VERWALTUNGSGEBUEHR,
                     List.of(), null, List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, beginn, ende,
                     new BigDecimal("12.00"), new BigDecimal("10.00"), new BigDecimal("120.00"));
@@ -318,7 +331,8 @@ class BerechnungsergebnisServiceTest {
 
         @Test
         void givenAbrechnung_thenWriteTheZusammenfassungAndTheBerechnungslog() {
-            final Projekt projekt = new Projekt(null, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
+            final Projekt projekt = new Projekt(null, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS,
+                    Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, LocalDate.of(2026, 1, 7),
                     new BigDecimal("10.00"), new BigDecimal("2.00"), new BigDecimal("20.00"));

@@ -13,7 +13,7 @@ import {
   isAbrechnungPositionDirty,
 } from "@/util/abrechnung/abrechnungPositionForm";
 import { isAdresseDirty } from "@/util/common/adresseForm";
-import { preselectedNutzungen } from "@/util/common/nutzungOptions";
+import { preselectedNutzungen } from "@/util/common/nutzungForm";
 import { hasUnerlaubteNutzung } from "@/util/common/unerlaubteNutzungForm";
 
 export function createAbrechnungNutzungsobjekt(

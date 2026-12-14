@@ -2,6 +2,7 @@ import { mdiShieldLock } from "@mdi/js";
 import { createRouter, createWebHistory } from "vue-router";
 import { handleHotUpdate } from "vue-router/auto-routes";
 
+import { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import { hasAnyRole } from "@/composables/useHasAnyRole";
 import { STATUS_INDICATORS } from "@/constants.ts";
 import { useSnackbarStore } from "@/stores/snackbar.ts";
@@ -35,9 +36,17 @@ const routes = [
     meta: {},
   },
   {
-    path: "/projekte/anlegen",
-    name: "projekt-anlegen",
+    path: "/projekte/flaeche/anlegen",
+    name: "projekt-flaeche-anlegen",
     component: ProjektAnlegenView,
+    props: { projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE },
+    meta: {},
+  },
+  {
+    path: "/projekte/ueberspannung/anlegen",
+    name: "projekt-ueberspannung-anlegen",
+    component: ProjektAnlegenView,
+    props: { projektArt: ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG },
     meta: {},
   },
   {

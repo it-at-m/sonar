@@ -439,11 +439,17 @@ class VorgaengerServiceTest {
             final ProjektEntity projektEntity = new ProjektEntity();
             projektEntity.setId(projektId);
             projektEntity.setProjektnummer("2026-0003");
+            projektEntity.setProjektArt(ProjektArt.FLAECHE);
 
             final UUID vorgaengerId = UUID.randomUUID();
+            final ProjektEntity vorgaenger = new ProjektEntity();
+            vorgaenger.setId(vorgaengerId);
+            vorgaenger.setProjektnummer("2026-0001");
+            vorgaenger.setProjektArt(ProjektArt.FLAECHE);
+
             when(projektRepository.findById(projektId)).thenReturn(Optional.of(projektEntity));
             when(projektRepository.existsByVorgaengerProjektId(projektId)).thenReturn(false);
-            when(projektRepository.existsById(vorgaengerId)).thenReturn(true);
+            when(projektRepository.findById(vorgaengerId)).thenReturn(Optional.of(vorgaenger));
             when(projektRepository.existsByVorgaengerProjektId(vorgaengerId)).thenReturn(true);
 
             assertThatExceptionOfType(ConflictException.class)
@@ -463,11 +469,36 @@ class VorgaengerServiceTest {
             final UUID unknownId = UUID.randomUUID();
             when(projektRepository.findById(projektId)).thenReturn(Optional.of(projektEntity));
             when(projektRepository.existsByVorgaengerProjektId(projektId)).thenReturn(false);
-            when(projektRepository.existsById(unknownId)).thenReturn(false);
+            when(projektRepository.findById(unknownId)).thenReturn(Optional.empty());
 
             assertThatExceptionOfType(NotFoundException.class)
                     .isThrownBy(() -> unitUnderTest.linkToVorgaenger(projektId, unknownId))
                     .withMessageContaining(unknownId.toString());
+            verify(projektRepository, never()).save(any(ProjektEntity.class));
+        }
+
+        @Test
+        void givenVorgaengerOfAnotherProjektArt_thenThrowBadRequestWithoutSaving() {
+            final UUID projektId = UUID.randomUUID();
+            final ProjektEntity projektEntity = new ProjektEntity();
+            projektEntity.setId(projektId);
+            projektEntity.setProjektnummer("2026-0002");
+            projektEntity.setProjektArt(ProjektArt.UEBERSPANNUNG);
+
+            final UUID vorgaengerId = UUID.randomUUID();
+            final ProjektEntity vorgaenger = new ProjektEntity();
+            vorgaenger.setId(vorgaengerId);
+            vorgaenger.setProjektnummer("2026-0001");
+            vorgaenger.setProjektArt(ProjektArt.FLAECHE);
+
+            when(projektRepository.findById(projektId)).thenReturn(Optional.of(projektEntity));
+            when(projektRepository.existsByVorgaengerProjektId(projektId)).thenReturn(false);
+            when(projektRepository.findById(vorgaengerId)).thenReturn(Optional.of(vorgaenger));
+
+            assertThatExceptionOfType(BadRequestException.class)
+                    .isThrownBy(() -> unitUnderTest.linkToVorgaenger(projektId, vorgaengerId))
+                    .withMessageContaining(vorgaengerId.toString());
+            assertThat(projektEntity.getVorgaengerProjektId()).isNull();
             verify(projektRepository, never()).save(any(ProjektEntity.class));
         }
 
@@ -477,23 +508,26 @@ class VorgaengerServiceTest {
             final ProjektEntity projekt0001 = new ProjektEntity();
             projekt0001.setId(projekt0001Id);
             projekt0001.setProjektnummer("2026-0001");
+            projekt0001.setProjektArt(ProjektArt.FLAECHE);
 
             final UUID projekt0002Id = UUID.randomUUID();
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setId(projekt0002Id);
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setVorgaengerProjektId(projekt0001Id);
 
             final UUID projekt0003Id = UUID.randomUUID();
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setId(projekt0003Id);
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
 
             when(projektRepository.findById(projekt0003Id)).thenReturn(Optional.of(projekt0003));
             when(projektRepository.existsByVorgaengerProjektId(projekt0003Id)).thenReturn(false);
-            when(projektRepository.existsById(projekt0002Id)).thenReturn(true);
+            when(projektRepository.findById(projekt0002Id)).thenReturn(Optional.of(projekt0002));
             when(projektRepository.existsByVorgaengerProjektId(projekt0002Id)).thenReturn(false);
             when(projektRepository.save(projekt0003)).thenReturn(projekt0003);
             when(projektRepository.findAllById(Set.of(projekt0002Id))).thenReturn(List.of(projekt0002));
@@ -515,18 +549,20 @@ class VorgaengerServiceTest {
             final ProjektEntity vorgaenger = new ProjektEntity();
             vorgaenger.setId(vorgaengerId);
             vorgaenger.setProjektnummer("2026-0001");
+            vorgaenger.setProjektArt(ProjektArt.UEBERSPANNUNG);
 
             final UUID projektId = UUID.randomUUID();
             final ProjektEntity projektEntity = new ProjektEntity();
             projektEntity.setId(projektId);
             projektEntity.setProjektnummer("2026-0002");
+            projektEntity.setProjektArt(ProjektArt.UEBERSPANNUNG);
             projektEntity.setAbrechnungBeginn(BEGINN);
             projektEntity.setAbrechnungEnde(ENDE);
             projektEntity.setVerknuepfungAbgelehnt(true);
 
             when(projektRepository.findById(projektId)).thenReturn(Optional.of(projektEntity));
             when(projektRepository.existsByVorgaengerProjektId(projektId)).thenReturn(false);
-            when(projektRepository.existsById(vorgaengerId)).thenReturn(true);
+            when(projektRepository.findById(vorgaengerId)).thenReturn(Optional.of(vorgaenger));
             when(projektRepository.existsByVorgaengerProjektId(vorgaengerId)).thenReturn(false);
             when(projektRepository.save(projektEntity)).thenReturn(projektEntity);
             when(projektRepository.findAllById(Set.of(vorgaengerId))).thenReturn(List.of(vorgaenger));

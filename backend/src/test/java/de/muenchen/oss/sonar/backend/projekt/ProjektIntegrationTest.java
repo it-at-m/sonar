@@ -86,6 +86,7 @@ class ProjektIntegrationTest {
 
         final ProjektEntity projekt = new ProjektEntity();
         projekt.setProjektnummer("2026-0001");
+        projekt.setProjektArt(ProjektArt.FLAECHE);
         projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
         projekt.setAbrechnungBeginn(BEGINN);
         projekt.setAbrechnungEnde(ENDE);
@@ -130,6 +131,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMoosach = new ProjektEntity();
             projektMoosach.setProjektnummer("2026-0002");
+            projektMoosach.setProjektArt(ProjektArt.FLAECHE);
             projektMoosach.setStadtbezirk(Stadtbezirk.BEZIRK_10_MOOSACH);
             projektMoosach.setAbrechnungBeginn(BEGINN);
             projektMoosach.setAbrechnungEnde(ENDE);
@@ -164,6 +166,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektSendling = new ProjektEntity();
             projektSendling.setProjektnummer("2026-0002");
+            projektSendling.setProjektArt(ProjektArt.FLAECHE);
             projektSendling.setStadtbezirk(Stadtbezirk.BEZIRK_06_SENDLING);
             projektSendling.setAbrechnungBeginn(BEGINN);
             projektSendling.setAbrechnungEnde(ENDE);
@@ -184,6 +187,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMoosach = new ProjektEntity();
             projektMoosach.setProjektnummer("2026-0003");
+            projektMoosach.setProjektArt(ProjektArt.FLAECHE);
             projektMoosach.setStadtbezirk(Stadtbezirk.BEZIRK_10_MOOSACH);
             projektMoosach.setAbrechnungBeginn(BEGINN);
             projektMoosach.setAbrechnungEnde(ENDE);
@@ -228,6 +232,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -248,6 +253,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -299,6 +305,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -319,6 +326,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -356,6 +364,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(LocalDate.of(2025, 1, 1));
             projekt0002.setAbrechnungEnde(ENDE);
@@ -376,6 +385,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(LocalDate.of(2024, 1, 1));
             projekt0003.setAbrechnungEnde(ENDE);
@@ -414,6 +424,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_05_AU_HAIDHAUSEN);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -434,6 +445,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_03_MAXVORSTADT);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -483,6 +495,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2027-4711");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(BEGINN);
             projekt.setAbrechnungEnde(ENDE);
@@ -519,6 +532,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2027-4711");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(BEGINN);
             projekt.setAbrechnungEnde(ENDE);
@@ -555,6 +569,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2027-4711");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(LocalDate.of(2027, 1, 1));
             projekt.setAbrechnungEnde(LocalDate.of(2027, 3, 31));
@@ -591,6 +606,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2027-4711");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(LocalDate.of(2027, 1, 1));
             projekt.setAbrechnungEnde(LocalDate.of(2027, 3, 31));
@@ -643,6 +659,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2027-4711");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(LocalDate.of(2027, 1, 1));
             projekt.setAbrechnungEnde(LocalDate.of(2027, 3, 31));
@@ -680,6 +697,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2027-4711");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(LocalDate.of(2027, 1, 1));
             projekt.setAbrechnungEnde(LocalDate.of(2027, 3, 31));
@@ -712,6 +730,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitGemeinsamerAdresse = new ProjektEntity();
             projektMitGemeinsamerAdresse.setProjektnummer("2026-0002");
+            projektMitGemeinsamerAdresse.setProjektArt(ProjektArt.FLAECHE);
             projektMitGemeinsamerAdresse.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitGemeinsamerAdresse.setAbrechnungBeginn(BEGINN);
             projektMitGemeinsamerAdresse.setAbrechnungEnde(ENDE);
@@ -730,6 +749,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitEigenerAdresse = new ProjektEntity();
             projektMitEigenerAdresse.setProjektnummer("2026-0003");
+            projektMitEigenerAdresse.setProjektArt(ProjektArt.FLAECHE);
             projektMitEigenerAdresse.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitEigenerAdresse.setAbrechnungBeginn(BEGINN);
             projektMitEigenerAdresse.setAbrechnungEnde(ENDE);
@@ -761,6 +781,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity nachfolger = new ProjektEntity();
             nachfolger.setProjektnummer("2026-0002");
+            nachfolger.setProjektArt(ProjektArt.FLAECHE);
             nachfolger.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolger.setAbrechnungBeginn(BEGINN);
             nachfolger.setAbrechnungEnde(ENDE);
@@ -780,6 +801,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektWieVorgaenger = new ProjektEntity();
             projektWieVorgaenger.setProjektnummer("2026-0003");
+            projektWieVorgaenger.setProjektArt(ProjektArt.FLAECHE);
             projektWieVorgaenger.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektWieVorgaenger.setAbrechnungBeginn(BEGINN);
             projektWieVorgaenger.setAbrechnungEnde(ENDE);
@@ -849,6 +871,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -870,6 +893,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -891,6 +915,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0000 = new ProjektEntity();
             projekt0000.setProjektnummer("2026-0000");
+            projekt0000.setProjektArt(ProjektArt.FLAECHE);
             projekt0000.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0000.setAbrechnungBeginn(BEGINN);
             projekt0000.setAbrechnungEnde(ENDE);
@@ -984,6 +1009,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1005,6 +1031,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -1026,6 +1053,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0004 = new ProjektEntity();
             projekt0004.setProjektnummer("2026-0004");
+            projekt0004.setProjektArt(ProjektArt.FLAECHE);
             projekt0004.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0004.setAbrechnungBeginn(BEGINN);
             projekt0004.setAbrechnungEnde(ENDE);
@@ -1113,6 +1141,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitGemeinsamerAdresse = new ProjektEntity();
             projektMitGemeinsamerAdresse.setProjektnummer("2026-0002");
+            projektMitGemeinsamerAdresse.setProjektArt(ProjektArt.FLAECHE);
             projektMitGemeinsamerAdresse.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitGemeinsamerAdresse.setAbrechnungBeginn(BEGINN);
             projektMitGemeinsamerAdresse.setAbrechnungEnde(ENDE);
@@ -1133,6 +1162,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitAndererHausnummer = new ProjektEntity();
             projektMitAndererHausnummer.setProjektnummer("2026-0003");
+            projektMitAndererHausnummer.setProjektArt(ProjektArt.FLAECHE);
             projektMitAndererHausnummer.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitAndererHausnummer.setAbrechnungBeginn(BEGINN);
             projektMitAndererHausnummer.setAbrechnungEnde(ENDE);
@@ -1167,6 +1197,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt = new ProjektEntity();
             projekt.setProjektnummer("2026-0002");
+            projekt.setProjektArt(ProjektArt.FLAECHE);
             projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt.setAbrechnungBeginn(BEGINN);
             projekt.setAbrechnungEnde(ENDE);
@@ -1198,6 +1229,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitFlurstueck = new ProjektEntity();
             projektMitFlurstueck.setProjektnummer("2026-0002");
+            projektMitFlurstueck.setProjektArt(ProjektArt.FLAECHE);
             projektMitFlurstueck.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitFlurstueck.setAbrechnungBeginn(BEGINN);
             projektMitFlurstueck.setAbrechnungEnde(ENDE);
@@ -1216,6 +1248,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitGleichemFlurstueck = new ProjektEntity();
             projektMitGleichemFlurstueck.setProjektnummer("2026-0003");
+            projektMitGleichemFlurstueck.setProjektArt(ProjektArt.FLAECHE);
             projektMitGleichemFlurstueck.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitGleichemFlurstueck.setAbrechnungBeginn(BEGINN);
             projektMitGleichemFlurstueck.setAbrechnungEnde(ENDE);
@@ -1234,6 +1267,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektMitAndererGemarkung = new ProjektEntity();
             projektMitAndererGemarkung.setProjektnummer("2026-0004");
+            projektMitAndererGemarkung.setProjektArt(ProjektArt.FLAECHE);
             projektMitAndererGemarkung.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektMitAndererGemarkung.setAbrechnungBeginn(BEGINN);
             projektMitAndererGemarkung.setAbrechnungEnde(ENDE);
@@ -1265,6 +1299,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity nachfolger = new ProjektEntity();
             nachfolger.setProjektnummer("2026-0002");
+            nachfolger.setProjektArt(ProjektArt.FLAECHE);
             nachfolger.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolger.setAbrechnungBeginn(BEGINN);
             nachfolger.setAbrechnungEnde(ENDE);
@@ -1284,6 +1319,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektOhneVorgaenger = new ProjektEntity();
             projektOhneVorgaenger.setProjektnummer("2026-0003");
+            projektOhneVorgaenger.setProjektArt(ProjektArt.FLAECHE);
             projektOhneVorgaenger.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektOhneVorgaenger.setAbrechnungBeginn(BEGINN);
             projektOhneVorgaenger.setAbrechnungEnde(ENDE);
@@ -1302,6 +1338,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projektOhneNachfolger = new ProjektEntity();
             projektOhneNachfolger.setProjektnummer("2026-0004");
+            projektOhneNachfolger.setProjektArt(ProjektArt.FLAECHE);
             projektOhneNachfolger.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projektOhneNachfolger.setAbrechnungBeginn(BEGINN);
             projektOhneNachfolger.setAbrechnungEnde(ENDE);
@@ -1333,6 +1370,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1351,6 +1389,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -1392,6 +1431,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1421,6 +1461,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -1440,6 +1481,57 @@ class ProjektIntegrationTest {
         }
 
         @Test
+        void givenProjektOfAnotherProjektArt_thenLeaveItOut() {
+            final ProjektAdresseEntity adresseUeberspannung = new ProjektAdresseEntity();
+            adresseUeberspannung.setAnzahlMahnungen(0);
+            adresseUeberspannung.setSondernutzungErlaubt(false);
+
+            final AdressdatenEmbeddable adressdatenUeberspannung = adresseUeberspannung.getAdressdaten();
+            adressdatenUeberspannung.setArt(Adressart.ADRESSE);
+            adressdatenUeberspannung.setAdresse("Marienplatz");
+            adressdatenUeberspannung.setHausnummerVon("8");
+            adresseUeberspannung.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final ProjektEntity ueberspannungProjekt = new ProjektEntity();
+            ueberspannungProjekt.setProjektnummer("2026-0003");
+            ueberspannungProjekt.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            ueberspannungProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            ueberspannungProjekt.setAbrechnungBeginn(BEGINN);
+            ueberspannungProjekt.setAbrechnungEnde(ENDE);
+            ueberspannungProjekt.addAdresse(adresseUeberspannung);
+            projektRepository.save(ueberspannungProjekt);
+
+            final ProjektAdresseEntity adresseFlaeche = new ProjektAdresseEntity();
+            adresseFlaeche.setAnzahlMahnungen(0);
+            adresseFlaeche.setSondernutzungErlaubt(false);
+
+            final AdressdatenEmbeddable adressdatenFlaeche = adresseFlaeche.getAdressdaten();
+            adressdatenFlaeche.setArt(Adressart.ADRESSE);
+            adressdatenFlaeche.setAdresse("Marienplatz");
+            adressdatenFlaeche.setHausnummerVon("8");
+            adresseFlaeche.addNutzung(Nutzung.BAUZAUN);
+
+            final ProjektEntity flaecheProjekt = new ProjektEntity();
+            flaecheProjekt.setProjektnummer("2026-0002");
+            flaecheProjekt.setProjektArt(ProjektArt.FLAECHE);
+            flaecheProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            flaecheProjekt.setAbrechnungBeginn(BEGINN);
+            flaecheProjekt.setAbrechnungEnde(ENDE);
+            flaecheProjekt.addAdresse(adresseFlaeche);
+            projektRepository.save(flaecheProjekt);
+
+            restTestClient.get()
+                    .uri("/projekt/{projektId}/vorgaenger-vorschlaege", projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer reader")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$[*].projekt.projektnummer")
+                    .value(new ParameterizedTypeReference<List<String>>() {
+                    }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0002"));
+        }
+
+        @Test
         void givenUnknownProjekt_thenReturnNotFound() {
             restTestClient.get()
                     .uri("/projekt/{projektId}/vorgaenger-vorschlaege", UUID.randomUUID())
@@ -1456,7 +1548,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     BEGINN, ENDE, null, 3, true);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0002", Stadtbezirk.BEZIRK_06_SENDLING, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_06_SENDLING, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             final ProjektResponseDTO responseDTO = restTestClient.post()
                     .uri("/projekt")
@@ -1470,6 +1563,7 @@ class ProjektIntegrationTest {
                     .value(projektResponseDTO -> {
                         assertNotNull(projektResponseDTO);
                         assertThat(projektResponseDTO.projektnummer()).isEqualTo(requestDTO.projektnummer());
+                        assertThat(projektResponseDTO.projektArt()).isEqualTo(ProjektArt.FLAECHE);
                         assertThat(projektResponseDTO.stadtbezirk()).isEqualTo(Stadtbezirk.BEZIRK_06_SENDLING);
                         assertThat(projektResponseDTO.adressen()).hasSize(1);
                     })
@@ -1480,6 +1574,7 @@ class ProjektIntegrationTest {
             transactionTemplate.executeWithoutResult(status -> {
                 final ProjektEntity projekt = projektRepository.findById(responseDTO.id()).orElseThrow();
                 assertThat(projekt.getProjektnummer()).isEqualTo("2026-0002");
+                assertThat(projekt.getProjektArt()).isEqualTo(ProjektArt.FLAECHE);
                 assertThat(projekt.getStadtbezirk()).isEqualTo(Stadtbezirk.BEZIRK_06_SENDLING);
                 assertThat(projekt.getAdressen()).hasSize(1);
 
@@ -1502,7 +1597,8 @@ class ProjektIntegrationTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null,
                     List.of(Nutzung.SONSTIGES, Nutzung.BAUZAUN, Nutzung.CONTAINER), "Gerüst über dem Gehweg",
                     null, null, null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0003", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0003", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             final ProjektResponseDTO responseDTO = restTestClient.post()
                     .uri("/projekt")
@@ -1530,7 +1626,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), "Gerüst über dem Gehweg",
                     null, null, null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0004", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0004", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1548,7 +1645,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     null, null, null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0005", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, ENDE, BEGINN, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0005", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, ENDE, BEGINN,
+                    List.of(adresseDTO));
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1566,7 +1664,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     null, null, 12, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0006", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0006", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             final ProjektResponseDTO responseDTO = restTestClient.post()
                     .uri("/projekt")
@@ -1595,7 +1694,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0007", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0007", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             final ProjektResponseDTO responseDTO = restTestClient.post()
                     .uri("/projekt")
@@ -1622,7 +1722,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     BEGINN, ENDE, 12, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0008", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0008", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1640,7 +1741,55 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0009", null, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0009", ProjektArt.FLAECHE, null, BEGINN, ENDE, List.of(adresseDTO));
+
+            restTestClient.post()
+                    .uri("/projekt")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isBadRequest();
+
+            assertThat(projektRepository.count()).isEqualTo(1);
+        }
+
+        @Test
+        void givenUeberspannungProjekt_thenProjektArtAndEveryNutzungAreSaved() {
+            final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.UEBERSPANNUNG, Nutzung.KRAENE), null,
+                    null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0013", ProjektArt.UEBERSPANNUNG, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(adresseDTO));
+
+            final ProjektResponseDTO responseDTO = restTestClient.post()
+                    .uri("/projekt")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(ProjektResponseDTO.class)
+                    .value(projektResponseDTO -> assertThat(projektResponseDTO.projektArt()).isEqualTo(ProjektArt.UEBERSPANNUNG))
+                    .returnResult()
+                    .getResponseBody();
+
+            assertThat(responseDTO).isNotNull();
+            transactionTemplate.executeWithoutResult(status -> {
+                final ProjektEntity projekt = projektRepository.findById(responseDTO.id()).orElseThrow();
+                assertThat(projekt.getProjektArt()).isEqualTo(ProjektArt.UEBERSPANNUNG);
+                assertThat(projekt.getAdressen().getFirst().getNutzungen())
+                        .containsExactlyInAnyOrder(Nutzung.UEBERSPANNUNG, Nutzung.KRAENE);
+            });
+        }
+
+        @Test
+        void givenUeberspannungProjektWithoutNutzungUeberspannung_thenReturnBadRequest() {
+            final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.KRAENE), null,
+                    null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0014", ProjektArt.UEBERSPANNUNG, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(adresseDTO));
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1655,7 +1804,8 @@ class ProjektIntegrationTest {
 
         @Test
         void givenProjektWithoutAdressen_thenReturnBadRequest() {
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0003", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of());
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0003", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of());
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1673,7 +1823,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.ADRESSE, "Dachauer Straße", "1", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0010", Stadtbezirk.BEZIRK_10_MOOSACH, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0010", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_10_MOOSACH, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1691,7 +1842,8 @@ class ProjektIntegrationTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, 0, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0011", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0011", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             restTestClient.post()
                     .uri("/projekt")
@@ -1723,6 +1875,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1768,6 +1921,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1789,6 +1943,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -1882,6 +2037,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1903,6 +2059,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -1937,6 +2094,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -1958,6 +2116,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -1992,6 +2151,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -2013,6 +2173,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);
@@ -2046,6 +2207,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -2109,6 +2271,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -2157,6 +2320,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -2190,6 +2354,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0002 = new ProjektEntity();
             projekt0002.setProjektnummer("2026-0002");
+            projekt0002.setProjektArt(ProjektArt.FLAECHE);
             projekt0002.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0002.setAbrechnungBeginn(BEGINN);
             projekt0002.setAbrechnungEnde(ENDE);
@@ -2211,6 +2376,7 @@ class ProjektIntegrationTest {
 
             final ProjektEntity projekt0003 = new ProjektEntity();
             projekt0003.setProjektnummer("2026-0003");
+            projekt0003.setProjektArt(ProjektArt.FLAECHE);
             projekt0003.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             projekt0003.setAbrechnungBeginn(BEGINN);
             projekt0003.setAbrechnungEnde(ENDE);

@@ -14,6 +14,7 @@ import de.muenchen.oss.sonar.backend.berechnung.domain.BerechnungslaufService;
 import de.muenchen.oss.sonar.backend.berechnung.domain.Vorabrechnung;
 import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.common.Adressart;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -70,7 +71,7 @@ class BerechnungslaufTestdatenTest {
 
     private static Projekt toProjekt(final JsonNode input) {
         return new Projekt(PROJEKT_ID,
-                input.get("projektNummer").asString(),
+                input.get("projektNummer").asString(), ProjektArt.FLAECHE,
                 Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
                 zeitraumVon(input),
                 abrechnungsdatum(input),

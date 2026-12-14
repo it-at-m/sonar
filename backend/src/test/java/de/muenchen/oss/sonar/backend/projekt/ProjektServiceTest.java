@@ -94,10 +94,12 @@ class ProjektServiceTest {
             zweitesProjektEntity.setAbrechnungBeginn(BEGINN);
             zweitesProjektEntity.setAbrechnungEnde(ENDE);
 
-            final Projekt erstesProjekt = new Projekt(null, "2026-0011", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+            final Projekt erstesProjekt = new Projekt(null, "2026-0011", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    Projekt.VERWALTUNGSGEBUEHR,
                     List.of(), null, List.of(),
                     List.of(), false, false);
-            final Projekt zweitesProjekt = new Projekt(null, "2026-0012", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+            final Projekt zweitesProjekt = new Projekt(null, "2026-0012", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    Projekt.VERWALTUNGSGEBUEHR,
                     List.of(), null, List.of(),
                     List.of(), false, false);
 
@@ -122,7 +124,8 @@ class ProjektServiceTest {
             projektEntity.setAbrechnungBeginn(BEGINN);
             projektEntity.setAbrechnungEnde(ENDE);
 
-            final Projekt projekt = new Projekt(null, DEFAULT_PROJEKTNUMMER, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+            final Projekt projekt = new Projekt(null, DEFAULT_PROJEKTNUMMER, ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    Projekt.VERWALTUNGSGEBUEHR,
                     List.of(), null, List.of(),
                     List.of(), false, false);
 
@@ -181,7 +184,7 @@ class ProjektServiceTest {
             projektEntity.setAbrechnungBeginn(BEGINN);
             projektEntity.setAbrechnungEnde(ENDE);
 
-            final Projekt projekt = new Projekt(projektId, DEFAULT_PROJEKTNUMMER, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+            final Projekt projekt = new Projekt(projektId, DEFAULT_PROJEKTNUMMER, ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
                     Projekt.VERWALTUNGSGEBUEHR, List.of(), null,
                     List.of(), List.of(), false, false);
 
@@ -217,13 +220,38 @@ class ProjektServiceTest {
     }
 
     @Nested
+    class GetProjektArt {
+        @Test
+        void givenKnownId_thenReturnItsProjektArt() {
+            final UUID projektId = UUID.randomUUID();
+            final ProjektEntity projektEntity = new ProjektEntity();
+            projektEntity.setId(projektId);
+            projektEntity.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            when(projektRepository.findById(projektId)).thenReturn(Optional.of(projektEntity));
+
+            assertThat(unitUnderTest.getProjektArt(projektId)).isEqualTo(ProjektArt.UEBERSPANNUNG);
+        }
+
+        @Test
+        void givenUnknownId_thenThrowNotFound() {
+            final UUID projektId = UUID.randomUUID();
+            when(projektRepository.findById(projektId)).thenReturn(Optional.empty());
+
+            assertThatExceptionOfType(NotFoundException.class)
+                    .isThrownBy(() -> unitUnderTest.getProjektArt(projektId))
+                    .withMessageContaining(projektId.toString());
+        }
+    }
+
+    @Nested
     class CreateProjekt {
         @Test
         void givenStadtbezirkOutsideTheStadtbezirkeOfTheUser_thenThrowForbiddenWithoutSaving() {
             final ProjektAdresse adresse = new ProjektAdresse(
                     null, Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     BEGINN, ENDE, null, 1, true);
-            final Projekt projekt = new Projekt(null, DEFAULT_PROJEKTNUMMER, Stadtbezirk.BEZIRK_10_MOOSACH, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+            final Projekt projekt = new Projekt(null, DEFAULT_PROJEKTNUMMER, ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_10_MOOSACH, BEGINN, ENDE,
+                    Projekt.VERWALTUNGSGEBUEHR,
                     List.of(adresse), null, List.of(), List.of(), false, false);
             doThrow(new ForbiddenException("forbidden")).when(projektZugriffService).checkZugriffOnStadtbezirk(Stadtbezirk.BEZIRK_10_MOOSACH);
 

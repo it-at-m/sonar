@@ -9,6 +9,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.berechnung.flaechen.Flaeche;
 import de.muenchen.oss.sonar.backend.common.Adressart;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -26,7 +27,8 @@ class BerechnungslaufServiceTest {
 
         @Test
         void givenVorgaengerBeginningAndEndingLater_thenShiftItsErsteWocheAndExtendTheZeitraum() {
-            final Projekt projekt = new Projekt(null, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, LocalDate.of(2025, 12, 29), LocalDate.of(2026, 1, 25),
+            final Projekt projekt = new Projekt(null, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, LocalDate.of(2025, 12, 29),
+                    LocalDate.of(2026, 1, 25),
                     Projekt.VERWALTUNGSGEBUEHR, List.of(), null, List.of(new LinkedProjekt(UUID.randomUUID(), "2026-0001")), List.of(), false, false);
             final AbrechnungPosition eigenePosition = new AbrechnungPosition(null, LocalDate.of(2025, 12, 29), LocalDate.of(2026, 1, 25),
                     new BigDecimal("8.00"), new BigDecimal("10.00"), new BigDecimal("80.00"));
@@ -55,7 +57,8 @@ class BerechnungslaufServiceTest {
 
         @Test
         void givenVorgaengerWithMasten_thenStretchTheZeitraumButChargeNoUeberspannung() {
-            final Projekt projekt = new Projekt(null, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, LocalDate.of(2026, 1, 5), LocalDate.of(2026, 2, 1),
+            final Projekt projekt = new Projekt(null, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, LocalDate.of(2026, 1, 5),
+                    LocalDate.of(2026, 2, 1),
                     Projekt.VERWALTUNGSGEBUEHR, List.of(), null, List.of(new LinkedProjekt(UUID.randomUUID(), "2026-0001")), List.of(), false, false);
             final AbrechnungPosition eigenePosition = new AbrechnungPosition(null, LocalDate.of(2026, 1, 5), LocalDate.of(2026, 2, 1),
                     new BigDecimal("8.00"), new BigDecimal("10.00"), new BigDecimal("80.00"));

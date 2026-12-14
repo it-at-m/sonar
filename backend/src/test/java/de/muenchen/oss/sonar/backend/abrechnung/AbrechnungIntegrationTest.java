@@ -20,6 +20,7 @@ import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
 import de.muenchen.oss.sonar.backend.projekt.ProjektAdresseEntity;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.ProjektEntity;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -107,6 +108,7 @@ class AbrechnungIntegrationTest {
 
         final ProjektEntity projekt = new ProjektEntity();
         projekt.setProjektnummer("2026-0001");
+        projekt.setProjektArt(ProjektArt.FLAECHE);
         projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
         projekt.setAbrechnungBeginn(VON);
         projekt.setAbrechnungEnde(BIS);
@@ -150,6 +152,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -883,6 +886,23 @@ class AbrechnungIntegrationTest {
 
         @Test
         void givenMasten_thenKeepThemInTheOrderTheyWereEnteredIn() {
+            final ProjektAdresseEntity ueberspannungAdresse = new ProjektAdresseEntity();
+            ueberspannungAdresse.setAnzahlMahnungen(0);
+            ueberspannungAdresse.setSondernutzungErlaubt(false);
+            ueberspannungAdresse.getAdressdaten().setArt(Adressart.ADRESSE);
+            ueberspannungAdresse.getAdressdaten().setAdresse("Marienplatz");
+            ueberspannungAdresse.getAdressdaten().setHausnummerVon("8");
+            ueberspannungAdresse.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final ProjektEntity ueberspannungProjekt = new ProjektEntity();
+            ueberspannungProjekt.setProjektnummer("2026-0002");
+            ueberspannungProjekt.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            ueberspannungProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            ueberspannungProjekt.setAbrechnungBeginn(VON);
+            ueberspannungProjekt.setAbrechnungEnde(BIS);
+            ueberspannungProjekt.addAdresse(ueberspannungAdresse);
+            final UUID ueberspannungProjektId = projektRepository.save(ueberspannungProjekt).getId();
+
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
                     null, null, null, null, false,
@@ -893,7 +913,7 @@ class AbrechnungIntegrationTest {
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO responseDTO = restTestClient.post()
-                    .uri(ABRECHNUNG_PATH, projektId)
+                    .uri(ABRECHNUNG_PATH, ueberspannungProjektId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
@@ -924,11 +944,49 @@ class AbrechnungIntegrationTest {
 
         @Test
         void givenInvertedMastZeitraum_thenReturnBadRequest() {
+            final ProjektAdresseEntity ueberspannungAdresse = new ProjektAdresseEntity();
+            ueberspannungAdresse.setAnzahlMahnungen(0);
+            ueberspannungAdresse.setSondernutzungErlaubt(false);
+            ueberspannungAdresse.getAdressdaten().setArt(Adressart.ADRESSE);
+            ueberspannungAdresse.getAdressdaten().setAdresse("Marienplatz");
+            ueberspannungAdresse.getAdressdaten().setHausnummerVon("8");
+            ueberspannungAdresse.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final ProjektEntity ueberspannungProjekt = new ProjektEntity();
+            ueberspannungProjekt.setProjektnummer("2026-0002");
+            ueberspannungProjekt.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            ueberspannungProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            ueberspannungProjekt.setAbrechnungBeginn(VON);
+            ueberspannungProjekt.setAbrechnungEnde(BIS);
+            ueberspannungProjekt.addAdresse(ueberspannungAdresse);
+            final UUID ueberspannungProjektId = projektRepository.save(ueberspannungProjekt).getId();
+
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
                     null, null, null, null, false,
                     List.of(),
                     List.of(new AbrechnungMastRequestDTO(BIS, VON)));
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, ueberspannungProjektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isBadRequest();
+
+            assertThat(abrechnungRepository.count()).isZero();
+        }
+
+        @Test
+        void givenMastenInFlaecheProjekt_thenReturnBadRequest() {
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null,
+                    null, null, null, null, false,
+                    List.of(),
+                    List.of(new AbrechnungMastRequestDTO(VON, BIS)));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
                     AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
 
@@ -1014,6 +1072,23 @@ class AbrechnungIntegrationTest {
 
         @Test
         void givenAbrechnungWithMasten_thenReturnThem() {
+            final ProjektAdresseEntity ueberspannungAdresse = new ProjektAdresseEntity();
+            ueberspannungAdresse.setAnzahlMahnungen(0);
+            ueberspannungAdresse.setSondernutzungErlaubt(false);
+            ueberspannungAdresse.getAdressdaten().setArt(Adressart.ADRESSE);
+            ueberspannungAdresse.getAdressdaten().setAdresse("Marienplatz");
+            ueberspannungAdresse.getAdressdaten().setHausnummerVon("8");
+            ueberspannungAdresse.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final ProjektEntity ueberspannungProjekt = new ProjektEntity();
+            ueberspannungProjekt.setProjektnummer("2026-0002");
+            ueberspannungProjekt.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            ueberspannungProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            ueberspannungProjekt.setAbrechnungBeginn(VON);
+            ueberspannungProjekt.setAbrechnungEnde(BIS);
+            ueberspannungProjekt.addAdresse(ueberspannungAdresse);
+            final UUID ueberspannungProjektId = projektRepository.save(ueberspannungProjekt).getId();
+
             final AbrechnungMastEntity mast0001 = new AbrechnungMastEntity();
             mast0001.setBeginn(VON);
             mast0001.setEnde(BIS);
@@ -1029,10 +1104,10 @@ class AbrechnungIntegrationTest {
             adressdaten.setArt(Adressart.ADRESSE);
             adressdaten.setAdresse("Marienplatz");
             adressdaten.setHausnummerVon("8");
-            nutzungsobjekt.addNutzung(Nutzung.BAUZAUN);
+            nutzungsobjekt.addNutzung(Nutzung.UEBERSPANNUNG);
 
             final AbrechnungEntity abrechnung = new AbrechnungEntity();
-            abrechnung.setProjektId(projektId);
+            abrechnung.setProjektId(ueberspannungProjektId);
             abrechnung.setVersionsnummer(1);
             abrechnung.setGeschaeftspartnerId("1000000001");
             abrechnung.setZeitraumVon(VON);
@@ -1046,7 +1121,7 @@ class AbrechnungIntegrationTest {
             final UUID abrechnungId = abrechnungRepository.save(abrechnung).getId();
 
             restTestClient.get()
-                    .uri(ABRECHNUNG_BY_ID_PATH, projektId, abrechnungId)
+                    .uri(ABRECHNUNG_BY_ID_PATH, ueberspannungProjektId, abrechnungId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
                     .exchange()
                     .expectStatus().isOk()
@@ -1095,6 +1170,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -1788,6 +1864,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -1972,6 +2049,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -2029,6 +2107,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfAVorgaenger_thenOfferItWithItsProjektnummer() {
             final ProjektEntity nachfolgerProjekt = new ProjektEntity();
             nachfolgerProjekt.setProjektnummer("2026-0002");
+            nachfolgerProjekt.setProjektArt(ProjektArt.FLAECHE);
             nachfolgerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolgerProjekt.setAbrechnungBeginn(VON);
             nachfolgerProjekt.setAbrechnungEnde(BIS);
@@ -2087,6 +2166,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfANachfolger_thenLeaveItOut() {
             final ProjektEntity nachfolgerProjekt = new ProjektEntity();
             nachfolgerProjekt.setProjektnummer("2026-0002");
+            nachfolgerProjekt.setProjektArt(ProjektArt.FLAECHE);
             nachfolgerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolgerProjekt.setAbrechnungBeginn(VON);
             nachfolgerProjekt.setAbrechnungEnde(BIS);
@@ -2284,6 +2364,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfAnotherProjekt_thenReturnNotFound() {
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -2320,6 +2401,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfAVorgaenger_thenTakeItOver() {
             final ProjektEntity nachfolgerProjekt = new ProjektEntity();
             nachfolgerProjekt.setProjektnummer("2026-0002");
+            nachfolgerProjekt.setProjektArt(ProjektArt.FLAECHE);
             nachfolgerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolgerProjekt.setAbrechnungBeginn(VON);
             nachfolgerProjekt.setAbrechnungEnde(BIS);
@@ -2368,6 +2450,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfANachfolger_thenReturnNotFound() {
             final ProjektEntity vorgaengerProjekt = new ProjektEntity();
             vorgaengerProjekt.setProjektnummer("2026-0000");
+            vorgaengerProjekt.setProjektArt(ProjektArt.FLAECHE);
             vorgaengerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             vorgaengerProjekt.setAbrechnungBeginn(VON);
             vorgaengerProjekt.setAbrechnungEnde(BIS);
@@ -2457,6 +2540,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity vorgaengerProjekt = new ProjektEntity();
             vorgaengerProjekt.setProjektnummer("2026-0000");
+            vorgaengerProjekt.setProjektArt(ProjektArt.FLAECHE);
             vorgaengerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             vorgaengerProjekt.setAbrechnungBeginn(VON);
             vorgaengerProjekt.setAbrechnungEnde(BIS);

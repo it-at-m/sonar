@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.ProjektAdresse;
@@ -34,7 +35,8 @@ class ProjektDTOMapperTest {
                     UUID.randomUUID(), Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     BEGINN, ENDE, 90, 2, true);
             final Projekt projekt = new Projekt(
-                    UUID.randomUUID(), "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR, List.of(adresse), null,
+                    UUID.randomUUID(), "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+                    List.of(adresse), null,
                     List.of(), List.of(), false, false);
 
             final ProjektResponseDTO result = projektDTOMapper.toDTO(projekt);
@@ -68,7 +70,8 @@ class ProjektDTOMapperTest {
             final UUID ersterId = UUID.randomUUID();
             final UUID zweiterId = UUID.randomUUID();
             final UUID vierterId = UUID.randomUUID();
-            final Projekt projekt = new Projekt(UUID.randomUUID(), "2026-0003", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+            final Projekt projekt = new Projekt(UUID.randomUUID(), "2026-0003", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    Projekt.VERWALTUNGSGEBUEHR,
                     List.of(),
                     zweiterId, List.of(new LinkedProjekt(ersterId, "2026-0001"), new LinkedProjekt(zweiterId, "2026-0002")),
                     List.of(new LinkedProjekt(vierterId, "2026-0004")), false, false);
@@ -91,7 +94,7 @@ class ProjektDTOMapperTest {
                     UUID.randomUUID(), Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, 0, false);
             final Projekt projekt = new Projekt(
-                    UUID.randomUUID(), "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
+                    UUID.randomUUID(), "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, Projekt.VERWALTUNGSGEBUEHR,
                     List.of(andereAdresse, gemeinsameAdresse), null, List.of(), List.of(), false, false);
 
             final VorgaengerVorschlagResponseDTO result = projektDTOMapper.toDTO(new VorgaengerVorschlag(projekt, List.of(gemeinsameAdresse)));
@@ -110,7 +113,8 @@ class ProjektDTOMapperTest {
             final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", List.of(Nutzung.CONTAINER), null,
                     BEGINN, ENDE, null, 1, false);
-            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(adresseDTO));
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
+                    List.of(adresseDTO));
 
             final Projekt result = projektDTOMapper.toProjekt(requestDTO);
 
