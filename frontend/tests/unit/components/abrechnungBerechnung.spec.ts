@@ -3,7 +3,10 @@ import type { NutzungsobjektSuggestion } from "@/types/abrechnung/Nutzungsobjekt
 import { shallowMount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import { ProjektAdresseRequestDTOArtEnum } from "@/api/generated/sonar-backend";
+import {
+  ProjektAdresseRequestDTOArtEnum,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import AbrechnungBerechnung from "@/components/AbrechnungBerechnung.vue";
 import AbrechnungNutzungsobjektPanel from "@/components/AbrechnungNutzungsobjektPanel.vue";
 import SonarDateField from "@/components/common/SonarDateField.vue";
@@ -13,15 +16,18 @@ import { createAbrechnungPosition } from "@/util/abrechnung/abrechnungPositionFo
 function mountBerechnung(
   invalidNutzungsobjekte: number[] = [],
   readonly = false,
-  nutzungsobjektSuggestions: NutzungsobjektSuggestion[] = []
+  nutzungsobjektSuggestions: NutzungsobjektSuggestion[] = [],
+  projektArt: ProjektRequestDTOProjektArtEnum = ProjektRequestDTOProjektArtEnum.FLAECHE
 ) {
-  const { abrechnung } = useAbrechnungForm();
+  const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+  startWithProjektArt(projektArt);
   const wrapper = shallowMount(AbrechnungBerechnung, {
     props: {
       modelValue: abrechnung.value,
       suggestions: [],
       invalidNutzungsobjekte,
       nutzungsobjektSuggestions,
+      projektArt,
       readonly,
     },
     global: { renderStubDefaultSlot: true },
@@ -61,6 +67,34 @@ describe("AbrechnungBerechnung.vue", () => {
 
     expect(abrechnung.value.nutzungsobjekte).toHaveLength(2);
     expect(activeTab(wrapper)).toBe(abrechnung.value.nutzungsobjekte[1]?.id);
+  });
+
+  it("givenUeberspannung_thenAddANutzungsobjektWithTwoMasten", async () => {
+    const { abrechnung, wrapper } = mountBerechnung(
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    await addNutzungsobjekt(wrapper);
+
+    const added = abrechnung.value.nutzungsobjekte[1];
+    expect(added?.positionen).toEqual([]);
+    expect(added?.masten).toHaveLength(2);
+  });
+
+  it("givenProjektArt_thenPassItOnToTheNutzungsobjekte", () => {
+    const { wrapper } = mountBerechnung(
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    expect(
+      wrapper.findComponent(AbrechnungNutzungsobjektPanel).props("projektArt")
+    ).toBe(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG);
   });
 
   it("givenRemovedShownNutzungsobjekt_thenSelectARemainingTab", async () => {

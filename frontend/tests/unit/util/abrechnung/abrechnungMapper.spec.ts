@@ -5,6 +5,7 @@ import {
   AbrechnungRequestDTOZustellungsbevollmaechtigterTypEnum,
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
 import {
@@ -23,7 +24,8 @@ function itemAt<T>(items: readonly T[], index = 0): T {
 describe("abrechnungMapper.ts", () => {
   describe("toAbrechnungRequestDTO", () => {
     it("givenFilledForm_thenTrimTheTextAndKeepTheValues", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -58,7 +60,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenPosition_thenSendEveryMeasurement", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -89,8 +92,9 @@ describe("abrechnungMapper.ts", () => {
       expect(positionRequestDTO.flaeche).toBe(36);
     });
 
-    it("givenMasten_thenSendTheirZeitraeume", () => {
-      const { abrechnung } = useAbrechnungForm();
+    it("givenUeberspannung_thenSendTheMastenAndNoPosition", () => {
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG);
       abrechnung.value.geschaeftspartnerId = "1000000001";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -100,7 +104,6 @@ describe("abrechnungMapper.ts", () => {
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = "Marienplatz";
       nutzungsobjekt.hausnummerVon = "8";
-      nutzungsobjekt.positionen = [];
       nutzungsobjekt.masten = [
         { id: crypto.randomUUID(), beginn: "2026-01-01", ende: "2026-01-31" },
         { id: crypto.randomUUID(), beginn: "2026-02-01", ende: "2026-02-28" },
@@ -121,7 +124,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenOnlyFlaeche_thenLeaveOutLaengeUndBreite", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = "1000000001";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -148,7 +152,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenArtAdresse_thenLeaveOutFlurstueckAndGemarkung", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -181,7 +186,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenArtFlurstueck_thenLeaveOutAdresseAndHausnummern", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -216,7 +222,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenEmptyHausnummerBis_thenLeaveItOut", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -245,7 +252,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenZeitraumDerUnerlaubtenNutzung_thenLeaveOutTheTage", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -280,7 +288,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenOnlyTageUnerlaubteNutzung_thenSendThem", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -311,7 +320,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenNoZustellungsbevollmaechtigter_thenLeaveOutIdAndTyp", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zustellungsbevollmaechtigterId = "2000000002";
       abrechnung.value.zustellungsbevollmaechtigterTyp =
@@ -343,7 +353,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenZustellungsbevollmaechtigter_thenSendIdAndTyp", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zustellungsbevollmaechtigterGenutzt = true;
       abrechnung.value.zustellungsbevollmaechtigterId = " 2000000002 ";
@@ -377,7 +388,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenMissingAbrechnungsArt_thenThrow", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = " 1000000001 ";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -401,7 +413,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenNewNutzungsobjekt_thenSendNoId", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = "1000000001";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -427,7 +440,8 @@ describe("abrechnungMapper.ts", () => {
     });
 
     it("givenUebernommenesNutzungsobjekt_thenNameItSoTheStoredOneIsBilled", () => {
-      const { abrechnung } = useAbrechnungForm();
+      const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+      startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
       abrechnung.value.geschaeftspartnerId = "1000000001";
       abrechnung.value.zeitraumVon = "2026-01-01";
       abrechnung.value.zeitraumBis = "2026-03-31";
@@ -599,15 +613,13 @@ describe("abrechnungMapper.ts", () => {
       expect(itemAt(nutzungsobjekt.masten).ende).toBe("2026-01-31");
     });
 
-    it("givenAbrechnungWithoutAnyDetails_thenStartWithAnEmptyNutzungsobjekt", () => {
+    it("givenAbrechnungWithoutAnyDetails_thenLeaveTheFormEmpty", () => {
       const form = toAbrechnungForm({});
 
       expect(form.geschaeftspartnerId).toBe("");
       expect(form.zeitraumVon).toBe("");
       expect(form.abrechnungsArt).toBeNull();
-      expect(form.nutzungsobjekte).toHaveLength(1);
-      expect(itemAt(form.nutzungsobjekte).adresse).toBe("");
-      expect(itemAt(form.nutzungsobjekte).positionen).toHaveLength(1);
+      expect(form.nutzungsobjekte).toEqual([]);
     });
   });
 });

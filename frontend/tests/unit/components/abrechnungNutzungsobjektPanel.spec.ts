@@ -9,6 +9,7 @@ import { nextTick, reactive } from "vue";
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import AbrechnungMastenTable from "@/components/AbrechnungMastenTable.vue";
 import AbrechnungNutzungsobjektPanel from "@/components/AbrechnungNutzungsobjektPanel.vue";
@@ -54,7 +55,8 @@ function mountPanel(
   nutzungsobjekt: AbrechnungNutzungsobjektForm,
   suggestions: ProjektAdresseSuggestion[] = [],
   readonly = false,
-  nutzungsobjektSuggestions: NutzungsobjektSuggestion[] = []
+  nutzungsobjektSuggestions: NutzungsobjektSuggestion[] = [],
+  projektArt: ProjektRequestDTOProjektArtEnum = ProjektRequestDTOProjektArtEnum.FLAECHE
 ) {
   return shallowMount(AbrechnungNutzungsobjektPanel, {
     props: {
@@ -62,6 +64,7 @@ function mountPanel(
       idPrefix: "berechnung-nutzungsobjekt-0",
       label: "Adresse 1",
       nutzungsobjektSuggestions,
+      projektArt,
       readonly,
       removable: true,
       suggestions,
@@ -89,13 +92,17 @@ function aufhebenButton(wrapper: ReturnType<typeof mountPanel>) {
 
 describe("AbrechnungNutzungsobjektPanel.vue", () => {
   it("givenLabel_thenNameTheEntryWithIt", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt());
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE)
+    );
 
     expect(wrapper.text()).toContain("Adresse 1");
   });
 
   it("givenClickedRemove_thenAskTheParentToDropTheEntry", async () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt());
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE)
+    );
 
     await wrapper.find('[aria-label="Adresse 1 entfernen"]').trigger("click");
 
@@ -103,13 +110,18 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenProjektWithoutAdressen_thenOfferNothingToTakeOver", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt());
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE)
+    );
 
     expect(suggestionEntries(wrapper)).toHaveLength(0);
   });
 
   it("givenProjektAdressen_thenOfferThemWithTheNutzungTheyBring", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt(), [SUGGESTION]);
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE),
+      [SUGGESTION]
+    );
 
     const entries = suggestionEntries(wrapper);
     expect(entries).toHaveLength(1);
@@ -118,7 +130,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenTakenOverProjektAdresse_thenFillTheEntry", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     const wrapper = mountPanel(nutzungsobjekt, [SUGGESTION]);
 
     suggestionEntries(wrapper)[0]?.vm.$emit("click");
@@ -134,7 +148,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenTakenOverProjektAdresse_thenKeepBemerkungAndPositionen", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.bemerkung = "Zweite Mahnung";
     const positionen = nutzungsobjekt.positionen;
     const wrapper = mountPanel(nutzungsobjekt, [SUGGESTION]);
@@ -147,7 +163,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenTakenOverProjektAdresse_thenLockEveryFieldButTheUnerlaubteNutzungAndThePositionen", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     const wrapper = mountPanel(nutzungsobjekt, [SUGGESTION]);
 
     suggestionEntries(wrapper)[0]?.vm.$emit("click");
@@ -168,7 +186,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenTakenOverProjektAdresse_thenOfferNoTakeOverButARelease", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = { quelle: "PROJEKT" };
 
     const wrapper = mountPanel(nutzungsobjekt, [SUGGESTION], false, [
@@ -181,7 +201,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenReleasedProjektAdresse_thenEditTheAdresseAgain", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = { quelle: "PROJEKT" };
     nutzungsobjekt.adresse = "Marienplatz";
     const wrapper = mountPanel(nutzungsobjekt, [SUGGESTION]);
@@ -196,7 +218,7 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
 
   it("givenReadonly_thenOfferNeitherToRemoveTheEntryNorToTakeOverAnAdresse", () => {
     const wrapper = mountPanel(
-      createAbrechnungNutzungsobjekt(),
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE),
       [SUGGESTION],
       true
     );
@@ -208,7 +230,11 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenReadonly_thenPassItOnToThePositionen", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt(), [], true);
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE),
+      [],
+      true
+    );
 
     expect(
       wrapper.findComponent(AbrechnungPositionenTable).props("readonly")
@@ -216,7 +242,15 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenReadonly_thenPassItOnToTheMasten", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt(), [], true);
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      ),
+      [],
+      true,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
 
     expect(wrapper.findComponent(AbrechnungMastenTable).props("readonly")).toBe(
       true
@@ -224,18 +258,106 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenOnePositionAndNoMasten_thenKeepTheLastRow", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt());
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE)
+    );
 
     expect(
       wrapper.findComponent(AbrechnungPositionenTable).props("removable")
     ).toBe(false);
+  });
+
+  it("givenOneMastAndNoPosition_thenKeepTheLastRow", () => {
+    const nutzungsobjekt = {
+      ...createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      ),
+      masten: [
+        {
+          id: "123e4567-e89b-12d3-a456-426614174004",
+          beginn: "2026-01-01",
+          ende: "2026-01-31",
+        },
+      ],
+    };
+    const wrapper = mountPanel(
+      nutzungsobjekt,
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
     expect(
       wrapper.findComponent(AbrechnungMastenTable).props("removable")
     ).toBe(false);
   });
 
+  it("givenFlaeche_thenShowOnlyThePositionen", () => {
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE)
+    );
+
+    expect(wrapper.findComponent(AbrechnungPositionenTable).exists()).toBe(
+      true
+    );
+    expect(wrapper.findComponent(AbrechnungMastenTable).exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Masten");
+  });
+
+  it("givenUeberspannung_thenShowOnlyTheMasten", () => {
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      ),
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    expect(wrapper.findComponent(AbrechnungMastenTable).exists()).toBe(true);
+    expect(wrapper.findComponent(AbrechnungPositionenTable).exists()).toBe(
+      false
+    );
+    expect(wrapper.text()).not.toContain("Positionen");
+  });
+
+  it("givenStoredPositionenInAnUeberspannungProjekt_thenStillShowThem", () => {
+    const nutzungsobjekt = {
+      ...createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      ),
+      positionen: [
+        {
+          id: "123e4567-e89b-12d3-a456-426614174003",
+          beginn: "2026-01-05",
+          ende: "2026-01-25",
+          laenge: 12,
+          breite: 3,
+          flaeche: 36,
+        },
+      ],
+    };
+
+    const wrapper = mountPanel(
+      nutzungsobjekt,
+      [],
+      true,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    expect(
+      wrapper.findComponent(AbrechnungPositionenTable).props("modelValue")
+    ).toStrictEqual(nutzungsobjekt.positionen);
+    expect(wrapper.findComponent(AbrechnungMastenTable).exists()).toBe(true);
+  });
+
   it("givenOnePositionAndOneMast_thenAllowRemovingBoth", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.masten.push({
       id: "123e4567-e89b-12d3-a456-426614174004",
       beginn: "2026-01-01",
@@ -252,7 +374,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenNutzungsobjekt_thenOfferItsMasten", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.masten.push({
       id: "123e4567-e89b-12d3-a456-426614174004",
       beginn: "2026-01-01",
@@ -266,15 +390,20 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenProjektWithoutNutzungsobjekte_thenOfferNothingToTakeOver", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt());
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE)
+    );
 
     expect(nutzungsobjektEntries(wrapper)).toHaveLength(0);
   });
 
   it("givenNutzungsobjekteOfTheProjekt_thenOfferThemWithTheNutzungTheyBring", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt(), [], false, [
-      NUTZUNGSOBJEKT_SUGGESTION,
-    ]);
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE),
+      [],
+      false,
+      [NUTZUNGSOBJEKT_SUGGESTION]
+    );
 
     const entries = nutzungsobjektEntries(wrapper);
     expect(entries).toHaveLength(1);
@@ -283,25 +412,30 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenNutzungsobjektOfAVorgaengerProjekt_thenNameTheProjektInItsTitle", () => {
-    const wrapper = mountPanel(createAbrechnungNutzungsobjekt(), [], false, [
-      {
-        id: NUTZUNGSOBJEKT_ID,
-        art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
-        adresse: "Sendlinger Straße",
-        hausnummerVon: "1",
-        hausnummerBis: "",
-        flurstueck: "",
-        gemarkung: "",
-        nutzungen: [ProjektAdresseRequestDTONutzungenEnum.CONTAINER],
-        nutzungSonstiges: "",
-        unerlaubteNutzungVon: "",
-        unerlaubteNutzungBis: "",
-        tageUnerlaubteNutzung: null,
-        bemerkung: "",
-        aufschlag50prozent: false,
-        vorgaengerProjektnummer: "2026-0001",
-      },
-    ]);
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(ProjektRequestDTOProjektArtEnum.FLAECHE),
+      [],
+      false,
+      [
+        {
+          id: NUTZUNGSOBJEKT_ID,
+          art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+          adresse: "Sendlinger Straße",
+          hausnummerVon: "1",
+          hausnummerBis: "",
+          flurstueck: "",
+          gemarkung: "",
+          nutzungen: [ProjektAdresseRequestDTONutzungenEnum.CONTAINER],
+          nutzungSonstiges: "",
+          unerlaubteNutzungVon: "",
+          unerlaubteNutzungBis: "",
+          tageUnerlaubteNutzung: null,
+          bemerkung: "",
+          aufschlag50prozent: false,
+          vorgaengerProjektnummer: "2026-0001",
+        },
+      ]
+    );
 
     expect(nutzungsobjektEntries(wrapper)[0]?.props("title")).toBe(
       "Projekt 2026-0001, Sendlinger Straße 1"
@@ -309,7 +443,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenNutzungsobjektTakenOverFromAVorgaengerProjekt_thenSayThatItsFlaechenKeepTheirAge", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = {
       quelle: "NUTZUNGSOBJEKT",
       nutzungsobjektId: NUTZUNGSOBJEKT_ID,
@@ -319,12 +455,72 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
     const wrapper = mountPanel(nutzungsobjekt);
 
     expect(wrapper.findComponent({ name: "v-alert" }).props("text")).toBe(
-      "Das Nutzungsobjekt stammt aus dem Vorgängerprojekt 2026-0001. Die Berechnung zählt das Alter seiner Flächen weiter. Seine Daten lassen sich hier nicht ändern, nur die Positionen und Masten gehören zu dieser Abrechnung."
+      "Das Nutzungsobjekt stammt aus dem Vorgängerprojekt 2026-0001. Die Berechnung zählt das Alter seiner Flächen weiter. Seine Daten lassen sich hier nicht ändern, nur die Positionen gehören zu dieser Abrechnung."
+    );
+  });
+
+  it("givenNutzungsobjektOfAVorgaengerTakenOverInAnUeberspannungProjekt_thenNameOnlyTheMasten", () => {
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+    nutzungsobjekt.uebernahme = {
+      quelle: "NUTZUNGSOBJEKT",
+      nutzungsobjektId: NUTZUNGSOBJEKT_ID,
+      vorgaengerProjektnummer: "2026-0001",
+    };
+
+    const wrapper = mountPanel(
+      nutzungsobjekt,
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    expect(wrapper.findComponent({ name: "v-alert" }).props("text")).toBe(
+      "Das Nutzungsobjekt stammt aus dem Vorgängerprojekt 2026-0001. Seine Daten lassen sich hier nicht ändern, nur die Masten gehören zu dieser Abrechnung."
+    );
+  });
+
+  it("givenProjektAdresseTakenOverInAFlaecheProjekt_thenNameOnlyThePositionen", () => {
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
+    nutzungsobjekt.uebernahme = { quelle: "PROJEKT" };
+
+    const wrapper = mountPanel(nutzungsobjekt);
+
+    expect(wrapper.findComponent({ name: "v-alert" }).props("text")).toBe(
+      "Die Daten stammen aus dem Projekt und lassen sich hier nicht ändern, nur die unerlaubte Nutzung und die Positionen gehören zu dieser Abrechnung."
+    );
+  });
+
+  it("givenNutzungsobjektOfAnotherAbrechnungTakenOverInAnUeberspannungProjekt_thenNameOnlyTheMasten", () => {
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+    nutzungsobjekt.uebernahme = {
+      quelle: "NUTZUNGSOBJEKT",
+      nutzungsobjektId: NUTZUNGSOBJEKT_ID,
+    };
+
+    const wrapper = mountPanel(
+      nutzungsobjekt,
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    expect(wrapper.findComponent({ name: "v-alert" }).props("text")).toBe(
+      "Das Nutzungsobjekt gehört auch zu anderen Abrechnungen. Seine Daten lassen sich hier nicht ändern, nur die Masten gehören zu dieser Abrechnung."
     );
   });
 
   it("givenTakenOverNutzungsobjekt_thenFillTheEntryAndNameTheBilledOne", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     const wrapper = mountPanel(nutzungsobjekt, [], false, [
       NUTZUNGSOBJEKT_SUGGESTION,
     ]);
@@ -342,7 +538,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenTakenOverNutzungsobjekt_thenKeepThePositionen", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     const positionen = nutzungsobjekt.positionen;
     const wrapper = mountPanel(nutzungsobjekt, [], false, [
       NUTZUNGSOBJEKT_SUGGESTION,
@@ -355,7 +553,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenReleasedNutzungsobjekt_thenEnterANewOneAgain", async () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = {
       quelle: "NUTZUNGSOBJEKT",
       nutzungsobjektId: NUTZUNGSOBJEKT_ID,
@@ -377,7 +577,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenChosenNutzungsobjekt_thenLockEveryFieldButThePositionen", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = {
       quelle: "NUTZUNGSOBJEKT",
       nutzungsobjektId: NUTZUNGSOBJEKT_ID,
@@ -402,7 +604,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenChosenNutzungsobjekt_thenOfferNoTakeOverButARelease", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = {
       quelle: "NUTZUNGSOBJEKT",
       nutzungsobjektId: NUTZUNGSOBJEKT_ID,
@@ -418,7 +622,9 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
   });
 
   it("givenReadonly_thenOfferNeitherTheTakeOverNorTheRelease", () => {
-    const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+    const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+      ProjektRequestDTOProjektArtEnum.FLAECHE
+    );
     nutzungsobjekt.uebernahme = {
       quelle: "NUTZUNGSOBJEKT",
       nutzungsobjektId: NUTZUNGSOBJEKT_ID,

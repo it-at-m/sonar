@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import { createAbrechnungNutzungsobjekt } from "@/util/abrechnung/abrechnungNutzungsobjektForm";
 import {
@@ -128,7 +129,9 @@ describe("nutzungsobjektSuggestion.ts", () => {
 
   describe("applyNutzungsobjektSuggestion", () => {
     it("givenSuggestion_thenFillEveryFieldOfTheNutzungsobjekt", () => {
-      const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+      const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
 
       applyNutzungsobjektSuggestion(
         nutzungsobjekt,
@@ -154,7 +157,9 @@ describe("nutzungsobjektSuggestion.ts", () => {
     });
 
     it("givenSuggestion_thenRememberWhichNutzungsobjektIsBilled", () => {
-      const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+      const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
 
       applyNutzungsobjektSuggestion(nutzungsobjekt, suggestion());
 
@@ -165,7 +170,9 @@ describe("nutzungsobjektSuggestion.ts", () => {
     });
 
     it("givenSuggestionOfAVorgaengerProjekt_thenNameTheProjektInTheUebernahmeOnly", () => {
-      const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+      const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
 
       applyNutzungsobjektSuggestion(nutzungsobjekt, {
         id: NUTZUNGSOBJEKT_ID,
@@ -194,7 +201,9 @@ describe("nutzungsobjektSuggestion.ts", () => {
     });
 
     it("givenSuggestion_thenKeepTheEntryAndItsPositionen", () => {
-      const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+      const nutzungsobjekt = createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
       const entryId = nutzungsobjekt.id;
       const positionen = nutzungsobjekt.positionen;
 

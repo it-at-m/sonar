@@ -220,6 +220,30 @@ class ProjektServiceTest {
     }
 
     @Nested
+    class GetProjektArt {
+        @Test
+        void givenKnownId_thenReturnItsProjektArt() {
+            final UUID projektId = UUID.randomUUID();
+            final ProjektEntity projektEntity = new ProjektEntity();
+            projektEntity.setId(projektId);
+            projektEntity.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            when(projektRepository.findById(projektId)).thenReturn(Optional.of(projektEntity));
+
+            assertThat(unitUnderTest.getProjektArt(projektId)).isEqualTo(ProjektArt.UEBERSPANNUNG);
+        }
+
+        @Test
+        void givenUnknownId_thenThrowNotFound() {
+            final UUID projektId = UUID.randomUUID();
+            when(projektRepository.findById(projektId)).thenReturn(Optional.empty());
+
+            assertThatExceptionOfType(NotFoundException.class)
+                    .isThrownBy(() -> unitUnderTest.getProjektArt(projektId))
+                    .withMessageContaining(projektId.toString());
+        }
+    }
+
+    @Nested
     class CreateProjekt {
         @Test
         void givenStadtbezirkOutsideTheStadtbezirkeOfTheUser_thenThrowForbiddenWithoutSaving() {

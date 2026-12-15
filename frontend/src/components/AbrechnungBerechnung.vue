@@ -94,6 +94,7 @@
         :id-prefix="tab.idPrefix"
         :label="tab.label"
         :nutzungsobjekt-suggestions="tab.nutzungsobjektSuggestions"
+        :projekt-art="projektArt"
         :readonly="readonly"
         :removable="nutzungsobjektTabs.length > 1"
         :suggestions="suggestions"
@@ -104,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { AbrechnungForm } from "@/types/abrechnung/AbrechnungForm";
 import type { NutzungsobjektSuggestion } from "@/types/abrechnung/NutzungsobjektSuggestion";
 import type { ProjektAdresseSuggestion } from "@/types/projekt/ProjektAdresseSuggestion";
@@ -134,11 +136,13 @@ const abrechnung = defineModel<AbrechnungForm>({ required: true });
 const {
   invalidNutzungsobjekte,
   nutzungsobjektSuggestions = [],
+  projektArt,
   readonly = false,
   zeitraumVonVorgegeben = false,
 } = defineProps<{
   suggestions: ProjektAdresseSuggestion[];
   invalidNutzungsobjekte: number[];
+  projektArt: ProjektRequestDTOProjektArtEnum;
   nutzungsobjektSuggestions?: NutzungsobjektSuggestion[];
   readonly?: boolean;
   zeitraumVonVorgegeben?: boolean;
@@ -195,7 +199,7 @@ function setZeitraumVon(zeitraumVon: string | null | undefined): void {
 }
 
 function addNutzungsobjekt(): void {
-  const nutzungsobjekt = createAbrechnungNutzungsobjekt();
+  const nutzungsobjekt = createAbrechnungNutzungsobjekt(projektArt);
   abrechnung.value.nutzungsobjekte.push(nutzungsobjekt);
   activeNutzungsobjekt.value = nutzungsobjekt.id;
 }

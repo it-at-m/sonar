@@ -6,7 +6,10 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
-import { AbrechnungRequestDTOAbrechnungsArtEnum } from "@/api/generated/sonar-backend";
+import {
+  AbrechnungRequestDTOAbrechnungsArtEnum,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import BerechnungDurchfuehrenButton from "@/components/berechnung/BerechnungDurchfuehrenButton.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
 import vuetify from "@/plugins/vuetify";
@@ -388,7 +391,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenAnActivator_thenCalculateFromItInsteadOfTheIconButton", async () => {
     const fetchSpy = stubFetch();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -423,7 +427,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
           answerPreview = resolve;
         }),
     });
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -460,7 +465,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenAnUnsavedAbrechnung_thenPostItForThePreview", async () => {
     const fetchSpy = stubFetch();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -500,7 +506,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenAnUnsavedAbrechnung_thenShowItsOwnDataAsKontrolldaten", async () => {
     const fetchSpy = stubFetch();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -535,7 +542,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenAFormChangedAfterThePreview_thenKeepTheKontrolldatenOfThePreview", async () => {
     stubFetch();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -573,7 +581,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
           answerPreview = resolve;
         }),
     });
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -607,7 +616,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
 
   it("givenACalculationAfterAChange_thenPostAndShowTheChangedAbrechnung", async () => {
     const fetchSpy = stubFetch();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -644,7 +654,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
       "fetch",
       vi.fn().mockResolvedValue(new Response("", { status: 400 }))
     );
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -674,7 +685,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
       "fetch",
       vi.fn().mockResolvedValue(new Response("", { status: 404 }))
     );
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -703,7 +715,8 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
       "fetch",
       vi.fn().mockResolvedValue(new Response("", { status: 403 }))
     );
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = GESCHAEFTSPARTNER_ID;
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";

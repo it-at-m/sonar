@@ -184,6 +184,8 @@ public class AbrechnungController {
      * Create a new Abrechnung for a Projekt.
      * Creates the Abrechnung in one call. The end of a Zeitraum must not be before its beginn.
      * An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+     * In a Projekt of the ProjektArt FLAECHE, a Nutzungsobjekt carries only Positionen. In a Projekt
+     * of the ProjektArt UEBERSPANNUNG, it carries only Masten.
      * The first Abrechnung of a Projekt with a Vorgaenger has to start on the day that
      * GET /projekt/{projektId}/abrechnung/anschluss names.
      *
@@ -195,7 +197,8 @@ public class AbrechnungController {
     @ResponseStatus(HttpStatus.CREATED)
     @ApiResponse(
             responseCode = "400",
-            description = "the details of the Abrechnung are invalid, or it does not start the day after the Vorgaenger stops",
+            description = "the details of the Abrechnung are invalid, its Positionen or Masten do not fit the ProjektArt, "
+                    + "or it does not start the day after the Vorgaenger stops",
             content = @Content
     )
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
@@ -211,6 +214,8 @@ public class AbrechnungController {
      * Create the next version of an Abrechnung.
      * The given Abrechnung stays as it is and the details of the request become a version of its own.
      * They may differ from the ones of the Vorgaenger in every field.
+     * As for a new Abrechnung, the ProjektArt decides whether a Nutzungsobjekt carries Positionen or
+     * Masten.
      * Only the latest version can be carried forward, so an Abrechnung that already has a newer
      * version is refused.
      *
@@ -221,7 +226,10 @@ public class AbrechnungController {
      */
     @PostMapping("/{abrechnungId}/version")
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "400", description = "the details of the new version are invalid", content = @Content)
+    @ApiResponse(
+            responseCode = "400", description = "the details of the new version are invalid, or its Positionen or Masten do not fit the ProjektArt",
+            content = @Content
+    )
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
     @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt has no Abrechnung with that UUID", content = @Content)
     @ApiResponse(responseCode = "409", description = "the Abrechnung already has a newer version", content = @Content)

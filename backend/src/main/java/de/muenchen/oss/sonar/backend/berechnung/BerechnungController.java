@@ -62,6 +62,8 @@ public class BerechnungController {
      * beginning after it is left out.
      * A Nutzungsobjekt sent with the UUID of a stored one keeps its stored details, as it does when
      * saving. Only its Positionen and Masten come from the request.
+     * As when saving, a Nutzungsobjekt carries only Positionen in a Projekt of the ProjektArt FLAECHE
+     * and only Masten in a Projekt of the ProjektArt UEBERSPANNUNG.
      * The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
      * Together with this Abrechnung they decide the Flächengrößenstufe, the Wochen and the
      * Abrechnungszeitraum. Only this Abrechnung is charged. The Nachfolger of the Projekt do not take
@@ -73,7 +75,10 @@ public class BerechnungController {
      */
     @PostMapping("/berechnung/preview")
     @ResponseStatus(HttpStatus.OK)
-    @ApiResponse(responseCode = "400", description = "the details of the Abrechnung are invalid", content = @Content)
+    @ApiResponse(
+            responseCode = "400", description = "the details of the Abrechnung are invalid, or its Positionen or Masten do not fit the ProjektArt",
+            content = @Content
+    )
     @ApiResponse(responseCode = "403", description = "the Projekt lies outside the Stadtbezirke of the user", content = @Content)
     @ApiResponse(responseCode = "404", description = "the Projekt does not exist, or it has no Nutzungsobjekt with one of the given UUIDs", content = @Content)
     public BerechnungResponseDTO previewBerechnungOfUnsavedAbrechnung(@PathVariable("projektId") final UUID projektId,

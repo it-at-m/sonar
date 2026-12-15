@@ -1,6 +1,7 @@
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { AbrechnungForm } from "@/types/abrechnung/AbrechnungForm";
 
-import { ref, watch } from "vue";
+import { readonly, ref, watch } from "vue";
 
 import {
   createAbrechnungNutzungsobjekt,
@@ -17,8 +18,10 @@ export function useAbrechnungForm() {
     zeitraumVon: "",
     zeitraumBis: "",
     abrechnungsArt: null,
-    nutzungsobjekte: [createAbrechnungNutzungsobjekt()],
+    nutzungsobjekte: [],
   });
+
+  const projektArt = ref<ProjektRequestDTOProjektArtEnum>();
 
   const uebernommeneAbrechnung = ref<string | null>(null);
 
@@ -37,6 +40,15 @@ export function useAbrechnungForm() {
   function uebernehmen(form: AbrechnungForm): void {
     abrechnung.value = form;
     uebernommeneAbrechnung.value = JSON.stringify(form);
+  }
+
+  function startWithProjektArt(art: ProjektRequestDTOProjektArtEnum): void {
+    projektArt.value = art;
+    if (abrechnung.value.nutzungsobjekte.length === 0) {
+      abrechnung.value.nutzungsobjekte.push(
+        createAbrechnungNutzungsobjekt(art)
+      );
+    }
   }
 
   function zeitraumVonVorgeben(zeitraumVon: string): void {
@@ -78,12 +90,20 @@ export function useAbrechnungForm() {
     if (form.nutzungsobjekte.length > 1) {
       return true;
     }
-    return form.nutzungsobjekte.some(isAbrechnungNutzungsobjektDirty);
+    const art = projektArt.value;
+    return (
+      art !== undefined &&
+      form.nutzungsobjekte.some((nutzungsobjekt) =>
+        isAbrechnungNutzungsobjektDirty(nutzungsobjekt, art)
+      )
+    );
   }
 
   return {
     abrechnung,
     isDirty,
+    projektArt: readonly(projektArt),
+    startWithProjektArt,
     uebernehmen,
     zeitraumVonVorgeben,
     zeitraumVonVorgegeben,

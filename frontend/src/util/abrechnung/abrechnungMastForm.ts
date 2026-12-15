@@ -7,3 +7,7 @@ export function createAbrechnungMast(): AbrechnungMastForm {
     ende: "",
   };
 }
+
+export function isAbrechnungMastDirty(mast: AbrechnungMastForm): boolean {
+  return mast.beginn !== "" || mast.ende !== "";
+}

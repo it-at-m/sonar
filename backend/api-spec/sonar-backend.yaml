@@ -470,6 +470,8 @@ paths:
         Create a new Abrechnung for a Projekt.
          Creates the Abrechnung in one call. The end of a Zeitraum must not be before its beginn.
          An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
+         In a Projekt of the ProjektArt FLAECHE, a Nutzungsobjekt carries only Positionen. In a Projekt
+         of the ProjektArt UEBERSPANNUNG, it carries only Masten.
          The first Abrechnung of a Projekt with a Vorgaenger has to start on the day that
          GET /projekt/{projektId}/abrechnung/anschluss names.
       operationId: saveAbrechnung
@@ -490,8 +492,9 @@ paths:
         required: true
       responses:
         "400":
-          description: "the details of the Abrechnung are invalid, or it does not\
-            \ start the day after the Vorgaenger stops"
+          description: "the details of the Abrechnung are invalid, its Positionen\
+            \ or Masten do not fit the ProjektArt, or it does not start the day after\
+            \ the Vorgaenger stops"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
@@ -558,6 +561,8 @@ paths:
         Create the next version of an Abrechnung.
          The given Abrechnung stays as it is and the details of the request become a version of its own.
          They may differ from the ones of the Vorgaenger in every field.
+         As for a new Abrechnung, the ProjektArt decides whether a Nutzungsobjekt carries Positionen or
+         Masten.
          Only the latest version can be carried forward, so an Abrechnung that already has a newer
          version is refused.
       operationId: saveAbrechnungVersion
@@ -585,7 +590,8 @@ paths:
         required: true
       responses:
         "400":
-          description: the details of the new version are invalid
+          description: "the details of the new version are invalid, or its Positionen\
+            \ or Masten do not fit the ProjektArt"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":
@@ -657,6 +663,8 @@ paths:
          beginning after it is left out.
          A Nutzungsobjekt sent with the UUID of a stored one keeps its stored details, as it does when
          saving. Only its Positionen and Masten come from the request.
+         As when saving, a Nutzungsobjekt carries only Positionen in a Projekt of the ProjektArt FLAECHE
+         and only Masten in a Projekt of the ProjektArt UEBERSPANNUNG.
          The newest versions of the Abrechnungen of the Vorgaenger of the Projekt take part as well.
          Together with this Abrechnung they decide the Flächengrößenstufe, the Wochen and the
          Abrechnungszeitraum. Only this Abrechnung is charged. The Nachfolger of the Projekt do not take
@@ -679,7 +687,8 @@ paths:
         required: true
       responses:
         "400":
-          description: the details of the Abrechnung are invalid
+          description: "the details of the Abrechnung are invalid, or its Positionen\
+            \ or Masten do not fit the ProjektArt"
         "403":
           description: the Projekt lies outside the Stadtbezirke of the user
         "404":

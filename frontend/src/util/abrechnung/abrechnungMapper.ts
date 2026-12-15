@@ -14,10 +14,7 @@ import type { AbrechnungNutzungsobjektForm } from "@/types/abrechnung/Abrechnung
 import type { AbrechnungPositionForm } from "@/types/abrechnung/AbrechnungPositionForm";
 
 import { ProjektAdresseRequestDTOArtEnum } from "@/api/generated/sonar-backend";
-import {
-  createAbrechnungNutzungsobjekt,
-  uebernommenesNutzungsobjektId,
-} from "@/util/abrechnung/abrechnungNutzungsobjektForm";
+import { uebernommenesNutzungsobjektId } from "@/util/abrechnung/abrechnungNutzungsobjektForm";
 import { toAdresseRequestFields } from "@/util/common/adresseMapper";
 import { toUnerlaubteNutzungRequestFields } from "@/util/common/unerlaubteNutzungMapper";
 import { toIsoDateString } from "@/util/formatter";
@@ -65,9 +62,6 @@ function toNutzungsobjektRequestDTO(
 export function toAbrechnungForm(
   abrechnung: AbrechnungResponseDTO
 ): AbrechnungForm {
-  const nutzungsobjekte = (abrechnung.nutzungsobjekte ?? []).map(
-    toNutzungsobjektForm
-  );
   return {
     geschaeftspartnerId: abrechnung.geschaeftspartnerId ?? "",
     zustellungsbevollmaechtigterGenutzt:
@@ -79,10 +73,9 @@ export function toAbrechnungForm(
     zeitraumVon: toIsoDateString(abrechnung.zeitraumVon),
     zeitraumBis: toIsoDateString(abrechnung.zeitraumBis),
     abrechnungsArt: abrechnung.abrechnungsArt ?? null,
-    nutzungsobjekte:
-      nutzungsobjekte.length > 0
-        ? nutzungsobjekte
-        : [createAbrechnungNutzungsobjekt()],
+    nutzungsobjekte: (abrechnung.nutzungsobjekte ?? []).map(
+      toNutzungsobjektForm
+    ),
   };
 }
 
