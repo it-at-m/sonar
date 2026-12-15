@@ -88,6 +88,7 @@
         :disabled="uebernommen"
         :id-prefix="idPrefix"
         :model-value="nutzungsobjekt"
+        :projekt-art="projektArt"
       >
         <template #after-nutzung>
           <v-checkbox

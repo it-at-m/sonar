@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @ZeitraumOrdered(von = "abrechnungBeginn", bis = "abrechnungEnde", message = "Das Ende der Abrechnung darf nicht vor deren Beginn liegen.")
+@ProjektArtNutzungValid
 public record ProjektRequestDTO(
         @NotNull @Size(min = 1, max = 20) String projektnummer,
         @NotNull ProjektArt projektArt,

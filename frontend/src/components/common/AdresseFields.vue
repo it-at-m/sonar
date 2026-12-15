@@ -103,7 +103,7 @@
         :items="NUTZUNG_OPTIONS"
         label="Nutzung"
         multiple
-        @update:model-value="clearSonstigesOfUnselectedNutzung(adresse)"
+        @update:model-value="updateNutzungen"
       />
     </v-col>
 
@@ -133,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { Adresse } from "@/types/common/Adresse";
 
 import { computed, useSlots } from "vue";
@@ -145,15 +146,25 @@ import {
   clearFieldsOfUnselectedArt,
   clearSonstigesOfUnselectedNutzung,
 } from "@/util/common/adresseForm";
+import { preselectedNutzungen } from "@/util/common/nutzungForm";
 import { NUTZUNG_OPTIONS } from "@/util/common/nutzungOptions";
 import { requiredRule } from "@/util/validationRules";
 
 const adresse = defineModel<Adresse>({ required: true });
 
-const { disabled = false } = defineProps<{
+const { disabled = false, projektArt } = defineProps<{
   idPrefix: string;
+  projektArt: ProjektRequestDTOProjektArtEnum;
   disabled?: boolean;
 }>();
+
+// The clear button also empties a disabled item that is selected.
+function updateNutzungen(): void {
+  if (adresse.value.nutzungen.length === 0) {
+    adresse.value.nutzungen = preselectedNutzungen(projektArt);
+  }
+  clearSonstigesOfUnselectedNutzung(adresse.value);
+}
 
 const isAdresse = computed(
   () => adresse.value.art === ProjektAdresseRequestDTOArtEnum.ADRESSE

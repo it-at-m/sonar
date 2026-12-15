@@ -354,6 +354,22 @@ describe("AbrechnungNutzungsobjektPanel.vue", () => {
     expect(wrapper.findComponent(AbrechnungMastenTable).exists()).toBe(true);
   });
 
+  it("givenProjektArt_thenPassItOnToTheAdresseFields", () => {
+    const wrapper = mountPanel(
+      createAbrechnungNutzungsobjekt(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      ),
+      [],
+      false,
+      [],
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+
+    expect(wrapper.findComponent(AdresseFields).props("projektArt")).toBe(
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+  });
+
   it("givenOnePositionAndOneMast_thenAllowRemovingBoth", () => {
     const nutzungsobjekt = createAbrechnungNutzungsobjekt(
       ProjektRequestDTOProjektArtEnum.FLAECHE

@@ -32,6 +32,8 @@ export const NUTZUNG_OPTIONS = [
   {
     title: "Überspannung",
     value: ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+    // Only the Projektart decides whether an Adresse carries "Überspannung".
+    props: { disabled: true },
   },
   {
     title: "Hebebühnen",

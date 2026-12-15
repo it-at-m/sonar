@@ -59,6 +59,7 @@
       :id-prefix="`adresse-${index}`"
       :model-value="adresse"
       :position="index + 1"
+      :projekt-art="projektArt"
       :removable="vorlage === undefined && projekt.adressen.length > 1"
       @remove="removeAdresse(index)"
     />

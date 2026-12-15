@@ -9,6 +9,7 @@ import {
   ProjektRequestDTOProjektArtEnum,
   ProjektRequestDTOStadtbezirkEnum,
 } from "@/api/generated/sonar-backend";
+import AdresseFields from "@/components/common/AdresseFields.vue";
 import SonarDateField from "@/components/common/SonarDateField.vue";
 import ProjektForm from "@/components/projekt/ProjektForm.vue";
 import vuetify from "@/plugins/vuetify";
@@ -107,7 +108,7 @@ describe("ProjektForm.vue", () => {
           abrechnungEnde: "",
           adressen: [
             {
-              ...createProjektAdresse(),
+              ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
               art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
               adresse: "FINKENBOGEN",
               hausnummerVon: "27",
@@ -145,12 +146,12 @@ describe("ProjektForm.vue", () => {
           abrechnungEnde: "",
           adressen: [
             {
-              ...createProjektAdresse(),
+              ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
               adresse: "FINKENBOGEN",
               hausnummerVon: "27",
             },
             {
-              ...createProjektAdresse(),
+              ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
               adresse: "AHORNWINKEL",
               hausnummerVon: "12",
             },
@@ -185,5 +186,20 @@ describe("ProjektForm.vue", () => {
     expect(
       wrapper.findComponent({ name: "VAutocomplete" }).props("items")
     ).toEqual([sendling]);
+  });
+
+  it("givenProjektArt_thenPassItOnToTheAdresseFields", () => {
+    const wrapper = mount(ProjektForm, {
+      props: {
+        projektArt: ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG,
+        saving: false,
+        stadtbezirkOptions: [],
+      },
+      global: { plugins: [vuetify] },
+    });
+
+    expect(wrapper.findComponent(AdresseFields).props("projektArt")).toBe(
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
   });
 });

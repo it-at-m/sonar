@@ -3,6 +3,7 @@ import { nextTick } from "vue";
 
 import {
   AbrechnungRequestDTOAbrechnungsArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
   ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
@@ -47,6 +48,9 @@ describe("abrechnungForm.ts", () => {
       startWithProjektArt(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG);
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+      expect(nutzungsobjekt.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
       expect(nutzungsobjekt.positionen).toEqual([]);
       expect(nutzungsobjekt.masten).toHaveLength(2);
     });

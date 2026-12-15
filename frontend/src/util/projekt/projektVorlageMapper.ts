@@ -1,4 +1,5 @@
 import type {
+  ProjektRequestDTOProjektArtEnum,
   ProjektVorlageAdresseResponseDTO,
   ProjektVorlageResponseDTO,
 } from "@/api/generated/sonar-backend";
@@ -16,22 +17,26 @@ export function toProjektForm(
   if (projektArt === undefined) {
     return undefined;
   }
-  const adressen = (vorlage.adressen ?? []).map(toProjektAdresseForm);
+  const adressen = (vorlage.adressen ?? []).map((adresse) =>
+    toProjektAdresseForm(adresse, projektArt)
+  );
   return {
     projektArt,
     projektnummer: vorlage.projektnummer ?? "",
     stadtbezirk: vorlage.stadtbezirk ?? null,
     abrechnungBeginn: toIsoDateString(vorlage.abrechnungBeginn),
     abrechnungEnde: toIsoDateString(vorlage.abrechnungEnde),
-    adressen: adressen.length > 0 ? adressen : [createProjektAdresse()],
+    adressen:
+      adressen.length > 0 ? adressen : [createProjektAdresse(projektArt)],
   };
 }
 
 function toProjektAdresseForm(
-  adresse: ProjektVorlageAdresseResponseDTO
+  adresse: ProjektVorlageAdresseResponseDTO,
+  projektArt: ProjektRequestDTOProjektArtEnum
 ): ProjektAdresseForm {
   return {
-    ...createProjektAdresse(),
+    ...createProjektAdresse(projektArt),
     art: adresse.art ?? ProjektAdresseRequestDTOArtEnum.ADRESSE,
     adresse: adresse.adresse ?? "",
     hausnummerVon: adresse.hausnummerVon ?? "",

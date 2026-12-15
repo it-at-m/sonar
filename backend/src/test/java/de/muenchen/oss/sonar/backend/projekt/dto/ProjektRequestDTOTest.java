@@ -72,6 +72,66 @@ class ProjektRequestDTOTest {
     }
 
     @Nested
+    class NutzungUeberspannung {
+        @Test
+        void givenUeberspannungProjektWithUeberspannungAmongOtherNutzungen_thenNoViolation() {
+            final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN, Nutzung.UEBERSPANNUNG, Nutzung.KRAENE), null,
+                    null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0001", ProjektArt.UEBERSPANNUNG, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(adresseDTO));
+
+            assertThat(validator.validate(requestDTO)).isEmpty();
+        }
+
+        @Test
+        void givenUeberspannungProjektWithoutUeberspannung_thenViolationOnTheNutzungen() {
+            final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null, null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0001", ProjektArt.UEBERSPANNUNG, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(adresseDTO));
+
+            final Set<ConstraintViolation<ProjektRequestDTO>> violations = validator.validate(requestDTO);
+
+            assertThat(violations).singleElement().satisfies(violation -> {
+                assertThat(violation.getPropertyPath().toString()).isEqualTo("adressen[0].nutzungen");
+                assertThat(violation.getMessage())
+                        .isEqualTo("In einem Projekt der Art Überspannung ist zu jeder Adresse die Nutzung Überspannung anzugeben.");
+            });
+        }
+
+        @Test
+        void givenUeberspannungProjektWithUeberspannungOnlyAtTheFirstAdresse_thenViolationOnlyOnTheSecond() {
+            final ProjektAdresseRequestDTO marienplatz = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.UEBERSPANNUNG), null, null, null, null, 0, false);
+            final ProjektAdresseRequestDTO sendlingerStrasse = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, List.of(Nutzung.CONTAINER), null, null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0001", ProjektArt.UEBERSPANNUNG, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(marienplatz, sendlingerStrasse));
+
+            assertThat(validator.validate(requestDTO))
+                    .extracting(violation -> violation.getPropertyPath().toString())
+                    .containsExactly("adressen[1].nutzungen");
+        }
+
+        @Test
+        void givenFlaecheProjektWithUeberspannung_thenViolationOnTheNutzungen() {
+            final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN, Nutzung.UEBERSPANNUNG), null,
+                    null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(adresseDTO));
+
+            final Set<ConstraintViolation<ProjektRequestDTO>> violations = validator.validate(requestDTO);
+
+            assertThat(violations).singleElement().satisfies(violation -> {
+                assertThat(violation.getPropertyPath().toString()).isEqualTo("adressen[0].nutzungen");
+                assertThat(violation.getMessage()).isEqualTo("In einem Projekt der Art Fläche ist die Nutzung Überspannung nicht zulässig.");
+            });
+        }
+    }
+
+    @Nested
     class Abrechnungszeitraum {
         @Test
         void givenEndeAfterBeginn_thenNoViolation() {

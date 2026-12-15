@@ -15,7 +15,10 @@ import { toProjektRequestDTO } from "@/util/projekt/projektMapper";
 function adresseWith(
   overrides: Partial<ProjektAdresseForm>
 ): ProjektAdresseForm {
-  return { ...createProjektAdresse(), ...overrides };
+  return {
+    ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
+    ...overrides,
+  };
 }
 
 function projektWith(overrides: Partial<ProjektForm>): ProjektForm {
@@ -93,7 +96,7 @@ describe("projektMapper.ts", () => {
       );
     });
 
-    it("givenUeberspannung_thenSendTheProjektArt", () => {
+    it("givenUeberspannung_thenSendTheProjektArtAndTheNutzung", () => {
       const projekt: ProjektForm = {
         projektArt: ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG,
         projektnummer: "2026-0002",
@@ -102,7 +105,9 @@ describe("projektMapper.ts", () => {
         abrechnungEnde: "2026-03-31",
         adressen: [
           {
-            ...createProjektAdresse(),
+            ...createProjektAdresse(
+              ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+            ),
             adresse: "Marienplatz",
             hausnummerVon: "8",
           },
@@ -114,6 +119,9 @@ describe("projektMapper.ts", () => {
       expect(dto.projektArt).toBe(
         ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
       );
+      expect(itemAt(dto.adressen).nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
     });
 
     it("givenNoStadtbezirk_thenThrow", () => {

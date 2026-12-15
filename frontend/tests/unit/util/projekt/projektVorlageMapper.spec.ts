@@ -133,6 +133,18 @@ describe("projektVorlageMapper.ts", () => {
       ]);
     });
 
+    it("givenUeberspannungWithoutAdressen_thenPreselectUeberspannungInTheOfferedAdresse", () => {
+      const form = toProjektForm({
+        projektArt: ProjektVorlageResponseDTOProjektArtEnum.UEBERSPANNUNG,
+        projektnummer: "2608512MMB0300",
+        adressen: [],
+      });
+
+      expect(form?.adressen[0]?.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
+    });
+
     it("givenNoProjektArt_thenReturnUndefined", () => {
       const form = toProjektForm({ projektnummer: "2508427MMB0300" });
 

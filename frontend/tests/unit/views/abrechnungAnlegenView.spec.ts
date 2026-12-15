@@ -8,6 +8,7 @@ import { onBeforeRouteLeave } from "vue-router";
 
 import {
   AbrechnungRequestDTOAbrechnungsArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
   ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
@@ -490,7 +491,7 @@ describe("AbrechnungAnlegenView.vue", () => {
     expect(zeitraumVonField(wrapper).props("disabled")).toBe(false);
   });
 
-  it("givenUeberspannungProjekt_thenStartWithTwoMasten", async () => {
+  it("givenUeberspannungProjekt_thenStartWithTheNutzungAndTwoMasten", async () => {
     stubFetch({
       projekt: {
         projektnummer: "P-0002",
@@ -507,6 +508,9 @@ describe("AbrechnungAnlegenView.vue", () => {
       ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
     );
     const nutzungsobjekt = itemAt(tabs.props("modelValue").nutzungsobjekte);
+    expect(nutzungsobjekt.nutzungen).toEqual([
+      ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+    ]);
     expect(nutzungsobjekt.positionen).toEqual([]);
     expect(nutzungsobjekt.masten).toHaveLength(2);
   });

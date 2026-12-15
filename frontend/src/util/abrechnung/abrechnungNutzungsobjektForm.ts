@@ -13,6 +13,7 @@ import {
   isAbrechnungPositionDirty,
 } from "@/util/abrechnung/abrechnungPositionForm";
 import { isAdresseDirty } from "@/util/common/adresseForm";
+import { preselectedNutzungen } from "@/util/common/nutzungForm";
 import { hasUnerlaubteNutzung } from "@/util/common/unerlaubteNutzungForm";
 
 export function createAbrechnungNutzungsobjekt(
@@ -29,7 +30,7 @@ export function createAbrechnungNutzungsobjekt(
     hausnummerBis: "",
     flurstueck: "",
     gemarkung: "",
-    nutzungen: [],
+    nutzungen: preselectedNutzungen(projektArt),
     nutzungSonstiges: "",
     unerlaubteNutzungVon: "",
     unerlaubteNutzungBis: "",
@@ -50,7 +51,7 @@ export function isAbrechnungNutzungsobjektDirty(
   const untouched = createAbrechnungNutzungsobjekt(projektArt);
   return (
     nutzungsobjekt.uebernahme !== null ||
-    isAdresseDirty(nutzungsobjekt) ||
+    isAdresseDirty(nutzungsobjekt, projektArt) ||
     nutzungsobjekt.bemerkung !== "" ||
     nutzungsobjekt.aufschlag50prozent ||
     hasUnerlaubteNutzung(nutzungsobjekt) ||

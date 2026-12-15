@@ -18,6 +18,7 @@
       <adresse-fields
         :id-prefix="idPrefix"
         :model-value="adresse"
+        :projekt-art="projektArt"
       />
 
       <unerlaubte-nutzung-fields
@@ -56,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { ProjektAdresseForm } from "@/types/projekt/ProjektAdresseForm";
 
 import { mdiDelete } from "@mdi/js";
@@ -71,6 +73,7 @@ const adresse = defineModel<ProjektAdresseForm>({ required: true });
 const props = defineProps<{
   idPrefix: string;
   position: number;
+  projektArt: ProjektRequestDTOProjektArtEnum;
   removable: boolean;
 }>();
 

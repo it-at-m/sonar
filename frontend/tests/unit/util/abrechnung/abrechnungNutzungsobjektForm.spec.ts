@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ProjektAdresseRequestDTOArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
   ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import { createAbrechnungMast } from "@/util/abrechnung/abrechnungMastForm";
@@ -25,12 +26,15 @@ describe("abrechnungNutzungsobjektForm.ts", () => {
       expect(nutzungsobjekt.masten).toHaveLength(0);
     });
 
-    it("givenUeberspannung_thenStartWithTwoMastenAndNoPosition", () => {
+    it("givenUeberspannung_thenPreselectTheNutzungAndStartWithTwoMastenAndNoPosition", () => {
       const nutzungsobjekt = createAbrechnungNutzungsobjekt(
         ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
       );
 
       expect(nutzungsobjekt.art).toBe(ProjektAdresseRequestDTOArtEnum.ADRESSE);
+      expect(nutzungsobjekt.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
       expect(nutzungsobjekt.positionen).toHaveLength(0);
       expect(nutzungsobjekt.masten).toHaveLength(2);
     });

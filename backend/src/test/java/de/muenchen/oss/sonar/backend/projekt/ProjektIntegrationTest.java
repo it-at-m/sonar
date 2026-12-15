@@ -1481,6 +1481,57 @@ class ProjektIntegrationTest {
         }
 
         @Test
+        void givenProjektOfAnotherProjektArt_thenLeaveItOut() {
+            final ProjektAdresseEntity adresseUeberspannung = new ProjektAdresseEntity();
+            adresseUeberspannung.setAnzahlMahnungen(0);
+            adresseUeberspannung.setSondernutzungErlaubt(false);
+
+            final AdressdatenEmbeddable adressdatenUeberspannung = adresseUeberspannung.getAdressdaten();
+            adressdatenUeberspannung.setArt(Adressart.ADRESSE);
+            adressdatenUeberspannung.setAdresse("Marienplatz");
+            adressdatenUeberspannung.setHausnummerVon("8");
+            adresseUeberspannung.addNutzung(Nutzung.UEBERSPANNUNG);
+
+            final ProjektEntity ueberspannungProjekt = new ProjektEntity();
+            ueberspannungProjekt.setProjektnummer("2026-0003");
+            ueberspannungProjekt.setProjektArt(ProjektArt.UEBERSPANNUNG);
+            ueberspannungProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            ueberspannungProjekt.setAbrechnungBeginn(BEGINN);
+            ueberspannungProjekt.setAbrechnungEnde(ENDE);
+            ueberspannungProjekt.addAdresse(adresseUeberspannung);
+            projektRepository.save(ueberspannungProjekt);
+
+            final ProjektAdresseEntity adresseFlaeche = new ProjektAdresseEntity();
+            adresseFlaeche.setAnzahlMahnungen(0);
+            adresseFlaeche.setSondernutzungErlaubt(false);
+
+            final AdressdatenEmbeddable adressdatenFlaeche = adresseFlaeche.getAdressdaten();
+            adressdatenFlaeche.setArt(Adressart.ADRESSE);
+            adressdatenFlaeche.setAdresse("Marienplatz");
+            adressdatenFlaeche.setHausnummerVon("8");
+            adresseFlaeche.addNutzung(Nutzung.BAUZAUN);
+
+            final ProjektEntity flaecheProjekt = new ProjektEntity();
+            flaecheProjekt.setProjektnummer("2026-0002");
+            flaecheProjekt.setProjektArt(ProjektArt.FLAECHE);
+            flaecheProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            flaecheProjekt.setAbrechnungBeginn(BEGINN);
+            flaecheProjekt.setAbrechnungEnde(ENDE);
+            flaecheProjekt.addAdresse(adresseFlaeche);
+            projektRepository.save(flaecheProjekt);
+
+            restTestClient.get()
+                    .uri("/projekt/{projektId}/vorgaenger-vorschlaege", projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer reader")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$[*].projekt.projektnummer")
+                    .value(new ParameterizedTypeReference<List<String>>() {
+                    }, projektnummern -> assertThat(projektnummern).containsExactly("2026-0002"));
+        }
+
+        @Test
         void givenUnknownProjekt_thenReturnNotFound() {
             restTestClient.get()
                     .uri("/projekt/{projektId}/vorgaenger-vorschlaege", UUID.randomUUID())
@@ -1730,6 +1781,25 @@ class ProjektIntegrationTest {
                 assertThat(projekt.getAdressen().getFirst().getNutzungen())
                         .containsExactlyInAnyOrder(Nutzung.UEBERSPANNUNG, Nutzung.KRAENE);
             });
+        }
+
+        @Test
+        void givenUeberspannungProjektWithoutNutzungUeberspannung_thenReturnBadRequest() {
+            final ProjektAdresseRequestDTO adresseDTO = new ProjektAdresseRequestDTO(
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.KRAENE), null,
+                    null, null, null, 0, false);
+            final ProjektRequestDTO requestDTO = new ProjektRequestDTO("2026-0014", ProjektArt.UEBERSPANNUNG, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
+                    BEGINN, ENDE, List.of(adresseDTO));
+
+            restTestClient.post()
+                    .uri("/projekt")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isBadRequest();
+
+            assertThat(projektRepository.count()).isEqualTo(1);
         }
 
         @Test

@@ -1,10 +1,14 @@
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { ProjektAdresseForm } from "@/types/projekt/ProjektAdresseForm";
 
 import { ProjektAdresseRequestDTOArtEnum } from "@/api/generated/sonar-backend";
 import { isAdresseDirty } from "@/util/common/adresseForm";
+import { preselectedNutzungen } from "@/util/common/nutzungForm";
 import { hasUnerlaubteNutzung } from "@/util/common/unerlaubteNutzungForm";
 
-export function createProjektAdresse(): ProjektAdresseForm {
+export function createProjektAdresse(
+  projektArt: ProjektRequestDTOProjektArtEnum
+): ProjektAdresseForm {
   return {
     id: crypto.randomUUID(),
     art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
@@ -13,7 +17,7 @@ export function createProjektAdresse(): ProjektAdresseForm {
     hausnummerBis: "",
     flurstueck: "",
     gemarkung: "",
-    nutzungen: [],
+    nutzungen: preselectedNutzungen(projektArt),
     nutzungSonstiges: "",
     unerlaubteNutzungVon: "",
     unerlaubteNutzungBis: "",
@@ -23,9 +27,12 @@ export function createProjektAdresse(): ProjektAdresseForm {
   };
 }
 
-export function isProjektAdresseDirty(adresse: ProjektAdresseForm): boolean {
+export function isProjektAdresseDirty(
+  adresse: ProjektAdresseForm,
+  projektArt: ProjektRequestDTOProjektArtEnum
+): boolean {
   return (
-    isAdresseDirty(adresse) ||
+    isAdresseDirty(adresse, projektArt) ||
     hasUnerlaubteNutzung(adresse) ||
     adresse.anzahlMahnungen !== 0 ||
     adresse.sondernutzungErlaubt

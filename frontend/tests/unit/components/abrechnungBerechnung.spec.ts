@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ProjektAdresseRequestDTOArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
   ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import AbrechnungBerechnung from "@/components/AbrechnungBerechnung.vue";
@@ -69,7 +70,7 @@ describe("AbrechnungBerechnung.vue", () => {
     expect(activeTab(wrapper)).toBe(abrechnung.value.nutzungsobjekte[1]?.id);
   });
 
-  it("givenUeberspannung_thenAddANutzungsobjektWithTwoMasten", async () => {
+  it("givenUeberspannung_thenAddANutzungsobjektWithTheNutzungAndTwoMasten", async () => {
     const { abrechnung, wrapper } = mountBerechnung(
       [],
       false,
@@ -80,6 +81,9 @@ describe("AbrechnungBerechnung.vue", () => {
     await addNutzungsobjekt(wrapper);
 
     const added = abrechnung.value.nutzungsobjekte[1];
+    expect(added?.nutzungen).toEqual([
+      ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+    ]);
     expect(added?.positionen).toEqual([]);
     expect(added?.masten).toHaveLength(2);
   });

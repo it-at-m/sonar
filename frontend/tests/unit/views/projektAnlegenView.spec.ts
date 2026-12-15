@@ -2,7 +2,10 @@ import { createTestingPinia } from "@pinia/testing";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
+import {
+  ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import ProjektForm from "@/components/projekt/ProjektForm.vue";
 import vuetify from "@/plugins/vuetify";
 import { useSnackbarStore } from "@/stores/snackbar";
@@ -182,7 +185,7 @@ describe("ProjektAnlegenView.vue", () => {
     );
   });
 
-  it("givenUeberspannung_thenNameIt", async () => {
+  it("givenUeberspannung_thenNameItAndPreselectItsNutzung", async () => {
     stubFetch(() => jsonResponse({}));
 
     const wrapper = mountView({
@@ -191,5 +194,11 @@ describe("ProjektAnlegenView.vue", () => {
     await flushPromises();
 
     expect(wrapper.find("#projekt-art").text()).toBe("Überspannung");
+    expect(
+      wrapper
+        .findAllComponents({ name: "VSelect" })
+        .find((select) => select.props("label") === "Nutzung")
+        ?.props("modelValue")
+    ).toEqual([ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG]);
   });
 });

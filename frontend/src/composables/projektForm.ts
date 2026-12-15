@@ -19,12 +19,12 @@ export function useProjektForm(
       stadtbezirk: null,
       abrechnungBeginn: "",
       abrechnungEnde: "",
-      adressen: [createProjektAdresse()],
+      adressen: [createProjektAdresse(projektArt)],
     }
   );
 
   function addAdresse(): void {
-    projekt.adressen.push(createProjektAdresse());
+    projekt.adressen.push(createProjektAdresse(projektArt));
   }
 
   function removeAdresse(index: number): void {
@@ -43,7 +43,9 @@ export function useProjektForm(
     if (projekt.adressen.length > 1) {
       return true;
     }
-    return projekt.adressen.some(isProjektAdresseDirty);
+    return projekt.adressen.some((adresse) =>
+      isProjektAdresseDirty(adresse, projektArt)
+    );
   }
 
   return {

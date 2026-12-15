@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ProjektAdresseRequestDTONutzungenEnum,
   ProjektRequestDTOProjektArtEnum,
   ProjektRequestDTOStadtbezirkEnum,
 } from "@/api/generated/sonar-backend";
@@ -23,6 +24,14 @@ describe("projektForm.ts", () => {
     it("givenUntouchedForm_thenReturnFalse", () => {
       const { isDirty } = useProjektForm(
         ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
+
+      expect(isDirty()).toBe(false);
+    });
+
+    it("givenUntouchedUeberspannungForm_thenReturnFalse", () => {
+      const { isDirty } = useProjektForm(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
       );
 
       expect(isDirty()).toBe(false);
@@ -89,7 +98,16 @@ describe("projektForm.ts", () => {
       expect(projekt.adressen).toEqual([]);
     });
 
-    it("givenUeberspannung_thenStartWithTheProjektArt", () => {
+    it("givenFlaeche_thenStartWithoutNutzung", () => {
+      const { projekt } = useProjektForm(
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
+
+      expect(projekt.projektArt).toBe(ProjektRequestDTOProjektArtEnum.FLAECHE);
+      expect(itemAt(projekt.adressen).nutzungen).toEqual([]);
+    });
+
+    it("givenUeberspannung_thenPreselectUeberspannung", () => {
       const { projekt } = useProjektForm(
         ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
       );
@@ -97,6 +115,23 @@ describe("projektForm.ts", () => {
       expect(projekt.projektArt).toBe(
         ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
       );
+      expect(itemAt(projekt.adressen).nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
+    });
+  });
+
+  describe("addAdresse", () => {
+    it("givenUeberspannung_thenPreselectUeberspannungInTheAddedAdresse", () => {
+      const { addAdresse, projekt } = useProjektForm(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      );
+
+      addAdresse();
+
+      expect(itemAt(projekt.adressen, 1).nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
     });
   });
 

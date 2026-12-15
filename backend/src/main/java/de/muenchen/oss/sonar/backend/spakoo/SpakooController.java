@@ -31,7 +31,7 @@ public class SpakooController {
      * Retrieve a Projekt from SpaKoo, to take it over into Sonar.
      * Translates the KOOKV data of the Projekt into the fields of a Projekt.
      * The ProjektArt is UEBERSPANNUNG when the Nutzungsarten in SpaKoo include Überspannung, otherwise
-     * FLAECHE.
+     * FLAECHE. Every known Nutzungsart is taken over, so the Nutzungen always fit the ProjektArt.
      * A Projekt in a Stadtbezirk assigned to none of the roles of the user is refused.
      *
      * @param projektnummer the Projektnummer in SpaKoo

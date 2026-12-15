@@ -410,7 +410,7 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       );
     });
 
-    it("givenProjektItself_thenReportThatItCannotBeItsOwnVorgaenger", async () => {
+    it("givenRejectedVorgaenger_thenReportThatOnlyAnotherProjektOfTheSameArtCanBeIt", async () => {
       stubFetch(400);
       const wrapper = mountDialog({
         id: "123e4567-e89b-12d3-a456-426614174003",
@@ -433,7 +433,7 @@ describe("ProjektVerknuepfungDialog.vue", () => {
       await click("Speichern");
 
       expect(useSnackbarStore().queue[0]?.text).toBe(
-        "Ein Projekt kann nicht sein eigener Vorgänger sein."
+        "Das gewählte Projekt kann nicht der Vorgänger sein. Ein Vorgänger muss ein anderes Projekt derselben Art sein."
       );
     });
 

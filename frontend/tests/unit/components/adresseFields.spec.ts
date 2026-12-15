@@ -1,18 +1,65 @@
-import { shallowMount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import type { Adresse } from "@/types/common/Adresse";
+
+import { flushPromises, mount, shallowMount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import AdresseFields from "@/components/common/AdresseFields.vue";
+import vuetify from "@/plugins/vuetify";
 import { createProjektAdresse } from "@/util/projekt/projektAdresseForm";
+
+function mountWithVuetify(
+  adresse: Adresse,
+  projektArt: ProjektRequestDTOProjektArtEnum
+) {
+  return mount(AdresseFields, {
+    props: { modelValue: adresse, idPrefix: "adresse-0", projektArt },
+    attachTo: document.body,
+    global: { plugins: [vuetify] },
+  });
+}
+
+async function openNutzungMenu(
+  wrapper: ReturnType<typeof mountWithVuetify>
+): Promise<void> {
+  await wrapper.find(".v-select .v-field").trigger("mousedown");
+  await flushPromises();
+}
+
+async function clickMenuItem(title: string): Promise<void> {
+  [...document.querySelectorAll<HTMLElement>(".v-list-item")]
+    .find((item) => item.textContent?.trim() === title)
+    ?.click();
+  await flushPromises();
+}
+
+function chipWithText(
+  wrapper: ReturnType<typeof mountWithVuetify>,
+  text: string
+) {
+  const chip = wrapper
+    .findAll(".v-chip")
+    .find((candidate) => candidate.text() === text);
+  if (chip === undefined) {
+    throw new Error(`Kein Chip ${text}.`);
+  }
+  return chip;
+}
 
 function fieldsFor(art: ProjektAdresseRequestDTOArtEnum) {
   return shallowMount(AdresseFields, {
     props: {
-      modelValue: { ...createProjektAdresse(), art },
+      modelValue: {
+        ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
+        art,
+      },
       idPrefix: "adresse-0",
+      projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
     },
     global: { renderStubDefaultSlot: true },
   });
@@ -58,11 +105,15 @@ describe("AdresseFields.vue", () => {
 
   it("givenNutzungSonstiges_thenOfferTheBeschreibung", () => {
     const adresse = {
-      ...createProjektAdresse(),
+      ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
       nutzungen: [ProjektAdresseRequestDTONutzungenEnum.SONSTIGES],
     };
     const wrapper = shallowMount(AdresseFields, {
-      props: { modelValue: adresse, idPrefix: "adresse-0" },
+      props: {
+        modelValue: adresse,
+        idPrefix: "adresse-0",
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
+      },
       global: { renderStubDefaultSlot: true },
     });
 
@@ -73,11 +124,15 @@ describe("AdresseFields.vue", () => {
 
   it("givenAndereNutzung_thenHideTheBeschreibung", () => {
     const adresse = {
-      ...createProjektAdresse(),
+      ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
       nutzungen: [ProjektAdresseRequestDTONutzungenEnum.BAUZAUN],
     };
     const wrapper = shallowMount(AdresseFields, {
-      props: { modelValue: adresse, idPrefix: "adresse-0" },
+      props: {
+        modelValue: adresse,
+        idPrefix: "adresse-0",
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
+      },
       global: { renderStubDefaultSlot: true },
     });
 
@@ -86,12 +141,16 @@ describe("AdresseFields.vue", () => {
 
   it("givenNutzungChangedAwayFromSonstiges_thenDropTheBeschreibung", async () => {
     const adresse = {
-      ...createProjektAdresse(),
+      ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
       nutzungen: [ProjektAdresseRequestDTONutzungenEnum.SONSTIGES],
       nutzungSonstiges: "Gerüst über dem Gehweg",
     };
     const wrapper = shallowMount(AdresseFields, {
-      props: { modelValue: adresse, idPrefix: "adresse-0" },
+      props: {
+        modelValue: adresse,
+        idPrefix: "adresse-0",
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
+      },
       global: { renderStubDefaultSlot: true },
     });
 
@@ -106,12 +165,16 @@ describe("AdresseFields.vue", () => {
 
   it("givenSonstigesKeptAmongSeveral_thenKeepTheBeschreibung", async () => {
     const adresse = {
-      ...createProjektAdresse(),
+      ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
       nutzungen: [ProjektAdresseRequestDTONutzungenEnum.SONSTIGES],
       nutzungSonstiges: "Gerüst über dem Gehweg",
     };
     const wrapper = shallowMount(AdresseFields, {
-      props: { modelValue: adresse, idPrefix: "adresse-0" },
+      props: {
+        modelValue: adresse,
+        idPrefix: "adresse-0",
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
+      },
       global: { renderStubDefaultSlot: true },
     });
 
@@ -150,8 +213,11 @@ describe("AdresseFields.vue", () => {
   it("givenDisabled_thenDisableEveryField", () => {
     const wrapper = shallowMount(AdresseFields, {
       props: {
-        modelValue: createProjektAdresse(),
+        modelValue: createProjektAdresse(
+          ProjektRequestDTOProjektArtEnum.FLAECHE
+        ),
         idPrefix: "adresse-0",
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
         disabled: true,
       },
       global: { renderStubDefaultSlot: true },
@@ -169,8 +235,11 @@ describe("AdresseFields.vue", () => {
   it("givenNotDisabled_thenLeaveEveryFieldToTheForm", () => {
     const wrapper = shallowMount(AdresseFields, {
       props: {
-        modelValue: createProjektAdresse(),
+        modelValue: createProjektAdresse(
+          ProjektRequestDTOProjektArtEnum.FLAECHE
+        ),
         idPrefix: "adresse-0",
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
         disabled: false,
       },
       global: { renderStubDefaultSlot: true },
@@ -183,5 +252,143 @@ describe("AdresseFields.vue", () => {
       null,
       null,
     ]);
+  });
+
+  describe("Nutzung", () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          observe = vi.fn();
+          unobserve = vi.fn();
+          disconnect = vi.fn();
+        }
+      );
+      vi.stubGlobal("visualViewport", {
+        width: 1024,
+        height: 768,
+        offsetLeft: 0,
+        offsetTop: 0,
+        scale: 1,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      document.body.innerHTML = "";
+    });
+
+    it("givenFlaeche_thenUeberspannungCannotBePicked", async () => {
+      const adresse = reactive(
+        createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE)
+      );
+      const wrapper = mountWithVuetify(
+        adresse,
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
+
+      await openNutzungMenu(wrapper);
+      await clickMenuItem("Überspannung");
+      await clickMenuItem("Bauzaun");
+
+      expect(adresse.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.BAUZAUN,
+      ]);
+    });
+
+    it("givenUeberspannung_thenItsChipCannotBeClosed", async () => {
+      const adresse = reactive({
+        ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG),
+        nutzungen: [
+          ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+          ProjektAdresseRequestDTONutzungenEnum.BAUZAUN,
+        ],
+      });
+      const wrapper = mountWithVuetify(
+        adresse,
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      );
+      const ueberspannungChip = chipWithText(wrapper, "Überspannung");
+
+      ueberspannungChip.element.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter" })
+      );
+      await flushPromises();
+
+      expect(
+        ueberspannungChip.find(".v-chip__close").attributes("disabled")
+      ).toBeDefined();
+      expect(adresse.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+        ProjektAdresseRequestDTONutzungenEnum.BAUZAUN,
+      ]);
+    });
+
+    it("givenUeberspannung_thenOtherNutzungenCanBeAddedAndRemoved", async () => {
+      const adresse = reactive(
+        createProjektAdresse(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG)
+      );
+      const wrapper = mountWithVuetify(
+        adresse,
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      );
+
+      await openNutzungMenu(wrapper);
+      await clickMenuItem("Bauzaun");
+      await clickMenuItem("Container");
+      const nachDemHinzufuegen = [...adresse.nutzungen];
+      await chipWithText(wrapper, "Bauzaun")
+        .find(".v-chip__close")
+        .trigger("click");
+
+      expect(nachDemHinzufuegen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+        ProjektAdresseRequestDTONutzungenEnum.BAUZAUN,
+        ProjektAdresseRequestDTONutzungenEnum.CONTAINER,
+      ]);
+      expect(adresse.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+        ProjektAdresseRequestDTONutzungenEnum.CONTAINER,
+      ]);
+    });
+
+    it("givenUeberspannung_whenCleared_thenKeepUeberspannung", async () => {
+      const adresse = reactive({
+        ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG),
+        nutzungen: [
+          ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+          ProjektAdresseRequestDTONutzungenEnum.SONSTIGES,
+        ],
+        nutzungSonstiges: "Gerüst über dem Gehweg",
+      });
+      const wrapper = mountWithVuetify(
+        adresse,
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+      );
+
+      await wrapper.find(".v-field__clearable .v-icon").trigger("click");
+
+      expect(adresse.nutzungen).toEqual([
+        ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+      ]);
+      expect(adresse.nutzungSonstiges).toBe("");
+    });
+
+    it("givenFlaeche_whenCleared_thenLeaveNoNutzung", async () => {
+      const adresse = reactive({
+        ...createProjektAdresse(ProjektRequestDTOProjektArtEnum.FLAECHE),
+        nutzungen: [ProjektAdresseRequestDTONutzungenEnum.BAUZAUN],
+      });
+      const wrapper = mountWithVuetify(
+        adresse,
+        ProjektRequestDTOProjektArtEnum.FLAECHE
+      );
+
+      await wrapper.find(".v-field__clearable .v-icon").trigger("click");
+
+      expect(adresse.nutzungen).toEqual([]);
+    });
   });
 });
