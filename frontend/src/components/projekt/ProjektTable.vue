@@ -76,6 +76,7 @@ const VERKNUEPFUNG_TEXT: Record<
 
 const HEADERS = [
   { title: "Projektnummer", key: "projektnummer" },
+  { title: "Art", key: "projektArt", sortable: false },
   { title: "Stadtbezirk", key: "stadtbezirk" },
   { title: "Abrechnung Beginn", key: "abrechnungBeginn" },
   { title: "Abrechnung Ende", key: "abrechnungEnde" },

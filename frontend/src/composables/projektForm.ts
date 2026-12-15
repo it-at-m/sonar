@@ -1,3 +1,4 @@
+import type { ProjektRequestDTOProjektArtEnum } from "@/api/generated/sonar-backend";
 import type { ProjektForm } from "@/types/projekt/ProjektForm";
 
 import { reactive } from "vue";
@@ -7,9 +8,13 @@ import {
   isProjektAdresseDirty,
 } from "@/util/projekt/projektAdresseForm";
 
-export function useProjektForm(initialProjekt?: ProjektForm) {
+export function useProjektForm(
+  projektArt: ProjektRequestDTOProjektArtEnum,
+  initialProjekt?: ProjektForm
+) {
   const projekt = reactive<ProjektForm>(
     initialProjekt ?? {
+      projektArt,
       projektnummer: "",
       stadtbezirk: null,
       abrechnungBeginn: "",

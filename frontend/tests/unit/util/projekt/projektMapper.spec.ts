@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
   ProjektRequestDTOStadtbezirkEnum,
 } from "@/api/generated/sonar-backend";
 import { createProjektAdresse } from "@/util/projekt/projektAdresseForm";
@@ -19,6 +20,7 @@ function adresseWith(
 
 function projektWith(overrides: Partial<ProjektForm>): ProjektForm {
   return {
+    projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
     projektnummer: "2026-0001",
     stadtbezirk: ProjektRequestDTOStadtbezirkEnum.BEZIRK_01_ALTSTADT_LEHEL,
     abrechnungBeginn: "2026-01-01",
@@ -88,6 +90,29 @@ describe("projektMapper.ts", () => {
 
       expect(dto.stadtbezirk).toBe(
         ProjektRequestDTOStadtbezirkEnum.BEZIRK_06_SENDLING
+      );
+    });
+
+    it("givenUeberspannung_thenSendTheProjektArt", () => {
+      const projekt: ProjektForm = {
+        projektArt: ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG,
+        projektnummer: "2026-0002",
+        stadtbezirk: ProjektRequestDTOStadtbezirkEnum.BEZIRK_06_SENDLING,
+        abrechnungBeginn: "2026-01-01",
+        abrechnungEnde: "2026-03-31",
+        adressen: [
+          {
+            ...createProjektAdresse(),
+            adresse: "Marienplatz",
+            hausnummerVon: "8",
+          },
+        ],
+      };
+
+      const dto = toProjektRequestDTO(projekt);
+
+      expect(dto.projektArt).toBe(
+        ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
       );
     });
 

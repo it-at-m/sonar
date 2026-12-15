@@ -20,6 +20,7 @@ export function toProjektRequestDTO(projekt: ProjektForm): ProjektRequestDTO {
   }
 
   return {
+    projektArt: projekt.projektArt,
     projektnummer: projekt.projektnummer.trim(),
     stadtbezirk,
     abrechnungBeginn: new Date(projekt.abrechnungBeginn),

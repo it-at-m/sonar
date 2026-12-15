@@ -20,6 +20,7 @@ import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
 import de.muenchen.oss.sonar.backend.projekt.ProjektAdresseEntity;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.ProjektEntity;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -91,6 +92,7 @@ class BerechnungIntegrationTest {
 
         final ProjektEntity projekt = new ProjektEntity();
         projekt.setProjektnummer("2025-0001");
+        projekt.setProjektArt(ProjektArt.FLAECHE);
         projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
         projekt.setAbrechnungBeginn(BEGINN);
         projekt.setAbrechnungEnde(ENDE);

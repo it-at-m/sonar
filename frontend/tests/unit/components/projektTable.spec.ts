@@ -161,4 +161,27 @@ describe("ProjektTable.vue", () => {
       ).toBe(false);
     });
   });
+
+  describe("Art", () => {
+    it("givenProjektArt_thenShowItInAColumnThatCannotBeSorted", () => {
+      const wrapper = mountTable([
+        {
+          id: "123e4567-e89b-12d3-a456-426614174003",
+          projektnummer: "2027-0003",
+          projektArt: "Überspannung",
+          stadtbezirk: "06 Sendling",
+          abrechnungBeginn: "01.01.2027",
+          abrechnungEnde: "31.03.2027",
+          anzahlAdressen: 1,
+          verknuepfungsstatus: "NICHT_MOEGLICH",
+          linkedProjekte: [],
+        },
+      ]);
+
+      const header = wrapper.findAll("th").find((th) => th.text() === "Art");
+
+      expect(header?.classes()).not.toContain("v-data-table__th--sortable");
+      expect(wrapper.find("tbody").text()).toContain("Überspannung");
+    });
+  });
 });

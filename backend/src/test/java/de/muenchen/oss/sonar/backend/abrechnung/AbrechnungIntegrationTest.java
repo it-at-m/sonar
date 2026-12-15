@@ -20,6 +20,7 @@ import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
 import de.muenchen.oss.sonar.backend.projekt.ProjektAdresseEntity;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.ProjektEntity;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
@@ -107,6 +108,7 @@ class AbrechnungIntegrationTest {
 
         final ProjektEntity projekt = new ProjektEntity();
         projekt.setProjektnummer("2026-0001");
+        projekt.setProjektArt(ProjektArt.FLAECHE);
         projekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
         projekt.setAbrechnungBeginn(VON);
         projekt.setAbrechnungEnde(BIS);
@@ -150,6 +152,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -1095,6 +1098,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -1788,6 +1792,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -1972,6 +1977,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -2029,6 +2035,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfAVorgaenger_thenOfferItWithItsProjektnummer() {
             final ProjektEntity nachfolgerProjekt = new ProjektEntity();
             nachfolgerProjekt.setProjektnummer("2026-0002");
+            nachfolgerProjekt.setProjektArt(ProjektArt.FLAECHE);
             nachfolgerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolgerProjekt.setAbrechnungBeginn(VON);
             nachfolgerProjekt.setAbrechnungEnde(BIS);
@@ -2087,6 +2094,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfANachfolger_thenLeaveItOut() {
             final ProjektEntity nachfolgerProjekt = new ProjektEntity();
             nachfolgerProjekt.setProjektnummer("2026-0002");
+            nachfolgerProjekt.setProjektArt(ProjektArt.FLAECHE);
             nachfolgerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolgerProjekt.setAbrechnungBeginn(VON);
             nachfolgerProjekt.setAbrechnungEnde(BIS);
@@ -2284,6 +2292,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfAnotherProjekt_thenReturnNotFound() {
             final ProjektEntity anderesProjekt = new ProjektEntity();
             anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setProjektArt(ProjektArt.FLAECHE);
             anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             anderesProjekt.setAbrechnungBeginn(VON);
             anderesProjekt.setAbrechnungEnde(BIS);
@@ -2320,6 +2329,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfAVorgaenger_thenTakeItOver() {
             final ProjektEntity nachfolgerProjekt = new ProjektEntity();
             nachfolgerProjekt.setProjektnummer("2026-0002");
+            nachfolgerProjekt.setProjektArt(ProjektArt.FLAECHE);
             nachfolgerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             nachfolgerProjekt.setAbrechnungBeginn(VON);
             nachfolgerProjekt.setAbrechnungEnde(BIS);
@@ -2368,6 +2378,7 @@ class AbrechnungIntegrationTest {
         void givenNutzungsobjektOfANachfolger_thenReturnNotFound() {
             final ProjektEntity vorgaengerProjekt = new ProjektEntity();
             vorgaengerProjekt.setProjektnummer("2026-0000");
+            vorgaengerProjekt.setProjektArt(ProjektArt.FLAECHE);
             vorgaengerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             vorgaengerProjekt.setAbrechnungBeginn(VON);
             vorgaengerProjekt.setAbrechnungEnde(BIS);
@@ -2457,6 +2468,7 @@ class AbrechnungIntegrationTest {
 
             final ProjektEntity vorgaengerProjekt = new ProjektEntity();
             vorgaengerProjekt.setProjektnummer("2026-0000");
+            vorgaengerProjekt.setProjektArt(ProjektArt.FLAECHE);
             vorgaengerProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
             vorgaengerProjekt.setAbrechnungBeginn(VON);
             vorgaengerProjekt.setAbrechnungEnde(BIS);

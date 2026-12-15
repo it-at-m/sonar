@@ -9,9 +9,16 @@ import { ProjektAdresseRequestDTOArtEnum } from "@/api/generated/sonar-backend";
 import { toIsoDateString } from "@/util/formatter";
 import { createProjektAdresse } from "@/util/projekt/projektAdresseForm";
 
-export function toProjektForm(vorlage: ProjektVorlageResponseDTO): ProjektForm {
+export function toProjektForm(
+  vorlage: ProjektVorlageResponseDTO
+): ProjektForm | undefined {
+  const projektArt = vorlage.projektArt;
+  if (projektArt === undefined) {
+    return undefined;
+  }
   const adressen = (vorlage.adressen ?? []).map(toProjektAdresseForm);
   return {
+    projektArt,
     projektnummer: vorlage.projektnummer ?? "",
     stadtbezirk: vorlage.stadtbezirk ?? null,
     abrechnungBeginn: toIsoDateString(vorlage.abrechnungBeginn),

@@ -39,6 +39,10 @@ public class ProjektEntity extends BaseEntity {
     @Column(nullable = false, length = 20)
     @NotNull @Size(min = 1, max = 20) private String projektnummer;
 
+    @Column(nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    @NotNull private ProjektArt projektArt;
+
     @Column(nullable = false, length = 100)
     @Enumerated(EnumType.STRING)
     @NotNull private Stadtbezirk stadtbezirk;

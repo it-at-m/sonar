@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
   ProjektRequestDTOStadtbezirkEnum,
 } from "@/api/generated/sonar-backend";
 import SonarDateField from "@/components/common/SonarDateField.vue";
@@ -15,7 +16,11 @@ import { createProjektAdresse } from "@/util/projekt/projektAdresseForm";
 
 function mountForm(stadtbezirkOptions: StadtbezirkOption[] = []) {
   return mount(ProjektForm, {
-    props: { saving: false, stadtbezirkOptions },
+    props: {
+      projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
+      saving: false,
+      stadtbezirkOptions,
+    },
     global: { plugins: [vuetify] },
   });
 }
@@ -91,9 +96,11 @@ describe("ProjektForm.vue", () => {
   it("givenVorlage_thenLockEveryInputEvenAnEmptyOne", () => {
     const wrapper = mount(ProjektForm, {
       props: {
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
         saving: false,
         stadtbezirkOptions: [],
         vorlage: {
+          projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
           projektnummer: "2507318MMB0300",
           stadtbezirk: null,
           abrechnungBeginn: "2026-03-30",
@@ -127,9 +134,11 @@ describe("ProjektForm.vue", () => {
   it("givenVorlage_thenKeepItsAdressen", () => {
     const wrapper = mount(ProjektForm, {
       props: {
+        projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
         saving: false,
         stadtbezirkOptions: [],
         vorlage: {
+          projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
           projektnummer: "2507318MMB0300",
           stadtbezirk: null,
           abrechnungBeginn: "",

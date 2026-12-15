@@ -346,6 +346,7 @@ paths:
       description: |-
         Create a new Projekt.
          Creates a new Projekt together with its Adressen in one call.
+         The ProjektArt is fixed when the Projekt is created.
          Abrechnungsende must not be before Abrechnungsbeginn.
          An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
          Per Adresse, the period of unerlaubte Nutzung needs both dates or neither.
@@ -791,6 +792,8 @@ paths:
       description: |-
         Retrieve a Projekt from SpaKoo, to take it over into Sonar.
          Translates the KOOKV data of the Projekt into the fields of a Projekt.
+         The ProjektArt is UEBERSPANNUNG when the Nutzungsarten in SpaKoo include Überspannung, otherwise
+         FLAECHE.
          A Projekt in a Stadtbezirk assigned to none of the roles of the user is refused.
       operationId: getProjektVorlage
       parameters:
@@ -1269,6 +1272,12 @@ components:
           format: uuid
         projektnummer:
           type: string
+        projektArt:
+          type: string
+          description: whether the Projekt bills Flächen or Überspannungen
+          enum:
+          - FLAECHE
+          - UEBERSPANNUNG
         stadtbezirk:
           type: string
           enum:
@@ -1406,6 +1415,7 @@ components:
       - abrechnungBeginn
       - abrechnungEnde
       - adressen
+      - projektArt
       - projektnummer
       - stadtbezirk
       type: object
@@ -1414,6 +1424,11 @@ components:
           maxLength: 20
           minLength: 1
           type: string
+        projektArt:
+          type: string
+          enum:
+          - FLAECHE
+          - UEBERSPANNUNG
         stadtbezirk:
           type: string
           enum:
@@ -2008,6 +2023,14 @@ components:
       properties:
         projektnummer:
           type: string
+        projektArt:
+          type: string
+          description: |-
+            UEBERSPANNUNG when the Nutzungsarten of the Projekt in SpaKoo include
+                        Überspannung, otherwise FLAECHE
+          enum:
+          - FLAECHE
+          - UEBERSPANNUNG
         stadtbezirk:
           type: string
           enum:
@@ -2048,7 +2071,7 @@ components:
             $ref: "#/components/schemas/ProjektVorlageAdresseResponseDTO"
       description: |-
         A Projekt as SpaKoo knows it, translated into the fields of a Projekt.
-         Every field may be empty.
+         Every field but projektArt may be empty.
     PagedModelProjektResponseDTO:
       required:
       - content

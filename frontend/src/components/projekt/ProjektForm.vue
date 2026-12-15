@@ -92,7 +92,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjektRequestDTO } from "@/api/generated/sonar-backend";
+import type {
+  ProjektRequestDTO,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import type { ProjektForm } from "@/types/projekt/ProjektForm";
 import type { StadtbezirkOption } from "@/types/projekt/StadtbezirkOption";
 
@@ -105,7 +108,8 @@ import { useProjektForm } from "@/composables/projektForm";
 import { toProjektRequestDTO } from "@/util/projekt/projektMapper";
 import { requiredRule } from "@/util/validationRules";
 
-const { vorlage = undefined } = defineProps<{
+const { projektArt, vorlage = undefined } = defineProps<{
+  projektArt: ProjektRequestDTOProjektArtEnum;
   vorlage?: ProjektForm;
   saving: boolean;
   stadtbezirkOptions: StadtbezirkOption[];
@@ -118,7 +122,10 @@ const emit = defineEmits<{
 
 const form = useTemplateRef("form");
 
-const { addAdresse, isDirty, projekt, removeAdresse } = useProjektForm(vorlage);
+const { addAdresse, isDirty, projekt, removeAdresse } = useProjektForm(
+  projektArt,
+  vorlage
+);
 
 async function submit(): Promise<void> {
   const validation = await form.value?.validate();

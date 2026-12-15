@@ -16,6 +16,7 @@ import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
 import de.muenchen.oss.sonar.backend.common.ForbiddenException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.projekt.ProjektArt;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.domain.LinkedProjekt;
 import de.muenchen.oss.sonar.backend.projekt.domain.Projekt;
@@ -70,7 +71,8 @@ class NutzungsobjektServiceTest {
             adressdaten.setHausnummerVon("8");
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                            List.of(), null,
                             List.of(), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(PROJEKT_ID, nutzungsobjekt)));
@@ -95,7 +97,7 @@ class NutzungsobjektServiceTest {
             nutzungsobjekt.getAdressdaten().setAdresse("Marienplatz");
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), VORGAENGER_PROJEKT_ID, List.of(new LinkedProjekt(VORGAENGER_PROJEKT_ID, "2026-0001")), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID, VORGAENGER_PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(VORGAENGER_PROJEKT_ID, nutzungsobjekt)));
@@ -113,7 +115,7 @@ class NutzungsobjektServiceTest {
             nutzungsobjekt.getAdressdaten().setAdresse("Marienplatz");
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), VORGAENGER_PROJEKT_ID, List.of(new LinkedProjekt(VORGAENGER_PROJEKT_ID, "2026-0001")), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID, VORGAENGER_PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(VORGAENGER_PROJEKT_ID, nutzungsobjekt),
@@ -134,7 +136,7 @@ class NutzungsobjektServiceTest {
             nutzungsobjekt.getAdressdaten().setAdresse("Marienplatz");
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0003", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0003", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), zweiterVorgaengerId, List.of(new LinkedProjekt(ersterVorgaengerId, "2026-0001"),
                                     new LinkedProjekt(zweiterVorgaengerId, "2026-0002")),
                             List.of(), false, false));
@@ -165,7 +167,7 @@ class NutzungsobjektServiceTest {
             tal.getAdressdaten().setAdresse("Tal");
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), VORGAENGER_PROJEKT_ID, List.of(new LinkedProjekt(VORGAENGER_PROJEKT_ID, "2026-0001")), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID, VORGAENGER_PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(PROJEKT_ID, marienplatz),
@@ -183,7 +185,7 @@ class NutzungsobjektServiceTest {
         void givenProjektWithNachfolger_thenLeaveTheNutzungsobjekteOfTheNachfolgerOut() {
             final UUID nachfolgerProjektId = UUID.randomUUID();
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), null, List.of(), List.of(new LinkedProjekt(nachfolgerProjektId, "2026-0002")), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID))).thenReturn(List.of());
 
@@ -226,7 +228,8 @@ class NutzungsobjektServiceTest {
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                            List.of(), null,
                             List.of(), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(PROJEKT_ID, gespeichertesNutzungsobjekt),
@@ -254,7 +257,7 @@ class NutzungsobjektServiceTest {
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), VORGAENGER_PROJEKT_ID, List.of(new LinkedProjekt(VORGAENGER_PROJEKT_ID, "2026-0001")), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID, VORGAENGER_PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(VORGAENGER_PROJEKT_ID, nutzungsobjektDesVorgaengers)));
@@ -281,7 +284,7 @@ class NutzungsobjektServiceTest {
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0002", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), VORGAENGER_PROJEKT_ID, List.of(new LinkedProjekt(VORGAENGER_PROJEKT_ID, "2026-0001")), List.of(), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID, VORGAENGER_PROJEKT_ID)))
                     .thenReturn(List.of(new NutzungsobjektImProjekt(VORGAENGER_PROJEKT_ID, gemeinsamesNutzungsobjekt),
@@ -305,7 +308,7 @@ class NutzungsobjektServiceTest {
                     AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
 
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
+                    .thenReturn(new Projekt(PROJEKT_ID, "2026-0001", ProjektArt.FLAECHE, Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO,
                             List.of(), null, List.of(), List.of(new LinkedProjekt(nachfolgerProjektId, "2026-0002")), false, false));
             when(abrechnungRepository.findNutzungsobjekteImProjektByProjektIdIn(List.of(PROJEKT_ID))).thenReturn(List.of());
 

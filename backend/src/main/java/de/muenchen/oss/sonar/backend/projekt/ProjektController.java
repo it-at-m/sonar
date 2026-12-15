@@ -121,6 +121,7 @@ public class ProjektController {
     /**
      * Create a new Projekt.
      * Creates a new Projekt together with its Adressen in one call.
+     * The ProjektArt is fixed when the Projekt is created.
      * Abrechnungsende must not be before Abrechnungsbeginn.
      * An Adresse with a Hausnummer or a Flurstueck with a Gemarkung is allowed, never both.
      * Per Adresse, the period of unerlaubte Nutzung needs both dates or neither.
