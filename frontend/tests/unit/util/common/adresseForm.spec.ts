@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   ProjektAdresseRequestDTOArtEnum,
   ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
 } from "@/api/generated/sonar-backend";
 import {
   clearFieldsOfUnselectedArt,
@@ -128,35 +129,99 @@ describe("adresseForm.ts", () => {
 
   describe("isAdresseDirty", () => {
     it("givenEmptyAdresse_thenReturnFalse", () => {
-      expect(isAdresseDirty(emptyAdresse())).toBe(false);
+      expect(
+        isAdresseDirty(emptyAdresse(), ProjektRequestDTOProjektArtEnum.FLAECHE)
+      ).toBe(false);
     });
 
     it("givenChangedArt_thenReturnTrue", () => {
       const adresse = emptyAdresse();
       adresse.art = ProjektAdresseRequestDTOArtEnum.FLURSTUECK;
 
-      expect(isAdresseDirty(adresse)).toBe(true);
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.FLAECHE)
+      ).toBe(true);
     });
 
     it("givenNutzung_thenReturnTrue", () => {
       const adresse = emptyAdresse();
       adresse.nutzungen = [ProjektAdresseRequestDTONutzungenEnum.BAUZAUN];
 
-      expect(isAdresseDirty(adresse)).toBe(true);
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.FLAECHE)
+      ).toBe(true);
+    });
+
+    it("givenOnlyThePreselectedUeberspannung_thenReturnFalse", () => {
+      const adresse: Adresse = {
+        art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+        adresse: "",
+        hausnummerVon: "",
+        hausnummerBis: "",
+        flurstueck: "",
+        gemarkung: "",
+        nutzungen: [ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG],
+        nutzungSonstiges: "",
+      };
+
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG)
+      ).toBe(false);
+    });
+
+    it("givenAnotherNutzungNextToTheUeberspannung_thenReturnTrue", () => {
+      const adresse: Adresse = {
+        art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+        adresse: "",
+        hausnummerVon: "",
+        hausnummerBis: "",
+        flurstueck: "",
+        gemarkung: "",
+        nutzungen: [
+          ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+          ProjektAdresseRequestDTONutzungenEnum.BAUZAUN,
+        ],
+        nutzungSonstiges: "",
+      };
+
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG)
+      ).toBe(true);
+    });
+
+    it("givenUeberspannungOnFlaeche_thenReturnTrue", () => {
+      const adresse: Adresse = {
+        art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+        adresse: "",
+        hausnummerVon: "",
+        hausnummerBis: "",
+        flurstueck: "",
+        gemarkung: "",
+        nutzungen: [ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG],
+        nutzungSonstiges: "",
+      };
+
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.FLAECHE)
+      ).toBe(true);
     });
 
     it("givenNutzungSonstigesBeschreibung_thenReturnTrue", () => {
       const adresse = emptyAdresse();
       adresse.nutzungSonstiges = "Gerüst über dem Gehweg";
 
-      expect(isAdresseDirty(adresse)).toBe(true);
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.FLAECHE)
+      ).toBe(true);
     });
 
     it("givenHausnummerBisOnly_thenReturnTrue", () => {
       const adresse = emptyAdresse();
       adresse.hausnummerBis = "9";
 
-      expect(isAdresseDirty(adresse)).toBe(true);
+      expect(
+        isAdresseDirty(adresse, ProjektRequestDTOProjektArtEnum.FLAECHE)
+      ).toBe(true);
     });
   });
 });

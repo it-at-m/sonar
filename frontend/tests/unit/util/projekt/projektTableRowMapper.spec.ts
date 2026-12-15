@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ProjektResponseDTOStadtbezirkEnum } from "@/api/generated/sonar-backend";
+import {
+  ProjektResponseDTOProjektArtEnum,
+  ProjektResponseDTOStadtbezirkEnum,
+} from "@/api/generated/sonar-backend";
 import { toDateString } from "@/util/formatter";
 import { toProjektTableRow } from "@/util/projekt/projektTableRowMapper";
 
@@ -25,6 +28,28 @@ describe("projektTableRowMapper.ts", () => {
       expect(row.stadtbezirk).toBe(
         "19 Thalkirchen-Obersendling-Forstenried-Fürstenried-Solln"
       );
+    });
+
+    it("givenFlaeche_thenShowFlaecheAsArt", () => {
+      const row = toProjektTableRow({
+        projektArt: ProjektResponseDTOProjektArtEnum.FLAECHE,
+      });
+
+      expect(row.projektArt).toBe("Fläche");
+    });
+
+    it("givenUeberspannung_thenShowUeberspannungAsArt", () => {
+      const row = toProjektTableRow({
+        projektArt: ProjektResponseDTOProjektArtEnum.UEBERSPANNUNG,
+      });
+
+      expect(row.projektArt).toBe("Überspannung");
+    });
+
+    it("givenNoProjektArt_thenLeaveTheArtEmpty", () => {
+      const row = toProjektTableRow({ projektArt: undefined });
+
+      expect(row.projektArt).toBe("");
     });
 
     it("givenNoStadtbezirk_thenLeaveItEmpty", () => {

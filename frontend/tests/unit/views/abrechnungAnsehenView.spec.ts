@@ -33,6 +33,9 @@ function stubFetch(
     if (url.endsWith("/version")) {
       return jsonResponse(versionen);
     }
+    if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+      return jsonResponse({ id: PROJEKT_ID, projektArt: "FLAECHE" });
+    }
     return jsonResponse(geladeneAbrechnung);
   });
   vi.stubGlobal("fetch", fetchSpy);
@@ -311,6 +314,9 @@ describe("AbrechnungAnsehenView.vue", () => {
       if (url.endsWith("/version")) {
         return Promise.reject(new Error("offline"));
       }
+      if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+        return jsonResponse({ id: PROJEKT_ID, projektArt: "FLAECHE" });
+      }
       return jsonResponse(zweiteVersion);
     });
     vi.stubGlobal("fetch", fetchSpy);
@@ -358,6 +364,107 @@ describe("AbrechnungAnsehenView.vue", () => {
     expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
   });
 
+  it("givenUeberspannungProjekt_thenPassItsProjektArtOnToTheTabs", async () => {
+    const abrechnung: AbrechnungResponseDTO = {
+      id: ERSTE_VERSION_ID,
+      projektId: PROJEKT_ID,
+      versionsnummer: 1,
+      geschaeftspartnerId: "1000000001",
+      zustellungsbevollmaechtigterGenutzt: false,
+      zeitraumVon: new Date("2026-01-01"),
+      zeitraumBis: new Date("2026-03-31"),
+      abrechnungsArt: "ENDABRECHNUNG",
+      widerspruchVorhanden: false,
+      neuereVersionVorhanden: false,
+      nutzungsobjekte: [],
+    };
+    const fetchSpy = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith("/version")) {
+        return jsonResponse([{ id: ERSTE_VERSION_ID, versionsnummer: 1 }]);
+      }
+      if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+        return jsonResponse({ id: PROJEKT_ID, projektArt: "UEBERSPANNUNG" });
+      }
+      return jsonResponse(abrechnung);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const { wrapper } = await mountView(fetchSpy, ERSTE_VERSION_ID);
+
+    expect(
+      wrapper.findComponent({ name: "AbrechnungTabs" }).props("projektArt")
+    ).toBe("UEBERSPANNUNG");
+  });
+
+  it("givenFailingProjektRequest_thenReportItAndReturnToTheAbrechnungen", async () => {
+    const abrechnung: AbrechnungResponseDTO = {
+      id: ERSTE_VERSION_ID,
+      projektId: PROJEKT_ID,
+      versionsnummer: 1,
+      geschaeftspartnerId: "1000000001",
+      zustellungsbevollmaechtigterGenutzt: false,
+      zeitraumVon: new Date("2026-01-01"),
+      zeitraumBis: new Date("2026-03-31"),
+      abrechnungsArt: "ENDABRECHNUNG",
+      widerspruchVorhanden: false,
+      neuereVersionVorhanden: false,
+      nutzungsobjekte: [],
+    };
+    const fetchSpy = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith("/version")) {
+        return jsonResponse([{ id: ERSTE_VERSION_ID, versionsnummer: 1 }]);
+      }
+      if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+        return Promise.reject(new Error("offline"));
+      }
+      return jsonResponse(abrechnung);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const { wrapper } = await mountView(fetchSpy, ERSTE_VERSION_ID);
+
+    expect(useSnackbarStore().queue).toEqual([
+      expect.objectContaining({
+        text: "Das Projekt konnte nicht geladen werden.",
+      }),
+    ]);
+    expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
+    expect(wrapper.findComponent({ name: "AbrechnungTabs" }).exists()).toBe(
+      false
+    );
+  });
+
+  it("givenProjektWithoutProjektArt_thenReportItAndReturnToTheAbrechnungen", async () => {
+    const abrechnung: AbrechnungResponseDTO = {
+      id: ERSTE_VERSION_ID,
+      projektId: PROJEKT_ID,
+      versionsnummer: 1,
+      geschaeftspartnerId: "1000000001",
+      zustellungsbevollmaechtigterGenutzt: false,
+      zeitraumVon: new Date("2026-01-01"),
+      zeitraumBis: new Date("2026-03-31"),
+      abrechnungsArt: "ENDABRECHNUNG",
+      widerspruchVorhanden: false,
+      neuereVersionVorhanden: false,
+      nutzungsobjekte: [],
+    };
+    const fetchSpy = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith("/version")) {
+        return jsonResponse([{ id: ERSTE_VERSION_ID, versionsnummer: 1 }]);
+      }
+      if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+        return jsonResponse({ id: PROJEKT_ID });
+      }
+      return jsonResponse(abrechnung);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    await mountView(fetchSpy, ERSTE_VERSION_ID);
+
+    expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
+    expect(useSnackbarStore().queue).toHaveLength(1);
+  });
+
   it("givenLateAnswerOfASupersededVersion_thenKeepTheShownVersion", async () => {
     const ersteVersion: AbrechnungResponseDTO = {
       id: ERSTE_VERSION_ID,
@@ -387,6 +494,10 @@ describe("AbrechnungAnsehenView.vue", () => {
     };
     const { fetchSpy, resolveRequest } = deferredFetch();
     const { wrapper } = await mountView(fetchSpy, ERSTE_VERSION_ID);
+    await resolveRequest(`/projekt/${PROJEKT_ID}`, {
+      id: PROJEKT_ID,
+      projektArt: "FLAECHE",
+    });
 
     await wrapper.setProps({ abrechnungId: ZWEITE_VERSION_ID });
     await flushPromises();
@@ -415,6 +526,10 @@ describe("AbrechnungAnsehenView.vue", () => {
     };
     const { fetchSpy, rejectRequest, resolveRequest } = deferredFetch();
     const { wrapper } = await mountView(fetchSpy, ERSTE_VERSION_ID);
+    await resolveRequest(`/projekt/${PROJEKT_ID}`, {
+      id: PROJEKT_ID,
+      projektArt: "FLAECHE",
+    });
 
     await wrapper.setProps({ abrechnungId: ZWEITE_VERSION_ID });
     await flushPromises();

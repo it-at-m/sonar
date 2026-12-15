@@ -70,22 +70,22 @@ describe("ProjektHinzufuegenDialog.vue", () => {
     expect(buttonWithText("Unerlaubte Nutzung Überspannung")).toBeDefined();
   });
 
-  it("givenUnerlaubteNutzungFlaeche_thenOpenProjektAnlegen", async () => {
+  it("givenUnerlaubteNutzungFlaeche_thenOpenProjektAnlegenForAFlaeche", async () => {
     mountDialog();
     await clickButton("Projekt hinzufügen");
 
     await clickButton("Unerlaubte Nutzung Fläche");
 
-    expect(push).toHaveBeenCalledWith("/projekte/anlegen");
+    expect(push).toHaveBeenCalledWith("/projekte/flaeche/anlegen");
   });
 
-  it("givenUnerlaubteNutzungUeberspannung_thenOpenProjektAnlegen", async () => {
+  it("givenUnerlaubteNutzungUeberspannung_thenOpenProjektAnlegenForAnUeberspannung", async () => {
     mountDialog();
     await clickButton("Projekt hinzufügen");
 
     await clickButton("Unerlaubte Nutzung Überspannung");
 
-    expect(push).toHaveBeenCalledWith("/projekte/anlegen");
+    expect(push).toHaveBeenCalledWith("/projekte/ueberspannung/anlegen");
   });
 
   it("givenAbbrechen_thenCloseWithoutLeaving", async () => {

@@ -6,7 +6,11 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { onBeforeRouteLeave } from "vue-router";
 
-import { AbrechnungRequestDTOAbrechnungsArtEnum } from "@/api/generated/sonar-backend";
+import {
+  AbrechnungRequestDTOAbrechnungsArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
 import SonarDateField from "@/components/common/SonarDateField.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
@@ -32,15 +36,20 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 function stubFetch({
+  projekt = { projektnummer: "P-0001", projektArt: "FLAECHE", adressen: [] },
   abrechnungsanschluss = { anlegenMoeglich: true },
   vorgaengerAbrechnung = {},
   saveResponse,
 }: {
+  projekt?: unknown;
   abrechnungsanschluss?: unknown;
   vorgaengerAbrechnung?: unknown;
   saveResponse?: () => Response | Promise<Response>;
 } = {}): ReturnType<typeof vi.fn> {
   const fetchSpy = vi.fn().mockImplementation((url: string) => {
+    if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+      return jsonResponse(projekt);
+    }
     if (url.includes("/berechnung/preview")) {
       return jsonResponse({
         lfdNr: 1,
@@ -198,7 +207,8 @@ describe("AbrechnungAnlegenView.vue", () => {
     const fetchSpy = stubFetch();
     const wrapper = mountView({ projektId: PROJEKT_ID });
     await flushPromises();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = "1000000001";
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -239,7 +249,8 @@ describe("AbrechnungAnlegenView.vue", () => {
     stubFetch();
     const wrapper = mountView({ projektId: PROJEKT_ID });
     await flushPromises();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = "1000000001";
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -341,7 +352,8 @@ describe("AbrechnungAnlegenView.vue", () => {
     });
     const wrapper = mountView({ projektId: PROJEKT_ID });
     await flushPromises();
-    const { abrechnung } = useAbrechnungForm();
+    const { abrechnung, startWithProjektArt } = useAbrechnungForm();
+    startWithProjektArt(ProjektRequestDTOProjektArtEnum.FLAECHE);
     abrechnung.value.geschaeftspartnerId = "1000000001";
     abrechnung.value.zeitraumVon = "2026-01-05";
     abrechnung.value.zeitraumBis = "2026-01-25";
@@ -431,13 +443,14 @@ describe("AbrechnungAnlegenView.vue", () => {
   });
 
   it("givenFailingAnschlussRequest_thenReportItAndReturnToTheOverview", async () => {
-    const fetchSpy = vi
-      .fn()
-      .mockImplementation((url: string) =>
-        url.endsWith("/abrechnung/anschluss")
-          ? Promise.reject(new Error("offline"))
-          : jsonResponse([])
-      );
+    const fetchSpy = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+        return jsonResponse({ projektArt: "FLAECHE", adressen: [] });
+      }
+      return url.endsWith("/abrechnung/anschluss")
+        ? Promise.reject(new Error("offline"))
+        : jsonResponse([]);
+    });
     vi.stubGlobal("fetch", fetchSpy);
 
     mountView({ projektId: PROJEKT_ID });
@@ -476,5 +489,269 @@ describe("AbrechnungAnlegenView.vue", () => {
     ).toEqual([]);
     expect(push).not.toHaveBeenCalled();
     expect(zeitraumVonField(wrapper).props("disabled")).toBe(false);
+  });
+
+  it("givenUeberspannungProjekt_thenStartWithTheNutzungAndTwoMasten", async () => {
+    stubFetch({
+      projekt: {
+        projektnummer: "P-0002",
+        projektArt: "UEBERSPANNUNG",
+        adressen: [],
+      },
+    });
+
+    const wrapper = mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    const tabs = wrapper.findComponent(AbrechnungTabs);
+    expect(tabs.props("projektArt")).toBe(
+      ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG
+    );
+    const nutzungsobjekt = itemAt(tabs.props("modelValue").nutzungsobjekte);
+    expect(nutzungsobjekt.nutzungen).toEqual([
+      ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG,
+    ]);
+    expect(nutzungsobjekt.positionen).toEqual([]);
+    expect(nutzungsobjekt.masten).toHaveLength(2);
+  });
+
+  it("givenProjektAdressen_thenOfferThemForTakeOverInTheirOrder", async () => {
+    stubFetch({
+      projekt: {
+        projektnummer: "P-0001",
+        projektArt: "FLAECHE",
+        adressen: [
+          {
+            art: "ADRESSE",
+            adresse: "Marienplatz",
+            hausnummerVon: "8",
+            unerlaubteNutzungVon: "2026-01-05",
+            unerlaubteNutzungBis: "2026-01-10",
+            tageUnerlaubteNutzung: 6,
+            anzahlMahnungen: 2,
+            sondernutzungErlaubt: true,
+          },
+          {
+            art: "FLURSTUECK",
+            flurstueck: "1234/5",
+            gemarkung: "Sendling",
+            anzahlMahnungen: 0,
+            sondernutzungErlaubt: false,
+          },
+        ],
+      },
+    });
+
+    const wrapper = mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    const suggestions = wrapper
+      .findComponent(AbrechnungTabs)
+      .props("suggestions");
+    expect(suggestions).toHaveLength(2);
+    expect(suggestions?.[0]?.adresse).toBe("Marienplatz");
+    expect(suggestions?.[0]?.unerlaubteNutzungVon).toBe("2026-01-05");
+    expect(suggestions?.[1]?.flurstueck).toBe("1234/5");
+  });
+
+  it("givenFailingProjektRequest_thenReportItAndReturnToTheOverview", async () => {
+    const fetchSpy = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith(`/projekt/${PROJEKT_ID}`)) {
+        return Promise.reject(new Error("offline"));
+      }
+      if (url.endsWith("/abrechnung/anschluss")) {
+        return jsonResponse({ anlegenMoeglich: true });
+      }
+      return jsonResponse([]);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const wrapper = mountView({ projektId: PROJEKT_ID });
+    await flushPromises();
+
+    expect(useSnackbarStore().queue).toEqual([
+      expect.objectContaining({
+        text: "Das Projekt konnte nicht geladen werden. Es lässt sich daher keine Abrechnung anlegen.",
+      }),
+    ]);
+    expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
+    expect(
+      requests(fetchSpy).filter(({ url }) =>
+        url.endsWith("/abrechnung/anschluss")
+      )
+    ).toEqual([]);
+    expect(wrapper.findComponent(AbrechnungTabs).exists()).toBe(false);
+  });
+
+  it("givenProjektWithoutProjektArt_thenReportItAndReturnToTheOverview", async () => {
+    stubFetch({
+      projekt: { projektnummer: "P-0001", adressen: [] },
+      vorgaengerAbrechnung: {
+        id: VORGAENGER_ABRECHNUNG_ID,
+        nutzungsobjekte: [],
+      },
+    });
+
+    const wrapper = mountView({
+      projektId: PROJEKT_ID,
+      vorgaengerAbrechnungId: VORGAENGER_ABRECHNUNG_ID,
+    });
+    await flushPromises();
+
+    expect(useSnackbarStore().queue).toEqual([
+      expect.objectContaining({
+        text: "Das Projekt konnte nicht geladen werden. Es lässt sich daher keine neue Version anlegen.",
+      }),
+    ]);
+    expect(push).toHaveBeenCalledWith(`/projekte/${PROJEKT_ID}/abrechnungen`);
+    expect(wrapper.findComponent(AbrechnungTabs).exists()).toBe(false);
+  });
+
+  it("givenNewVersionWithMastenInAFlaecheProjekt_thenDropTheMastenAndSaySo", async () => {
+    stubFetch({
+      vorgaengerAbrechnung: {
+        id: VORGAENGER_ABRECHNUNG_ID,
+        projektId: PROJEKT_ID,
+        versionsnummer: 1,
+        geschaeftspartnerId: "1000000001",
+        zustellungsbevollmaechtigterGenutzt: false,
+        zeitraumVon: "2026-01-05",
+        zeitraumBis: "2026-01-25",
+        abrechnungsArt: "ENDABRECHNUNG",
+        nutzungsobjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174002",
+            art: "ADRESSE",
+            adresse: "Marienplatz",
+            hausnummerVon: "8",
+            aufschlag50prozent: false,
+            positionen: [
+              {
+                beginn: "2026-01-05",
+                ende: "2026-01-25",
+                flaeche: 36,
+              },
+            ],
+            masten: [{ beginn: "2026-01-01", ende: "2026-01-31" }],
+          },
+        ],
+      },
+    });
+
+    const wrapper = mountView({
+      projektId: PROJEKT_ID,
+      vorgaengerAbrechnungId: VORGAENGER_ABRECHNUNG_ID,
+    });
+    await flushPromises();
+
+    const nutzungsobjekt = itemAt(
+      wrapper.findComponent(AbrechnungTabs).props("modelValue").nutzungsobjekte
+    );
+    expect(nutzungsobjekt.positionen).toHaveLength(1);
+    expect(nutzungsobjekt.masten).toEqual([]);
+    expect(useSnackbarStore().queue).toEqual([
+      expect.objectContaining({
+        text: "Die bisherige Version enthält Masten. Ein Projekt der Art Fläche rechnet nur Positionen ab, deshalb übernimmt die neue Version die Masten nicht.",
+      }),
+    ]);
+  });
+
+  it("givenNewVersionWithPositionenInAnUeberspannungProjekt_thenDropThePositionenAndSaySo", async () => {
+    stubFetch({
+      projekt: {
+        projektnummer: "P-0002",
+        projektArt: "UEBERSPANNUNG",
+        adressen: [],
+      },
+      vorgaengerAbrechnung: {
+        id: VORGAENGER_ABRECHNUNG_ID,
+        projektId: PROJEKT_ID,
+        versionsnummer: 1,
+        geschaeftspartnerId: "1000000001",
+        zustellungsbevollmaechtigterGenutzt: false,
+        zeitraumVon: "2026-01-05",
+        zeitraumBis: "2026-01-25",
+        abrechnungsArt: "ENDABRECHNUNG",
+        nutzungsobjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174002",
+            art: "ADRESSE",
+            adresse: "Marienplatz",
+            hausnummerVon: "8",
+            nutzungen: ["UEBERSPANNUNG"],
+            aufschlag50prozent: false,
+            positionen: [
+              {
+                beginn: "2026-01-05",
+                ende: "2026-01-25",
+                flaeche: 36,
+              },
+            ],
+            masten: [{ beginn: "2026-01-01", ende: "2026-01-31" }],
+          },
+        ],
+      },
+    });
+
+    const wrapper = mountView({
+      projektId: PROJEKT_ID,
+      vorgaengerAbrechnungId: VORGAENGER_ABRECHNUNG_ID,
+    });
+    await flushPromises();
+
+    const nutzungsobjekt = itemAt(
+      wrapper.findComponent(AbrechnungTabs).props("modelValue").nutzungsobjekte
+    );
+    expect(nutzungsobjekt.positionen).toEqual([]);
+    expect(nutzungsobjekt.masten).toHaveLength(1);
+    expect(useSnackbarStore().queue).toEqual([
+      expect.objectContaining({
+        text: "Die bisherige Version enthält Positionen. Ein Projekt der Art Überspannung rechnet nur Masten ab, deshalb übernimmt die neue Version die Positionen nicht.",
+      }),
+    ]);
+  });
+
+  it("givenNewVersionWithDroppedRows_whenLeavingUntouched_thenLeaveWithoutAsking", async () => {
+    stubFetch({
+      vorgaengerAbrechnung: {
+        id: VORGAENGER_ABRECHNUNG_ID,
+        projektId: PROJEKT_ID,
+        versionsnummer: 1,
+        geschaeftspartnerId: "1000000001",
+        zustellungsbevollmaechtigterGenutzt: false,
+        zeitraumVon: "2026-01-05",
+        zeitraumBis: "2026-01-25",
+        abrechnungsArt: "ENDABRECHNUNG",
+        nutzungsobjekte: [
+          {
+            id: "123e4567-e89b-12d3-a456-426614174002",
+            art: "ADRESSE",
+            adresse: "Marienplatz",
+            hausnummerVon: "8",
+            aufschlag50prozent: false,
+            positionen: [
+              {
+                beginn: "2026-01-05",
+                ende: "2026-01-25",
+                flaeche: 36,
+              },
+            ],
+            masten: [{ beginn: "2026-01-01", ende: "2026-01-31" }],
+          },
+        ],
+      },
+    });
+    mountView({
+      projektId: PROJEKT_ID,
+      vorgaengerAbrechnungId: VORGAENGER_ABRECHNUNG_ID,
+    });
+    await flushPromises();
+    const guard = vi.mocked(onBeforeRouteLeave).mock.calls[0]?.[0] as
+      NavigationGuard | undefined;
+    const next = vi.fn();
+
+    await guard?.call(undefined, {} as never, {} as never, next);
+
+    expect(next).toHaveBeenCalledWith();
   });
 });

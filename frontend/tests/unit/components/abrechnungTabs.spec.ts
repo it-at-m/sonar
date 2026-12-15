@@ -3,7 +3,11 @@ import type { AbrechnungForm } from "@/composables/abrechnungForm";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ProjektAdresseRequestDTOArtEnum } from "@/api/generated/sonar-backend";
+import {
+  ProjektAdresseRequestDTOArtEnum,
+  ProjektAdresseRequestDTONutzungenEnum,
+  ProjektRequestDTOProjektArtEnum,
+} from "@/api/generated/sonar-backend";
 import AbrechnungBerechnung from "@/components/AbrechnungBerechnung.vue";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
 import vuetify from "@/plugins/vuetify";
@@ -11,10 +15,18 @@ import { TABS } from "@/util/abrechnung/abrechnungTabs";
 
 function mountTabs(
   abrechnung: AbrechnungForm,
-  props: { invalidNutzungsobjekte?: number[]; readonly?: boolean } = {}
+  props: {
+    invalidNutzungsobjekte?: number[];
+    projektArt?: ProjektRequestDTOProjektArtEnum;
+    readonly?: boolean;
+  } = {}
 ) {
   return mount(AbrechnungTabs, {
-    props: { modelValue: abrechnung, ...props },
+    props: {
+      modelValue: abrechnung,
+      projektArt: ProjektRequestDTOProjektArtEnum.FLAECHE,
+      ...props,
+    },
     global: { plugins: [vuetify] },
   });
 }
@@ -249,5 +261,48 @@ describe("AbrechnungTabs.vue", () => {
     expect(wrapper.findComponent(AbrechnungBerechnung).props("readonly")).toBe(
       true
     );
+  });
+
+  it("givenProjektArt_thenPassItOnToTheBerechnung", () => {
+    const wrapper = mountTabs(
+      {
+        geschaeftspartnerId: "",
+        zustellungsbevollmaechtigterGenutzt: false,
+        zustellungsbevollmaechtigterId: "",
+        zustellungsbevollmaechtigterTyp: null,
+        zeitraumVon: "",
+        zeitraumBis: "",
+        abrechnungsArt: null,
+        nutzungsobjekte: [
+          {
+            id: "nutzungsobjekt-0",
+            uebernahme: null,
+            art: ProjektAdresseRequestDTOArtEnum.ADRESSE,
+            adresse: "",
+            hausnummerVon: "",
+            hausnummerBis: "",
+            flurstueck: "",
+            gemarkung: "",
+            nutzungen: [ProjektAdresseRequestDTONutzungenEnum.UEBERSPANNUNG],
+            nutzungSonstiges: "",
+            unerlaubteNutzungVon: "",
+            unerlaubteNutzungBis: "",
+            tageUnerlaubteNutzung: null,
+            bemerkung: "",
+            aufschlag50prozent: false,
+            positionen: [],
+            masten: [
+              { id: "mast-0", beginn: "", ende: "" },
+              { id: "mast-1", beginn: "", ende: "" },
+            ],
+          },
+        ],
+      },
+      { projektArt: ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG }
+    );
+
+    expect(
+      wrapper.findComponent(AbrechnungBerechnung).props("projektArt")
+    ).toBe(ProjektRequestDTOProjektArtEnum.UEBERSPANNUNG);
   });
 });
