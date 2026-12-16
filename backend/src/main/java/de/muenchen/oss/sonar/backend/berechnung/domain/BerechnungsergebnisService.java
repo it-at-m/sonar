@@ -22,7 +22,7 @@ public final class BerechnungsergebnisService {
                 berechnungslauf.ueberspannungsadressen());
 
         final Gebuehren gebuehren = GebuehrenService.berechne(flaechen.gebuehr(), ueberspannungen.gebuehr(),
-                berechnungslauf.projekt().verwaltungsgebuehr(), vorabrechnung);
+                berechnungslauf.verwaltungsgebuehr(), vorabrechnung);
 
         final int lfdNr = vorabrechnung == null ? 1 : vorabrechnung.lfdNr() + 1;
 

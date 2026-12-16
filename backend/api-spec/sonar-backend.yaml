@@ -1540,6 +1540,7 @@ components:
       - abrechnungsArt
       - geschaeftspartnerId
       - nutzungsobjekte
+      - verwaltungsgebuehr
       - zeitraumBis
       - zeitraumVon
       type: object
@@ -1591,6 +1592,10 @@ components:
           enum:
           - ENDABRECHNUNG
           - ZWISCHENABRECHNUNG
+        verwaltungsgebuehr:
+          minimum: 0
+          exclusiveMinimum: false
+          type: number
         nutzungsobjekte:
           minItems: 1
           type: array
@@ -1751,6 +1756,8 @@ components:
           enum:
           - ENDABRECHNUNG
           - ZWISCHENABRECHNUNG
+        verwaltungsgebuehr:
+          type: number
         widerspruchVorhanden:
           type: boolean
         neuereVersionVorhanden:

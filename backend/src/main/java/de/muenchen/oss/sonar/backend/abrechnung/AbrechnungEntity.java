@@ -16,10 +16,13 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -75,6 +78,9 @@ public class AbrechnungEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     @NotNull private AbrechnungsArt abrechnungsArt;
+
+    @Column(nullable = false, precision = 5, scale = 2)
+    @NotNull @DecimalMin("0") @Digits(integer = 3, fraction = 2) private BigDecimal verwaltungsgebuehr;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "widerspruch_id")

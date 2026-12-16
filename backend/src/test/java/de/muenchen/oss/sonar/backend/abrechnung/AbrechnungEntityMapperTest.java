@@ -36,7 +36,7 @@ class AbrechnungEntityMapperTest {
                     VON, BIS, null, "Bemerkung", true, List.of(position), List.of());
             final UUID projektId = UUID.randomUUID();
             final Abrechnung abrechnung = new Abrechnung(UUID.randomUUID(), projektId, 1, null, "1000000001", false, null, null,
-                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("150.00"), null, false, List.of(nutzungsobjekt));
 
             final AbrechnungEntity result = abrechnungEntityMapper.toEntity(abrechnung);
 
@@ -45,6 +45,7 @@ class AbrechnungEntityMapperTest {
             assertThat(result.getProjektId()).isEqualTo(projektId);
             assertThat(result.getGeschaeftspartnerId()).isEqualTo("1000000001");
             assertThat(result.getAbrechnungsArt()).isEqualTo(AbrechnungsArt.ENDABRECHNUNG);
+            assertThat(result.getVerwaltungsgebuehr()).isEqualByComparingTo("150.00");
             assertThat(result.getNutzungsobjekte()).isEmpty();
             assertThat(result.getPositionen()).isEmpty();
         }
@@ -57,7 +58,7 @@ class AbrechnungEntityMapperTest {
                     Adressart.ADRESSE, "Marienplatz", "8", "12", null, null, List.of(Nutzung.BAUZAUN), null,
                     VON, BIS, null, "Bemerkung", true, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(UUID.randomUUID(), UUID.randomUUID(), 3, null, "1000000001", false, null, null,
-                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(nutzungsobjekt));
 
             final AbrechnungEntity result = abrechnungEntityMapper.toEntity(abrechnung);
 
@@ -198,6 +199,7 @@ class AbrechnungEntityMapperTest {
             entity.setZeitraumVon(VON);
             entity.setZeitraumBis(BIS);
             entity.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            entity.setVerwaltungsgebuehr(new BigDecimal("150.00"));
 
             final AbrechnungPosition position = new AbrechnungPosition(UUID.randomUUID(), VON, BIS,
                     new BigDecimal("12.00"), new BigDecimal("3.00"), new BigDecimal("36.00"));
@@ -213,6 +215,7 @@ class AbrechnungEntityMapperTest {
             assertThat(result.vorgaengerAbrechnungId()).isEqualTo(vorgaengerId);
             assertThat(result.geschaeftspartnerId()).isEqualTo("1000000001");
             assertThat(result.abrechnungsArt()).isEqualTo(AbrechnungsArt.ENDABRECHNUNG);
+            assertThat(result.verwaltungsgebuehr()).isEqualByComparingTo("150.00");
             assertThat(result.nutzungsobjekte()).containsExactly(nutzungsobjekt);
         }
 

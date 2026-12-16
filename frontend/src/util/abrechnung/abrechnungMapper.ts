@@ -29,6 +29,10 @@ export function toAbrechnungRequestDTO(
   if (abrechnungsArt === null) {
     throw new Error("Die Art der Abrechnung fehlt.");
   }
+  const verwaltungsgebuehr = abrechnung.verwaltungsgebuehr;
+  if (verwaltungsgebuehr === null) {
+    throw new Error("Die Verwaltungsgebühr fehlt.");
+  }
 
   const genutzt = abrechnung.zustellungsbevollmaechtigterGenutzt;
   return {
@@ -44,6 +48,7 @@ export function toAbrechnungRequestDTO(
     zeitraumVon: new Date(abrechnung.zeitraumVon),
     zeitraumBis: new Date(abrechnung.zeitraumBis),
     abrechnungsArt,
+    verwaltungsgebuehr,
     nutzungsobjekte: abrechnung.nutzungsobjekte.map(toNutzungsobjektRequestDTO),
   };
 }
@@ -79,6 +84,7 @@ export function toAbrechnungForm(
     zeitraumVon: toIsoDateString(abrechnung.zeitraumVon),
     zeitraumBis: toIsoDateString(abrechnung.zeitraumBis),
     abrechnungsArt: abrechnung.abrechnungsArt ?? null,
+    verwaltungsgebuehr: abrechnung.verwaltungsgebuehr ?? null,
     nutzungsobjekte:
       nutzungsobjekte.length > 0
         ? nutzungsobjekte

@@ -42,7 +42,7 @@ class AbrechnungDTOMapperTest {
                     null, null, false, false, null);
             final Abrechnung abrechnung = new Abrechnung(UUID.randomUUID(), UUID.randomUUID(), 2, null, "1000000001", true,
                     "2000000002", ZustellungsbevollmaechtigterTyp.VORMUND, VON, BIS, AbrechnungsArt.ZWISCHENABRECHNUNG,
-                    widerspruch, true, List.of(nutzungsobjekt));
+                    new BigDecimal("150.00"), widerspruch, true, List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO result = abrechnungDTOMapper.toDTO(abrechnung);
 
@@ -56,6 +56,7 @@ class AbrechnungDTOMapperTest {
             assertThat(result.zeitraumVon()).isEqualTo(VON);
             assertThat(result.zeitraumBis()).isEqualTo(BIS);
             assertThat(result.abrechnungsArt()).isEqualTo(AbrechnungsArt.ZWISCHENABRECHNUNG);
+            assertThat(result.verwaltungsgebuehr()).isEqualByComparingTo("150.00");
             assertThat(result.widerspruchVorhanden()).isTrue();
             assertThat(result.neuereVersionVorhanden()).isTrue();
             assertThat(result.nutzungsobjekte()).hasSize(1);
@@ -121,13 +122,14 @@ class AbrechnungDTOMapperTest {
                     Adressart.ADRESSE, "Marienplatz", "8", "12", null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, 12, null, false, List.of(positionDTO), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null,
-                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjektDTO));
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("150.00"), List.of(nutzungsobjektDTO));
 
             final Abrechnung result = abrechnungDTOMapper.toAbrechnung(projektId, requestDTO);
 
             assertThat(result.id()).isNull();
             assertThat(result.projektId()).isEqualTo(projektId);
             assertThat(result.geschaeftspartnerId()).isEqualTo("1000000001");
+            assertThat(result.verwaltungsgebuehr()).isEqualByComparingTo("150.00");
             assertThat(result.isWiderspruchVorhanden()).isFalse();
             assertThat(result.neuereVersionVorhanden()).isFalse();
             assertThat(result.nutzungsobjekte()).hasSize(1);
@@ -148,7 +150,7 @@ class AbrechnungDTOMapperTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
                     null, null, null, null, false, List.of(), List.of(mastDTO));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null,
-                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjektDTO));
+                    VON, BIS, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjektDTO));
 
             final Abrechnung result = abrechnungDTOMapper.toAbrechnung(UUID.randomUUID(), requestDTO);
 

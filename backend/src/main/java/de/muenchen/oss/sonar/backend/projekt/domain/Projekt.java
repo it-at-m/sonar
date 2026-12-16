@@ -2,7 +2,6 @@ package de.muenchen.oss.sonar.backend.projekt.domain;
 
 import de.muenchen.oss.sonar.backend.common.Zeitraum;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -24,16 +23,12 @@ public record Projekt(
         Stadtbezirk stadtbezirk,
         LocalDate abrechnungBeginn,
         LocalDate abrechnungEnde,
-        BigDecimal verwaltungsgebuehr,
         List<ProjektAdresse> adressen,
         UUID vorgaengerProjektId,
         List<LinkedProjekt> vorgaengerProjekte,
         List<LinkedProjekt> nachfolgerProjekte,
         boolean verknuepfungAbgelehnt,
         boolean verknuepfungMoeglich) {
-
-    // TODO Store the Verwaltungsgebuehr on the Projekt. Until then every Projekt is charged the same amount.
-    public static final BigDecimal VERWALTUNGSGEBUEHR = new BigDecimal("42");
 
     /**
      * Copies the addresses and the linked Projekte in, so that the Projekt stays immutable

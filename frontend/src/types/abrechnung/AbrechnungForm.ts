@@ -12,5 +12,6 @@ export interface AbrechnungForm {
   zeitraumVon: string;
   zeitraumBis: string;
   abrechnungsArt: AbrechnungRequestDTOAbrechnungsArtEnum | null;
+  verwaltungsgebuehr: number | null;
   nutzungsobjekte: AbrechnungNutzungsobjektForm[];
 }

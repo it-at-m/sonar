@@ -151,6 +151,7 @@ class AbrechnungIntegrationTest {
             eigeneAbrechnung.setZeitraumVon(VON);
             eigeneAbrechnung.setZeitraumBis(BIS);
             eigeneAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            eigeneAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             eigenePosition.setNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addPosition(eigenePosition);
@@ -179,6 +180,7 @@ class AbrechnungIntegrationTest {
             fremdeAbrechnung.setZeitraumVon(VON);
             fremdeAbrechnung.setZeitraumBis(BIS);
             fremdeAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            fremdeAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
 
             final AbrechnungPositionEntity fremdePosition = new AbrechnungPositionEntity();
             fremdePosition.setBeginn(VON);
@@ -240,6 +242,7 @@ class AbrechnungIntegrationTest {
             abrechnung0001.setZeitraumVon(LocalDate.of(2026, 1, 1));
             abrechnung0001.setZeitraumBis(BIS);
             abrechnung0001.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0001.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0001.setNutzungsobjekt(nutzungsobjekt0001);
             abrechnung0001.addNutzungsobjekt(nutzungsobjekt0001);
             abrechnung0001.addPosition(position0001);
@@ -268,6 +271,7 @@ class AbrechnungIntegrationTest {
             abrechnung0002.setZeitraumVon(LocalDate.of(2026, 3, 1));
             abrechnung0002.setZeitraumBis(BIS);
             abrechnung0002.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0002.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0002.setNutzungsobjekt(nutzungsobjekt0002);
             abrechnung0002.addNutzungsobjekt(nutzungsobjekt0002);
             abrechnung0002.addPosition(position0002);
@@ -296,6 +300,7 @@ class AbrechnungIntegrationTest {
             abrechnung0003.setZeitraumVon(LocalDate.of(2026, 2, 1));
             abrechnung0003.setZeitraumBis(BIS);
             abrechnung0003.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0003.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0003.setNutzungsobjekt(nutzungsobjekt0003);
             abrechnung0003.addNutzungsobjekt(nutzungsobjekt0003);
             abrechnung0003.addPosition(position0003);
@@ -355,6 +360,7 @@ class AbrechnungIntegrationTest {
             abrechnung0001.setZeitraumVon(VON);
             abrechnung0001.setZeitraumBis(LocalDate.of(2026, 6, 30));
             abrechnung0001.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0001.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0001.setNutzungsobjekt(nutzungsobjekt0001);
             abrechnung0001.addNutzungsobjekt(nutzungsobjekt0001);
             abrechnung0001.addPosition(position0001);
@@ -383,6 +389,7 @@ class AbrechnungIntegrationTest {
             abrechnung0002.setZeitraumVon(VON);
             abrechnung0002.setZeitraumBis(LocalDate.of(2026, 3, 31));
             abrechnung0002.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0002.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0002.setNutzungsobjekt(nutzungsobjekt0002);
             abrechnung0002.addNutzungsobjekt(nutzungsobjekt0002);
             abrechnung0002.addPosition(position0002);
@@ -428,6 +435,7 @@ class AbrechnungIntegrationTest {
             abrechnung0001.setZeitraumVon(LocalDate.of(2026, 1, 1));
             abrechnung0001.setZeitraumBis(BIS);
             abrechnung0001.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0001.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0001.setNutzungsobjekt(nutzungsobjekt0001);
             abrechnung0001.addNutzungsobjekt(nutzungsobjekt0001);
             abrechnung0001.addPosition(position0001);
@@ -456,6 +464,7 @@ class AbrechnungIntegrationTest {
             abrechnung0002.setZeitraumVon(LocalDate.of(2026, 3, 1));
             abrechnung0002.setZeitraumBis(BIS);
             abrechnung0002.setAbrechnungsArt(AbrechnungsArt.ZWISCHENABRECHNUNG);
+            abrechnung0002.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0002.setNutzungsobjekt(nutzungsobjekt0002);
             abrechnung0002.addNutzungsobjekt(nutzungsobjekt0002);
             abrechnung0002.addPosition(position0002);
@@ -484,6 +493,7 @@ class AbrechnungIntegrationTest {
             abrechnung0003.setZeitraumVon(LocalDate.of(2026, 2, 1));
             abrechnung0003.setZeitraumBis(BIS);
             abrechnung0003.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung0003.setVerwaltungsgebuehr(new BigDecimal("42"));
             position0003.setNutzungsobjekt(nutzungsobjekt0003);
             abrechnung0003.addNutzungsobjekt(nutzungsobjekt0003);
             abrechnung0003.addPosition(position0003);
@@ -542,6 +552,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ZWISCHENABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
             abrechnung.addPosition(position);
@@ -657,7 +668,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon, zeitraumBis,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("150.00"), List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO responseDTO = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -680,9 +691,9 @@ class AbrechnungIntegrationTest {
                     assertThat(berechnung.getAbrechnungszeitraumBis()).isEqualTo(zeitraumBis);
                     assertThat(berechnung.getGebuehrFlaechen()).isEqualByComparingTo("162");
                     assertThat(berechnung.getGebuehrUeberspannungen()).isEqualByComparingTo("0");
-                    assertThat(berechnung.getGebuehrVerwaltung()).isEqualByComparingTo("42");
-                    assertThat(berechnung.getGebuehrGesamt()).isEqualByComparingTo("204");
-                    assertThat(berechnung.getGebuehrZahlung()).isEqualByComparingTo("204");
+                    assertThat(berechnung.getGebuehrVerwaltung()).isEqualByComparingTo("150");
+                    assertThat(berechnung.getGebuehrGesamt()).isEqualByComparingTo("312");
+                    assertThat(berechnung.getGebuehrZahlung()).isEqualByComparingTo("312");
                     assertThat(berechnung.getFlaechenabschnitte()).singleElement().satisfies(flaechenabschnitt -> {
                         assertThat(flaechenabschnitt.getWocheBeginn()).isEqualTo(1);
                         assertThat(flaechenabschnitt.getWocheEnde()).isEqualTo(3);
@@ -712,7 +723,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("150.00"), List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO responseDTO = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -725,6 +736,7 @@ class AbrechnungIntegrationTest {
                     .expectBody(AbrechnungResponseDTO.class)
                     .value(dto -> {
                         assertThat(dto.projektId()).isEqualTo(projektId);
+                        assertThat(dto.verwaltungsgebuehr()).isEqualByComparingTo("150.00");
                         assertThat(dto.nutzungsobjekte()).hasSize(1);
                         assertThat(dto.nutzungsobjekte().getFirst().tageUnerlaubteNutzung()).isEqualTo(90);
                         assertThat(dto.nutzungsobjekte().getFirst().positionen().getFirst().flaeche())
@@ -738,6 +750,7 @@ class AbrechnungIntegrationTest {
                 final AbrechnungEntity abrechnung = abrechnungRepository.findById(responseDTO.id()).orElseThrow();
                 assertThat(abrechnung.getGeschaeftspartnerId()).isEqualTo("1000000001");
                 assertThat(abrechnung.getAbrechnungsArt()).isEqualTo(AbrechnungsArt.ENDABRECHNUNG);
+                assertThat(abrechnung.getVerwaltungsgebuehr()).isEqualByComparingTo("150.00");
                 assertThat(abrechnung.getNutzungsobjekte()).hasSize(1);
 
                 final NutzungsobjektEntity persisted = abrechnung.getNutzungsobjekte().getFirst();
@@ -766,7 +779,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -794,7 +807,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO responseDTO = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -838,7 +851,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(erste, zweite));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(erste, zweite));
 
             final AbrechnungResponseDTO responseDTO = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -867,7 +880,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, UUID.randomUUID())
@@ -889,7 +902,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -911,7 +924,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -933,7 +946,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BIS, VON,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -955,7 +968,7 @@ class AbrechnungIntegrationTest {
                     List.of(new AbrechnungMastRequestDTO(VON, BIS),
                             new AbrechnungMastRequestDTO(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28))));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO responseDTO = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -995,7 +1008,7 @@ class AbrechnungIntegrationTest {
                     List.of(),
                     List.of(new AbrechnungMastRequestDTO(BIS, VON)));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -1011,7 +1024,7 @@ class AbrechnungIntegrationTest {
         @Test
         void givenNoNutzungsobjekte_thenReturnBadRequest() {
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of());
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of());
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -1053,6 +1066,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
             abrechnung.addPosition(position);
@@ -1070,6 +1084,7 @@ class AbrechnungIntegrationTest {
                         assertThat(dto.versionsnummer()).isEqualTo(1);
                         assertThat(dto.neuereVersionVorhanden()).isFalse();
                         assertThat(dto.geschaeftspartnerId()).isEqualTo("1000000001");
+                        assertThat(dto.verwaltungsgebuehr()).isEqualByComparingTo("42");
                         assertThat(dto.nutzungsobjekte()).hasSize(1);
                         assertThat(dto.nutzungsobjekte().getFirst().adresse()).isEqualTo("Marienplatz");
                         assertThat(dto.nutzungsobjekte().getFirst().positionen().getFirst().flaeche())
@@ -1103,6 +1118,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             mast0001.setNutzungsobjekt(nutzungsobjekt);
             mast0002.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
@@ -1153,6 +1169,7 @@ class AbrechnungIntegrationTest {
             fremdeAbrechnung.setZeitraumVon(VON);
             fremdeAbrechnung.setZeitraumBis(BIS);
             fremdeAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            fremdeAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             fremdeAbrechnung.addNutzungsobjekt(nutzungsobjekt);
             fremdeAbrechnung.addPosition(position);
@@ -1215,6 +1232,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
             abrechnung.addPosition(position);
@@ -1256,6 +1274,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(BIS);
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addPosition(erstePosition);
@@ -1268,7 +1287,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(geaendertesNutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(geaendertesNutzungsobjekt));
 
             final AbrechnungResponseDTO neueVersion = restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersionId)
@@ -1307,7 +1326,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO ersteVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon,
-                    zeitraumBis, AbrechnungsArt.ENDABRECHNUNG, List.of(erstesNutzungsobjekt));
+                    zeitraumBis, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(erstesNutzungsobjekt));
 
             final AbrechnungResponseDTO ersteVersion = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -1328,7 +1347,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon,
-                    zeitraumBis, AbrechnungsArt.ENDABRECHNUNG, List.of(geaendertesNutzungsobjekt));
+                    zeitraumBis, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(geaendertesNutzungsobjekt));
 
             final AbrechnungResponseDTO neueVersion = restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersion.id())
@@ -1377,6 +1396,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(BIS);
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addPosition(erstePosition);
@@ -1389,7 +1409,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(geaendertesNutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(geaendertesNutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersionId)
@@ -1440,6 +1460,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(BIS);
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addPosition(erstePosition);
@@ -1452,7 +1473,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(geaendertesNutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(geaendertesNutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersionId)
@@ -1505,6 +1526,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(BIS);
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addPosition(erstePosition);
@@ -1517,7 +1539,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersionId)
@@ -1547,7 +1569,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, UUID.randomUUID())
@@ -1585,6 +1607,7 @@ class AbrechnungIntegrationTest {
             vorgaenger.setZeitraumVon(VON);
             vorgaenger.setZeitraumBis(BIS);
             vorgaenger.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            vorgaenger.setVerwaltungsgebuehr(new BigDecimal("42"));
             vorgaengerPosition.setNutzungsobjekt(vorgaengerNutzungsobjekt);
             vorgaenger.addNutzungsobjekt(vorgaengerNutzungsobjekt);
             vorgaenger.addPosition(vorgaengerPosition);
@@ -1597,7 +1620,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, vorgaengerId)
@@ -1639,6 +1662,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(BIS);
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             ersteVersion.addNutzungsobjekt(nutzungsobjekt);
             ersteVersion.addPosition(position);
@@ -1651,7 +1675,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjektDTO));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjektDTO));
 
             final UUID zweiteVersionId = restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersionId)
@@ -1714,6 +1738,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(BIS);
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             ersteVersion.addNutzungsobjekt(nutzungsobjekt);
             ersteVersion.addPosition(position);
@@ -1726,7 +1751,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjektDTO));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjektDTO));
 
             final UUID zweiteVersionId = restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersionId)
@@ -1774,6 +1799,7 @@ class AbrechnungIntegrationTest {
             einzigeVersion.setZeitraumVon(VON);
             einzigeVersion.setZeitraumBis(BIS);
             einzigeVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            einzigeVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             einzigeVersion.addNutzungsobjekt(nutzungsobjekt);
             einzigeVersion.addPosition(position);
@@ -1815,6 +1841,7 @@ class AbrechnungIntegrationTest {
             eigeneAbrechnung.setZeitraumVon(VON);
             eigeneAbrechnung.setZeitraumBis(BIS);
             eigeneAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            eigeneAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             eigenePosition.setNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addPosition(eigenePosition);
@@ -1843,6 +1870,7 @@ class AbrechnungIntegrationTest {
             fremdeAbrechnung.setZeitraumVon(VON);
             fremdeAbrechnung.setZeitraumBis(BIS);
             fremdeAbrechnung.setAbrechnungsArt(AbrechnungsArt.ZWISCHENABRECHNUNG);
+            fremdeAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             fremdePosition.setNutzungsobjekt(fremdesNutzungsobjekt);
             fremdeAbrechnung.addNutzungsobjekt(fremdesNutzungsobjekt);
             fremdeAbrechnung.addPosition(fremdePosition);
@@ -1855,7 +1883,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjektDTO));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjektDTO));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_VERSION_PATH, projektId, eigeneAbrechnungId)
@@ -1901,6 +1929,7 @@ class AbrechnungIntegrationTest {
             fremdeAbrechnung.setZeitraumVon(VON);
             fremdeAbrechnung.setZeitraumBis(BIS);
             fremdeAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            fremdeAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             fremdeAbrechnung.addNutzungsobjekt(nutzungsobjekt);
             fremdeAbrechnung.addPosition(position);
@@ -1972,6 +2001,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
             abrechnung.addPosition(position);
@@ -2015,6 +2045,7 @@ class AbrechnungIntegrationTest {
             ersteAbrechnung.setZeitraumVon(VON);
             ersteAbrechnung.setZeitraumBis(BIS);
             ersteAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(gemeinsamesNutzungsobjekt);
             ersteAbrechnung.addNutzungsobjekt(gemeinsamesNutzungsobjekt);
             ersteAbrechnung.addPosition(erstePosition);
@@ -2038,6 +2069,7 @@ class AbrechnungIntegrationTest {
                 zweiteAbrechnung.setZeitraumVon(VON);
                 zweiteAbrechnung.setZeitraumBis(BIS);
                 zweiteAbrechnung.setAbrechnungsArt(AbrechnungsArt.ZWISCHENABRECHNUNG);
+                zweiteAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
                 zweitePosition.setNutzungsobjekt(gespeichertesNutzungsobjekt);
                 zweiteAbrechnung.addNutzungsobjekt(gespeichertesNutzungsobjekt);
                 zweiteAbrechnung.addPosition(zweitePosition);
@@ -2085,6 +2117,7 @@ class AbrechnungIntegrationTest {
             eigeneAbrechnung.setZeitraumVon(VON);
             eigeneAbrechnung.setZeitraumBis(BIS);
             eigeneAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            eigeneAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             eigenePosition.setNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addPosition(eigenePosition);
@@ -2128,6 +2161,7 @@ class AbrechnungIntegrationTest {
             fremdeAbrechnung.setZeitraumVon(VON);
             fremdeAbrechnung.setZeitraumBis(BIS);
             fremdeAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            fremdeAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             fremdePosition.setNutzungsobjekt(fremdesNutzungsobjekt);
             fremdeAbrechnung.addNutzungsobjekt(fremdesNutzungsobjekt);
             fremdeAbrechnung.addPosition(fremdePosition);
@@ -2186,6 +2220,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
             abrechnung.addPosition(position);
@@ -2244,6 +2279,7 @@ class AbrechnungIntegrationTest {
             abrechnung.setZeitraumVon(VON);
             abrechnung.setZeitraumBis(BIS);
             abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             position.setNutzungsobjekt(nutzungsobjekt);
             abrechnung.addNutzungsobjekt(nutzungsobjekt);
             abrechnung.addPosition(position);
@@ -2311,6 +2347,7 @@ class AbrechnungIntegrationTest {
             ersteAbrechnung.setZeitraumVon(VON);
             ersteAbrechnung.setZeitraumBis(BIS);
             ersteAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(nutzungsobjekt);
             ersteAbrechnung.addNutzungsobjekt(nutzungsobjekt);
             ersteAbrechnung.addPosition(erstePosition);
@@ -2329,7 +2366,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             final AbrechnungResponseDTO zweiteAbrechnung = restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -2378,7 +2415,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -2425,7 +2462,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, anderesProjektId)
@@ -2462,7 +2499,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("15.00"), new BigDecimal("3.00"), new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null,
-                    LocalDate.of(2026, 4, 1), LocalDate.of(2026, 6, 30), AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(nutzungsobjekt));
+                    LocalDate.of(2026, 4, 1), LocalDate.of(2026, 6, 30), AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, nachfolgerProjektId)
@@ -2511,7 +2548,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("45.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, vorgaengerProjektId)
@@ -2537,7 +2574,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, VON, BIS,
-                    AbrechnungsArt.ZWISCHENABRECHNUNG, List.of(erstesNutzungsobjekt, zweitesNutzungsobjekt));
+                    AbrechnungsArt.ZWISCHENABRECHNUNG, new BigDecimal("42"), List.of(erstesNutzungsobjekt, zweitesNutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -2624,6 +2661,7 @@ class AbrechnungIntegrationTest {
             spaeteAbrechnung.setZeitraumVon(LocalDate.of(2026, 4, 1));
             spaeteAbrechnung.setZeitraumBis(LocalDate.of(2026, 6, 30));
             spaeteAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            spaeteAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             spaetePosition.setNutzungsobjekt(spaetesNutzungsobjekt);
             spaeteAbrechnung.addNutzungsobjekt(spaetesNutzungsobjekt);
             spaeteAbrechnung.addPosition(spaetePosition);
@@ -2650,6 +2688,7 @@ class AbrechnungIntegrationTest {
             frueheAbrechnung.setZeitraumVon(VON);
             frueheAbrechnung.setZeitraumBis(BIS);
             frueheAbrechnung.setAbrechnungsArt(AbrechnungsArt.ZWISCHENABRECHNUNG);
+            frueheAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             fruehePosition.setNutzungsobjekt(fruehesNutzungsobjekt);
             frueheAbrechnung.addNutzungsobjekt(fruehesNutzungsobjekt);
             frueheAbrechnung.addPosition(fruehePosition);
@@ -2690,6 +2729,7 @@ class AbrechnungIntegrationTest {
             ersteVersion.setZeitraumVon(VON);
             ersteVersion.setZeitraumBis(LocalDate.of(2026, 9, 30));
             ersteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            ersteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             erstePosition.setNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addNutzungsobjekt(erstesNutzungsobjekt);
             ersteVersion.addPosition(erstePosition);
@@ -2717,6 +2757,7 @@ class AbrechnungIntegrationTest {
             zweiteVersion.setZeitraumVon(VON);
             zweiteVersion.setZeitraumBis(LocalDate.of(2026, 6, 30));
             zweiteVersion.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            zweiteVersion.setVerwaltungsgebuehr(new BigDecimal("42"));
             zweitePosition.setNutzungsobjekt(zweitesNutzungsobjekt);
             zweiteVersion.addNutzungsobjekt(zweitesNutzungsobjekt);
             zweiteVersion.addPosition(zweitePosition);
@@ -2771,6 +2812,7 @@ class AbrechnungIntegrationTest {
             eigeneAbrechnung.setZeitraumVon(VON);
             eigeneAbrechnung.setZeitraumBis(BIS);
             eigeneAbrechnung.setAbrechnungsArt(AbrechnungsArt.ZWISCHENABRECHNUNG);
+            eigeneAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             eigenePosition.setNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addNutzungsobjekt(eigenesNutzungsobjekt);
             eigeneAbrechnung.addPosition(eigenePosition);
@@ -2820,6 +2862,7 @@ class AbrechnungIntegrationTest {
             vorgaengerAbrechnung.setZeitraumVon(VON);
             vorgaengerAbrechnung.setZeitraumBis(BIS);
             vorgaengerAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            vorgaengerAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             vorgaengerPosition.setNutzungsobjekt(vorgaengerNutzungsobjekt);
             vorgaengerAbrechnung.addNutzungsobjekt(vorgaengerNutzungsobjekt);
             vorgaengerAbrechnung.addPosition(vorgaengerPosition);
@@ -2832,7 +2875,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("12.00"), new BigDecimal("3.00"), new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null,
-                    LocalDate.of(2026, 4, 1), LocalDate.of(2026, 6, 30), AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    LocalDate.of(2026, 4, 1), LocalDate.of(2026, 6, 30), AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -2871,6 +2914,7 @@ class AbrechnungIntegrationTest {
             vorgaengerAbrechnung.setZeitraumVon(VON);
             vorgaengerAbrechnung.setZeitraumBis(BIS);
             vorgaengerAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            vorgaengerAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             vorgaengerPosition.setNutzungsobjekt(vorgaengerNutzungsobjekt);
             vorgaengerAbrechnung.addNutzungsobjekt(vorgaengerNutzungsobjekt);
             vorgaengerAbrechnung.addPosition(vorgaengerPosition);
@@ -2883,7 +2927,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("12.00"), new BigDecimal("3.00"), new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null,
-                    LocalDate.of(2026, 4, 2), LocalDate.of(2026, 6, 30), AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    LocalDate.of(2026, 4, 2), LocalDate.of(2026, 6, 30), AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)
@@ -2905,7 +2949,7 @@ class AbrechnungIntegrationTest {
                             new BigDecimal("36.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(ABRECHNUNG_PATH, projektId)

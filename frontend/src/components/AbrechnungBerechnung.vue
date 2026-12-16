@@ -2,7 +2,7 @@
   <v-row>
     <v-col
       cols="12"
-      md="4"
+      md="3"
     >
       <sonar-date-field
         id="berechnung-zeitraum-von"
@@ -21,7 +21,7 @@
     </v-col>
     <v-col
       cols="12"
-      md="4"
+      md="3"
     >
       <sonar-date-field
         id="berechnung-zeitraum-bis"
@@ -30,6 +30,22 @@
         :rules="[requiredRule]"
         :zeitraum-beginn="abrechnung.zeitraumVon"
         zeitraum-einheit="week"
+      />
+    </v-col>
+    <v-col
+      cols="12"
+      md="2"
+    >
+      <v-number-input
+        id="berechnung-verwaltungsgebuehr"
+        v-model="abrechnung.verwaltungsgebuehr"
+        control-variant="hidden"
+        label="Verwaltungsgebühr"
+        :max="999.99"
+        :min="0"
+        :precision="2"
+        :rules="[requiredRule]"
+        suffix="€"
       />
     </v-col>
     <v-col

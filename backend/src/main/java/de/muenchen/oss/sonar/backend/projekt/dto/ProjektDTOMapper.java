@@ -7,7 +7,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR, imports = Projekt.class)
+@Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface ProjektDTOMapper {
 
     ProjektResponseDTO toDTO(Projekt projekt);
@@ -15,7 +15,6 @@ public interface ProjektDTOMapper {
     VorgaengerVorschlagResponseDTO toDTO(VorgaengerVorschlag vorgaengerVorschlag);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "verwaltungsgebuehr", expression = "java(Projekt.VERWALTUNGSGEBUEHR)")
     @Mapping(target = "vorgaengerProjektId", ignore = true)
     @Mapping(target = "vorgaengerProjekte", ignore = true)
     @Mapping(target = "nachfolgerProjekte", ignore = true)

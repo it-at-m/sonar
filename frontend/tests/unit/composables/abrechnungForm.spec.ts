@@ -85,6 +85,13 @@ describe("abrechnungForm.ts", () => {
       expect(isDirty()).toBe(true);
     });
 
+    it("givenVerwaltungsgebuehrOfZero_thenReturnTrue", () => {
+      const { abrechnung, isDirty } = useAbrechnungForm();
+      abrechnung.value.verwaltungsgebuehr = 0;
+
+      expect(isDirty()).toBe(true);
+    });
+
     it("givenFilledNutzungsobjekt_thenReturnTrue", () => {
       const { abrechnung, isDirty } = useAbrechnungForm();
       itemAt(abrechnung.value.nutzungsobjekte).adresse = "Marienplatz";
@@ -116,6 +123,7 @@ describe("abrechnungForm.ts", () => {
         zeitraumVon: "2026-01-01",
         zeitraumBis: "2026-03-31",
         abrechnungsArt: AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG,
+        verwaltungsgebuehr: 42,
         nutzungsobjekte: [createAbrechnungNutzungsobjekt()],
       });
 
@@ -132,6 +140,7 @@ describe("abrechnungForm.ts", () => {
         zeitraumVon: "2026-01-01",
         zeitraumBis: "2026-03-31",
         abrechnungsArt: AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG,
+        verwaltungsgebuehr: 42,
         nutzungsobjekte: [createAbrechnungNutzungsobjekt()],
       });
 
@@ -155,6 +164,7 @@ describe("abrechnungForm.ts", () => {
         zeitraumVon: "2026-01-01",
         zeitraumBis: "2026-03-31",
         abrechnungsArt: AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG,
+        verwaltungsgebuehr: 42,
         nutzungsobjekte: [nutzungsobjekt],
       });
 

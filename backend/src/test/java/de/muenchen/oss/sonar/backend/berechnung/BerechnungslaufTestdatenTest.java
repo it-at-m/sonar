@@ -74,7 +74,6 @@ class BerechnungslaufTestdatenTest {
                 Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL,
                 zeitraumVon(input),
                 abrechnungsdatum(input),
-                input.get("verwaltungsgebuehren").decimalValue(),
                 List.of(),
                 null,
                 toVorgaengerProjekte(input), List.of(), false, false);
@@ -98,7 +97,7 @@ class BerechnungslaufTestdatenTest {
 
     private static Abrechnung toAbrechnung(final JsonNode input) {
         return new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                zeitraumVon(input), abrechnungsdatum(input), AbrechnungsArt.ENDABRECHNUNG, null, false,
+                zeitraumVon(input), abrechnungsdatum(input), AbrechnungsArt.ENDABRECHNUNG, input.get("verwaltungsgebuehren").decimalValue(), null, false,
                 toNutzungsobjekte(input));
     }
 

@@ -57,7 +57,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -69,9 +69,84 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BIS, VON,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Das Ende des Zeitraums darf nicht vor dessen Beginn liegen.");
+        }
+    }
+
+    @Nested
+    class Verwaltungsgebuehr {
+        @Test
+        void givenVerwaltungsgebuehrOfZero_thenNoViolation() {
+            final AbrechnungPositionRequestDTO position = new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, List.of(nutzungsobjekt));
+
+            assertThat(validator.validate(requestDTO)).isEmpty();
+        }
+
+        @Test
+        void givenNoVerwaltungsgebuehr_thenViolation() {
+            final AbrechnungPositionRequestDTO position = new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, null, List.of(nutzungsobjekt));
+
+            assertThat(validator.validate(requestDTO)).hasSize(1);
+        }
+
+        @Test
+        void givenNegativeVerwaltungsgebuehr_thenViolation() {
+            final AbrechnungPositionRequestDTO position = new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("-0.01"), List.of(nutzungsobjekt));
+
+            assertThat(validator.validate(requestDTO)).hasSize(1);
+        }
+
+        @Test
+        void givenFractionOfACent_thenViolation() {
+            final AbrechnungPositionRequestDTO position = new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42.005"), List.of(nutzungsobjekt));
+
+            assertThat(validator.validate(requestDTO)).hasSize(1);
+        }
+
+        @Test
+        void givenHighestVerwaltungsgebuehr_thenNoViolation() {
+            final AbrechnungPositionRequestDTO position = new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("999.99"), List.of(nutzungsobjekt));
+
+            assertThat(validator.validate(requestDTO)).isEmpty();
+        }
+
+        @Test
+        void givenVerwaltungsgebuehrOfThousand_thenViolation() {
+            final AbrechnungPositionRequestDTO position = new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"),
+                    new BigDecimal("3.00"), new BigDecimal("36.00"));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("1000.00"), List.of(nutzungsobjekt));
+
+            assertThat(validator.validate(requestDTO)).hasSize(1);
         }
     }
 
@@ -84,7 +159,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", true, "2000000002",
-                    ZustellungsbevollmaechtigterTyp.VORMUND, VON, BIS, AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    ZustellungsbevollmaechtigterTyp.VORMUND, VON, BIS, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -96,7 +171,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", true, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Zu einem Zustellungsbevollmächtigten sind ID und Typ anzugeben.");
         }
@@ -108,7 +183,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, "2000000002", null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Ohne Zustellungsbevollmächtigten sind weder ID noch Typ anzugeben.");
         }
@@ -123,7 +198,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -135,7 +210,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", null, null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Zu einer Adresse sind Adresse und Hausnummer von anzugeben.");
         }
@@ -147,7 +222,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, "Sendling", null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Zu einer Adresse sind weder Flurstück noch Gemarkung anzugeben.");
         }
@@ -159,7 +234,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", "12", null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -174,7 +249,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.FLURSTUECK, null, null, null, "1234/5", "Sendling", null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -186,7 +261,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.FLURSTUECK, null, null, null, "1234/5", null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Zu einem Flurstück sind Flurstück und Gemarkung anzugeben.");
         }
@@ -199,7 +274,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.FLURSTUECK, "Marienplatz", null, null, "1234/5", "Sendling", null, null, null, null, null, null, false,
                     List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Zu einem Flurstück sind weder Adresse noch Hausnummern anzugeben.");
         }
@@ -214,7 +289,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, VON, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Der Zeitraum der unerlaubten Nutzung ist mit Beginn und Ende anzugeben.");
         }
@@ -226,7 +301,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, VON, BIS, 12, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO))
                     .containsExactly("Bitte entweder den Zeitraum oder die Anzahl der Tage der unerlaubten Nutzung angeben.");
@@ -242,7 +317,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Das Ende einer Position darf nicht vor deren Beginn liegen.");
         }
@@ -254,7 +329,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).hasSize(1);
         }
@@ -266,7 +341,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).hasSize(1);
         }
@@ -278,7 +353,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).hasSize(1);
         }
@@ -293,7 +368,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -304,7 +379,7 @@ class AbrechnungRequestDTOTest {
             final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).hasSize(1);
         }
@@ -320,7 +395,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.SONSTIGES), "Gerüst über dem Gehweg", null, null, null,
                     null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -333,7 +408,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), "Gerüst über dem Gehweg", null, null, null,
                     null, false, List.of(position), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Eine Beschreibung der Nutzung ist nur zu Sonstiges anzugeben.");
         }
@@ -348,7 +423,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(),
                     List.of(mast));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -360,7 +435,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(),
                     List.of(mast));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(messagesOf(requestDTO)).containsExactly("Das Ende eines Masten darf nicht vor dessen Beginn liegen.");
         }
@@ -372,7 +447,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(),
                     List.of(mast));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).hasSize(1);
         }
@@ -383,7 +458,7 @@ class AbrechnungRequestDTOTest {
         @Test
         void givenNoNutzungsobjekte_thenViolation() {
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of());
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of());
 
             assertThat(validator.validate(requestDTO)).hasSize(1);
         }
@@ -401,7 +476,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, null, null, null, null, null, null, false,
                     List.of(zweitePosition), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(erstesNutzungsobjekt, zweitesNutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(erstesNutzungsobjekt, zweitesNutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }
@@ -419,7 +494,7 @@ class AbrechnungRequestDTOTest {
                     Adressart.ADRESSE, "Sendlinger Straße", "1", null, null, null, null, null, null, null, null, null, false,
                     List.of(zweitePosition), List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(erstesNutzungsobjekt, zweitesNutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(erstesNutzungsobjekt, zweitesNutzungsobjekt));
 
             assertThat(validator.validate(requestDTO)).isEmpty();
         }

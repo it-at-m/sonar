@@ -29,6 +29,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -50,6 +51,7 @@ describe("abrechnungMapper.ts", () => {
       expect(requestDTO.abrechnungsArt).toBe(
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG
       );
+      expect(requestDTO.verwaltungsgebuehr).toBe(42);
       expect(requestDTO.zeitraumVon).toEqual(new Date("2026-01-01"));
       expect(itemAt(requestDTO.nutzungsobjekte).adresse).toBe("Marienplatz");
       expect(itemAt(requestDTO.nutzungsobjekte).nutzungen).toEqual([
@@ -64,6 +66,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -96,6 +99,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = "Marienplatz";
@@ -127,6 +131,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = "Marienplatz";
@@ -154,6 +159,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -187,6 +193,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.art = ProjektAdresseRequestDTOArtEnum.FLURSTUECK;
@@ -222,6 +229,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -251,6 +259,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -286,6 +295,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -320,6 +330,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -353,6 +364,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = " Marienplatz ";
@@ -400,6 +412,32 @@ describe("abrechnungMapper.ts", () => {
       expect(() => toAbrechnungRequestDTO(abrechnung.value)).toThrow();
     });
 
+    it("givenMissingVerwaltungsgebuehr_thenThrow", () => {
+      const { abrechnung } = useAbrechnungForm();
+      abrechnung.value.geschaeftspartnerId = "1000000001";
+      abrechnung.value.zeitraumVon = "2026-01-01";
+      abrechnung.value.zeitraumBis = "2026-03-31";
+      abrechnung.value.abrechnungsArt =
+        AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = null;
+
+      const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
+      nutzungsobjekt.adresse = "Marienplatz";
+      nutzungsobjekt.hausnummerVon = "8";
+      nutzungsobjekt.nutzungen = [
+        ProjektAdresseRequestDTONutzungenEnum.BAUZAUN,
+      ];
+
+      const position = itemAt(nutzungsobjekt.positionen);
+      position.beginn = "2026-01-01";
+      position.ende = "2026-03-31";
+      position.laenge = 12;
+      position.breite = 3;
+      position.flaeche = 36;
+
+      expect(() => toAbrechnungRequestDTO(abrechnung.value)).toThrow();
+    });
+
     it("givenNewNutzungsobjekt_thenSendNoId", () => {
       const { abrechnung } = useAbrechnungForm();
       abrechnung.value.geschaeftspartnerId = "1000000001";
@@ -407,6 +445,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.adresse = "Marienplatz";
@@ -433,6 +472,7 @@ describe("abrechnungMapper.ts", () => {
       abrechnung.value.zeitraumBis = "2026-03-31";
       abrechnung.value.abrechnungsArt =
         AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+      abrechnung.value.verwaltungsgebuehr = 42;
 
       const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
       nutzungsobjekt.uebernahme = {
@@ -471,6 +511,7 @@ describe("abrechnungMapper.ts", () => {
         zeitraumVon: new Date("2026-01-01"),
         zeitraumBis: new Date("2026-03-31"),
         abrechnungsArt: "ZWISCHENABRECHNUNG",
+        verwaltungsgebuehr: 150,
         nutzungsobjekte: [
           {
             id: "123e4567-e89b-12d3-a456-426614174002",
@@ -509,6 +550,7 @@ describe("abrechnungMapper.ts", () => {
       expect(form.abrechnungsArt).toBe(
         AbrechnungRequestDTOAbrechnungsArtEnum.ZWISCHENABRECHNUNG
       );
+      expect(form.verwaltungsgebuehr).toBe(150);
 
       const nutzungsobjekt = itemAt(form.nutzungsobjekte);
       expect(nutzungsobjekt.art).toBe(ProjektAdresseRequestDTOArtEnum.ADRESSE);
@@ -536,6 +578,7 @@ describe("abrechnungMapper.ts", () => {
         zeitraumVon: new Date("2026-01-01"),
         zeitraumBis: new Date("2026-03-31"),
         abrechnungsArt: "ENDABRECHNUNG",
+        verwaltungsgebuehr: 42.5,
         nutzungsobjekte: [
           {
             art: "FLURSTUECK",
@@ -560,6 +603,7 @@ describe("abrechnungMapper.ts", () => {
       expect(requestDTO.geschaeftspartnerId).toBe("1000000001");
       expect(requestDTO.zeitraumVon).toEqual(new Date("2026-01-01"));
       expect(requestDTO.zeitraumBis).toEqual(new Date("2026-03-31"));
+      expect(requestDTO.verwaltungsgebuehr).toBe(42.5);
       expect(itemAt(requestDTO.nutzungsobjekte).flurstueck).toBe("1234/5");
       expect(itemAt(requestDTO.nutzungsobjekte).gemarkung).toBe("Sendling");
       expect(
@@ -605,6 +649,7 @@ describe("abrechnungMapper.ts", () => {
       expect(form.geschaeftspartnerId).toBe("");
       expect(form.zeitraumVon).toBe("");
       expect(form.abrechnungsArt).toBeNull();
+      expect(form.verwaltungsgebuehr).toBeNull();
       expect(form.nutzungsobjekte).toHaveLength(1);
       expect(itemAt(form.nutzungsobjekte).adresse).toBe("");
       expect(itemAt(form.nutzungsobjekte).positionen).toHaveLength(1);

@@ -61,8 +61,8 @@ class BerechnungServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(nutzungsobjektId, Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of(mast));
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
-            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, new BigDecimal("42"), List.of(), null,
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), null, false, List.of(nutzungsobjekt));
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(), null,
                     List.of(), List.of(), false, false);
 
             unitUnderTest.calculateAndSave(projekt, abrechnung, List.of());
@@ -119,8 +119,8 @@ class BerechnungServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
-            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30), BigDecimal.ZERO,
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(nutzungsobjekt));
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30),
                     List.of(), null, List.of(), List.of(), false, false);
 
             unitUnderTest.calculateAndSave(projekt, abrechnung, List.of());
@@ -139,13 +139,13 @@ class BerechnungServiceTest {
             final AbrechnungNutzungsobjekt eigenesNutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(eigenePosition), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(eigenesNutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(eigenesNutzungsobjekt));
             final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
                     new BigDecimal("12.00"), new BigDecimal("10.00"), new BigDecimal("120.00"));
             final AbrechnungNutzungsobjekt nutzungsobjektAmMarienplatz = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmMarienplatz), List.of());
-            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
+            final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0002", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
                     List.of(), vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
 
             unitUnderTest.calculateAndSave(projekt, abrechnung,

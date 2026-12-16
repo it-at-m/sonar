@@ -61,8 +61,8 @@ public final class BerechnungslaufService {
                 Stream.concat(flaechenadressen.stream(), vorgaengerFlaechenadressen.stream()).toList(),
                 Stream.concat(ueberspannungsadressen.stream(), vorgaengerUeberspannungsadressen.stream()).toList());
 
-        return new Berechnungslauf(projekt, username, vorabrechnung, flaechenadressen, ueberspannungsadressen,
-                vorgaengerFlaechenadressen, zeitraum);
+        return new Berechnungslauf(projekt, username, abrechnung.verwaltungsgebuehr(), vorabrechnung, flaechenadressen,
+                ueberspannungsadressen, vorgaengerFlaechenadressen, zeitraum);
     }
 
     /**

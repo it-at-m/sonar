@@ -204,6 +204,7 @@ describe("AbrechnungAnlegenView.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -245,6 +246,7 @@ describe("AbrechnungAnlegenView.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -283,6 +285,7 @@ describe("AbrechnungAnlegenView.vue", () => {
         zeitraumVon: "2026-01-05",
         zeitraumBis: "2026-01-25",
         abrechnungsArt: "ENDABRECHNUNG",
+        verwaltungsgebuehr: 42,
         neuereVersionVorhanden: false,
         nutzungsobjekte: [
           {
@@ -347,6 +350,7 @@ describe("AbrechnungAnlegenView.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";

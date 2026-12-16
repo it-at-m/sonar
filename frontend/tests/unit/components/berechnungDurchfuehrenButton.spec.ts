@@ -394,6 +394,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -429,6 +430,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -466,6 +468,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -506,6 +509,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -541,6 +545,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -579,6 +584,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -613,6 +619,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -650,6 +657,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -680,6 +688,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";
@@ -709,6 +718,7 @@ describe("BerechnungDurchfuehrenButton.vue", () => {
     abrechnung.value.zeitraumBis = "2026-01-25";
     abrechnung.value.abrechnungsArt =
       AbrechnungRequestDTOAbrechnungsArtEnum.ENDABRECHNUNG;
+    abrechnung.value.verwaltungsgebuehr = 42;
     const nutzungsobjekt = itemAt(abrechnung.value.nutzungsobjekte);
     nutzungsobjekt.adresse = "Marienplatz";
     nutzungsobjekt.hausnummerVon = "8";

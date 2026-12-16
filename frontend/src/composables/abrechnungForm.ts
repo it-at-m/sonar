@@ -17,6 +17,7 @@ export function useAbrechnungForm() {
     zeitraumVon: "",
     zeitraumBis: "",
     abrechnungsArt: null,
+    verwaltungsgebuehr: null,
     nutzungsobjekte: [createAbrechnungNutzungsobjekt()],
   });
 
@@ -71,7 +72,8 @@ export function useAbrechnungForm() {
       form.zustellungsbevollmaechtigterTyp !== null ||
       form.zeitraumVon ||
       form.zeitraumBis ||
-      form.abrechnungsArt !== null
+      form.abrechnungsArt !== null ||
+      form.verwaltungsgebuehr !== null
     ) {
       return true;
     }

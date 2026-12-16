@@ -56,6 +56,7 @@ describe("AbrechnungTabs.vue", () => {
       zeitraumVon: "",
       zeitraumBis: "",
       abrechnungsArt: null,
+      verwaltungsgebuehr: null,
       nutzungsobjekte: [
         {
           id: "nutzungsobjekt-0",
@@ -92,6 +93,7 @@ describe("AbrechnungTabs.vue", () => {
       zeitraumVon: "",
       zeitraumBis: "",
       abrechnungsArt: null,
+      verwaltungsgebuehr: null,
       nutzungsobjekte: [
         {
           id: "nutzungsobjekt-0",
@@ -128,6 +130,7 @@ describe("AbrechnungTabs.vue", () => {
       zeitraumVon: "",
       zeitraumBis: "",
       abrechnungsArt: null,
+      verwaltungsgebuehr: null,
       nutzungsobjekte: [
         {
           id: "nutzungsobjekt-0",
@@ -183,6 +186,7 @@ describe("AbrechnungTabs.vue", () => {
         zeitraumVon: "",
         zeitraumBis: "",
         abrechnungsArt: null,
+        verwaltungsgebuehr: null,
         nutzungsobjekte: [
           {
             id: "nutzungsobjekt-0",
@@ -223,6 +227,7 @@ describe("AbrechnungTabs.vue", () => {
         zeitraumVon: "",
         zeitraumBis: "",
         abrechnungsArt: null,
+        verwaltungsgebuehr: null,
         nutzungsobjekte: [
           {
             id: "nutzungsobjekt-0",

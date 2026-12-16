@@ -123,6 +123,7 @@ class WiderspruchIntegrationTest {
         abrechnung.setZeitraumVon(VON);
         abrechnung.setZeitraumBis(BIS);
         abrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+        abrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
         position.setNutzungsobjekt(nutzungsobjekt);
         abrechnung.addNutzungsobjekt(nutzungsobjekt);
         abrechnung.addPosition(position);

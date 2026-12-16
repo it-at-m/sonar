@@ -223,7 +223,7 @@ public class AbrechnungService {
                 abrechnung.vorgaengerAbrechnungId(), abrechnung.geschaeftspartnerId(),
                 abrechnung.zustellungsbevollmaechtigterGenutzt(), abrechnung.zustellungsbevollmaechtigterId(),
                 abrechnung.zustellungsbevollmaechtigterTyp(), abrechnung.zeitraumVon(), abrechnung.zeitraumBis(),
-                abrechnung.abrechnungsArt(), abrechnung.widerspruch(), abrechnung.neuereVersionVorhanden(),
+                abrechnung.abrechnungsArt(), abrechnung.verwaltungsgebuehr(), abrechnung.widerspruch(), abrechnung.neuereVersionVorhanden(),
                 nutzungsobjekte);
     }
 

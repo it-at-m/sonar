@@ -62,9 +62,9 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(nutzungsobjekt));
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO, List.of(), null,
+                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(), null,
                             List.of(), List.of(), false, false));
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
 
@@ -93,11 +93,11 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 31), AbrechnungsArt.ENDABRECHNUNG, null, false,
+                    LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 31), AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false,
                     List.of(nutzungsobjekt));
             when(projektService.getProjekt(PROJEKT_ID)).thenReturn(
                     new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, LocalDate.of(2026, 1, 5), LocalDate.of(2026, 3, 22),
-                            BigDecimal.ZERO, List.of(), null, List.of(),
+                            List.of(), null, List.of(),
                             List.of(), false, false));
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
 
@@ -114,9 +114,9 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(nutzungsobjekt));
             when(projektService.getProjekt(PROJEKT_ID)).thenReturn(
-                    new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30), BigDecimal.ZERO, List.of(), null,
+                    new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, LocalDate.of(2025, 3, 30), List.of(), null,
                             List.of(), List.of(), false, false));
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
 
@@ -138,9 +138,9 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(nutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(nutzungsobjekt));
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO, List.of(), null,
+                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(), null,
                             List.of(), List.of(), false, false));
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
 
@@ -161,7 +161,7 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt eigenesNutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(eigenePosition), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(eigenesNutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(eigenesNutzungsobjekt));
             final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
                     new BigDecimal("6.00"), new BigDecimal("10.00"), new BigDecimal("60.00"));
             final AbrechnungNutzungsobjekt nutzungsobjektAmMarienplatz = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
@@ -172,7 +172,7 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjektAmRindermarkt = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Rindermarkt", "3", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmRindermarkt), List.of());
-            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
                     List.of(), vorgaengerProjektId, List.of(new LinkedProjekt(vorgaengerProjektId, "2026-0001")), List.of(), false, false);
             when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
@@ -195,7 +195,7 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt eigenesNutzungsobjekt = new AbrechnungNutzungsobjekt(UUID.randomUUID(), Adressart.ADRESSE,
                     "Musterstrasse", "1", null, null, null, null, null, null, null, null, null, false, List.of(eigenePosition), List.of());
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(eigenesNutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(eigenesNutzungsobjekt));
             final AbrechnungPosition positionAmMarienplatz = new AbrechnungPosition(UUID.randomUUID(), BEGINN, ENDE,
                     new BigDecimal("6.00"), new BigDecimal("10.00"), new BigDecimal("60.00"));
             final AbrechnungNutzungsobjekt nutzungsobjektAmMarienplatz = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
@@ -206,7 +206,7 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt nutzungsobjektAmRindermarkt = new AbrechnungNutzungsobjekt(UUID.randomUUID(),
                     Adressart.ADRESSE, "Rindermarkt", "3", null, null, null, null, null, null, null, null, null, false,
                     List.of(positionAmRindermarkt), List.of());
-            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO,
+            final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE,
                     List.of(), vorgaengerProjekt0003Id, List.of(new LinkedProjekt(vorgaengerProjekt0001Id, "2026-0001"),
                             new LinkedProjekt(vorgaengerProjekt0003Id, "2026-0003")),
                     List.of(), false, false);
@@ -237,7 +237,7 @@ class BerechnungPreviewServiceTest {
         @Test
         void givenAnUnknownProjekt_thenThrowNotFound() {
             final Abrechnung abrechnung = new Abrechnung(ABRECHNUNG_ID, PROJEKT_ID, 1, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of());
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of());
             when(abrechnungService.getAbrechnung(PROJEKT_ID, ABRECHNUNG_ID)).thenReturn(abrechnung);
             when(projektService.getProjekt(PROJEKT_ID)).thenThrow(new NotFoundException("not found"));
 
@@ -257,13 +257,13 @@ class BerechnungPreviewServiceTest {
             final AbrechnungNutzungsobjekt enteredNutzungsobjekt = new AbrechnungNutzungsobjekt(nutzungsobjektId, Adressart.ADRESSE,
                     "Sendlinger Straße", "1", null, null, null, null, null, null, null, null, null, false, List.of(position), List.of());
             final Abrechnung enteredAbrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(enteredNutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(enteredNutzungsobjekt));
             final AbrechnungNutzungsobjekt storedNutzungsobjekt = new AbrechnungNutzungsobjekt(nutzungsobjektId, Adressart.ADRESSE,
                     "Marienplatz", "8", null, null, null, null, null, null, null, null, null, true, List.of(position), List.of());
             final Abrechnung resolvedAbrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(storedNutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(storedNutzungsobjekt));
             when(projektService.getProjekt(PROJEKT_ID))
-                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, BigDecimal.ZERO, List.of(), null,
+                    .thenReturn(new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, List.of(), null,
                             List.of(), List.of(), false, false));
             when(abrechnungService.resolvePreexistingNutzungsobjekte(enteredAbrechnung)).thenReturn(resolvedAbrechnung);
 
@@ -284,7 +284,7 @@ class BerechnungPreviewServiceTest {
                     Adressart.ADRESSE, "Marienplatz", "8", null, null, null, null, null, null, null, null, null, false, List.of(position),
                     List.of());
             final Abrechnung abrechnung = new Abrechnung(null, PROJEKT_ID, 0, null, "1000000001", false, null, null,
-                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, null, false, List.of(uebernommenesNutzungsobjekt));
+                    BEGINN, ENDE, AbrechnungsArt.ENDABRECHNUNG, BigDecimal.ZERO, null, false, List.of(uebernommenesNutzungsobjekt));
             when(projektService.getProjekt(PROJEKT_ID)).thenThrow(new ForbiddenException("forbidden"));
 
             assertThatThrownBy(() -> unitUnderTest.previewBerechnungOfUnsavedAbrechnung(abrechnung))

@@ -125,7 +125,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
@@ -170,6 +170,7 @@ class BerechnungIntegrationTest {
             storedAbrechnung.setZeitraumVon(BEGINN);
             storedAbrechnung.setZeitraumBis(ENDE);
             storedAbrechnung.setAbrechnungsArt(AbrechnungsArt.ENDABRECHNUNG);
+            storedAbrechnung.setVerwaltungsgebuehr(new BigDecimal("42"));
             storedPosition.setNutzungsobjekt(storedNutzungsobjekt);
             storedAbrechnung.addNutzungsobjekt(storedNutzungsobjekt);
             storedAbrechnung.addPosition(storedPosition);
@@ -189,7 +190,7 @@ class BerechnungIntegrationTest {
                     List.of(),
                     List.of(new AbrechnungMastRequestDTO(BEGINN, ENDE)));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000002", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(uebernommenesNutzungsobjekt, newNutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(uebernommenesNutzungsobjekt, newNutzungsobjekt));
 
             final BerechnungResponseDTO beforeSaving = restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
@@ -242,7 +243,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
@@ -262,7 +263,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, UUID.randomUUID())
@@ -282,7 +283,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
@@ -302,7 +303,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, ENDE, BEGINN,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
@@ -322,7 +323,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("5.00"), new BigDecimal("50.00"))),
                     List.of());
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
@@ -347,7 +348,7 @@ class BerechnungIntegrationTest {
                             new BigDecimal("50.00"))),
                     List.of(new AbrechnungMastRequestDTO(BEGINN, ENDE)));
             final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, BEGINN, ENDE,
-                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+                    AbrechnungsArt.ENDABRECHNUNG, new BigDecimal("42"), List.of(nutzungsobjekt));
 
             final BerechnungResponseDTO preview = restTestClient.post()
                     .uri(UNSAVED_PREVIEW_PATH, projektId)
