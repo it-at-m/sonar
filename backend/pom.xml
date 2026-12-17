@@ -70,6 +70,7 @@
         <springdoc-openapi-maven-plugin.version>1.6</springdoc-openapi-maven-plugin.version>
         <therapi-runtime-javadoc.version>0.16.0</therapi-runtime-javadoc.version>
         <cxf.version>4.2.4</cxf.version> <!-- must match the version of the cxf-codegen-plugin below -->
+        <refarch-cosys-integration.version>4.2.1</refarch-cosys-integration.version>
 
         <!-- Flyway maven plugin configuration for local stack database -->
         <flyway.url>jdbc:postgresql://localhost:5432/postgres</flyway.url>
@@ -243,6 +244,11 @@
             <groupId>org.apache.cxf</groupId>
             <artifactId>cxf-rt-transports-http</artifactId>
             <version>${cxf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>de.muenchen.oss.refarch</groupId>
+            <artifactId>refarch-cosys-integration-starter</artifactId>
+            <version>${refarch-cosys-integration.version}</version>
         </dependency>
 
     </dependencies>

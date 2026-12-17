@@ -25,6 +25,15 @@ spring:
           # requires client to be in audience claim, see https://www.keycloak.org/docs/latest/server_admin/#_audience_resolve
           audiences:
             - ${sso.client}
+      client:
+        provider:
+          sso:
+            # The WireMock of the stack, see stack/local-wiremock.
+            token-uri: http://localhost:8089/cosys/token
+        registration:
+          cosys:
+            client-id: local
+            client-secret: local
 
 management:
   endpoints:
@@ -60,6 +69,9 @@ sso:
   client: local
 
 refarch:
+  cosys:
+    # The WireMock of the stack, see stack/local-wiremock.
+    url: http://localhost:8089/cosys
   security:
     logging-mode: all
     client-id: ${sso.client}

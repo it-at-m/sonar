@@ -21,6 +21,22 @@ spring:
     error:
       whitelabel:
         enabled: false
+  security:
+    oauth2:
+      client:
+        registration:
+          cosys:
+            provider: sso
+            authorization-grant-type: client_credentials
+            # client-id:
+            # client-secret:
+        # provider:
+        #   sso:
+        #     One of the two is enough.
+        #     A deployment can set the 
+        #     issuer-uri as SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_SSO_ISSUERURI
+        #     or the token-uri
+        #     token-uri: https://sso.example.muenchen.de/auth/realms/...
 
 # Config for spring actuator endpoints
 management:
@@ -86,6 +102,16 @@ info:
     description: "@project.description@"
   build:
     java.version: "@java.version@"
+
+refarch:
+  cosys:
+    # url: https://example.muenchen.de/cosys-eai/rest
+    # The merge options of the refarch example.
+    merge:
+      datafile: //multi
+      input-language: Deutsch
+      output-language: Deutsch
+      keep-fields: unresolved-ref
 
 sonar:
   geschaeftspartner:
