@@ -15,4 +15,5 @@ public class ExceptionMessageConstants {
     public static final String MSG_VORGAENGER_WITHOUT_ABRECHNUNG = "The Vorgaenger of the Projekt with id %s has no Abrechnung yet";
     public static final String MSG_ZEITRAUM_VON_NOT_DAY_AFTER_VORGAENGER = "The first Abrechnung of the Projekt with id %s has to start on %s";
     public static final String MSG_STADTBEZIRK_FORBIDDEN = "The Stadtbezirk %s is not one of the Stadtbezirke of the user";
+    public static final String MSG_PDF_NOT_CREATED = "The PDF of the Abrechnung with id %s could not be created";
 }

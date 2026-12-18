@@ -12,10 +12,12 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungVersion;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnungsanschluss;
 import de.muenchen.oss.sonar.backend.berechnung.BerechnungService;
+import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungsergebnis;
 import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.common.BadRequestException;
 import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
+import de.muenchen.oss.sonar.backend.pdf.PdfService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
 import de.muenchen.oss.sonar.backend.projekt.VorgaengerService;
@@ -59,6 +61,7 @@ public class AbrechnungService {
     private final AbrechnungEntityMapper abrechnungEntityMapper;
     private final NutzungsobjektService nutzungsobjektService;
     private final BerechnungService berechnungService;
+    private final PdfService pdfService;
 
     @Transactional(readOnly = true)
     public Page<Abrechnung> getAbrechnungenOfProjekt(final UUID projektId, final int pageNumber, final int pageSize,
@@ -204,7 +207,8 @@ public class AbrechnungService {
     private Abrechnung saveWithBerechnung(final AbrechnungEntity abrechnungEntity) {
         final Abrechnung savedAbrechnung = toAbrechnung(abrechnungRepository.save(abrechnungEntity), false);
         final Projekt projekt = projektService.getProjekt(savedAbrechnung.projektId());
-        berechnungService.calculateAndSave(projekt, savedAbrechnung, getVorgaengerProjekte(projekt));
+        final Berechnungsergebnis ergebnis = berechnungService.calculateAndSave(projekt, savedAbrechnung, getVorgaengerProjekte(projekt));
+        pdfService.createAndStoreBerechnungPdf(savedAbrechnung, ergebnis);
         return savedAbrechnung;
     }
 

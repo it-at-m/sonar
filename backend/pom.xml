@@ -71,6 +71,7 @@
         <therapi-runtime-javadoc.version>0.16.0</therapi-runtime-javadoc.version>
         <cxf.version>4.2.4</cxf.version> <!-- must match the version of the cxf-codegen-plugin below -->
         <refarch-cosys-integration.version>4.2.1</refarch-cosys-integration.version>
+        <refarch-s3-integration.version>4.2.1</refarch-s3-integration.version>
 
         <!-- Flyway maven plugin configuration for local stack database -->
         <flyway.url>jdbc:postgresql://localhost:5432/postgres</flyway.url>
@@ -249,6 +250,11 @@
             <groupId>de.muenchen.oss.refarch</groupId>
             <artifactId>refarch-cosys-integration-starter</artifactId>
             <version>${refarch-cosys-integration.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>de.muenchen.oss.refarch</groupId>
+            <artifactId>refarch-s3-integration-starter</artifactId>
+            <version>${refarch-s3-integration.version}</version>
         </dependency>
 
     </dependencies>
