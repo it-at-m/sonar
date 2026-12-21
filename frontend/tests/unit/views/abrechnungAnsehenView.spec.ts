@@ -221,6 +221,66 @@ describe("AbrechnungAnsehenView.vue", () => {
     );
   });
 
+  it("givenShownVersion_thenLinkItsPdfInTheHeadline", async () => {
+    const zweiteVersion: AbrechnungResponseDTO = {
+      id: ZWEITE_VERSION_ID,
+      projektId: PROJEKT_ID,
+      versionsnummer: 2,
+      geschaeftspartnerId: "1000000001",
+      zustellungsbevollmaechtigterGenutzt: false,
+      zeitraumVon: new Date("2026-01-01"),
+      zeitraumBis: new Date("2026-03-31"),
+      abrechnungsArt: "ENDABRECHNUNG",
+      widerspruchVorhanden: false,
+      neuereVersionVorhanden: false,
+      nutzungsobjekte: [],
+    };
+    const { wrapper } = await mountView(
+      stubFetch(zweiteVersion, [
+        { id: ERSTE_VERSION_ID, versionsnummer: 1 },
+        { id: ZWEITE_VERSION_ID, versionsnummer: 2 },
+      ]),
+      ZWEITE_VERSION_ID
+    );
+
+    expect(
+      wrapper.find('[aria-label="PDF der Abrechnung"]').attributes("href")
+    ).toBe(
+      `/api/backend/projekt/${PROJEKT_ID}/abrechnung/${ZWEITE_VERSION_ID}/pdf`
+    );
+  });
+
+  it("givenSwitchedVersion_thenLinkThePdfOfTheNewlyShownOne", async () => {
+    const zweiteVersion: AbrechnungResponseDTO = {
+      id: ZWEITE_VERSION_ID,
+      projektId: PROJEKT_ID,
+      versionsnummer: 2,
+      geschaeftspartnerId: "1000000001",
+      zustellungsbevollmaechtigterGenutzt: false,
+      zeitraumVon: new Date("2026-01-01"),
+      zeitraumBis: new Date("2026-03-31"),
+      abrechnungsArt: "ENDABRECHNUNG",
+      widerspruchVorhanden: false,
+      neuereVersionVorhanden: false,
+      nutzungsobjekte: [],
+    };
+    const { wrapper } = await mountView(
+      stubFetch(zweiteVersion, [
+        { id: ERSTE_VERSION_ID, versionsnummer: 1 },
+        { id: ZWEITE_VERSION_ID, versionsnummer: 2 },
+      ]),
+      ZWEITE_VERSION_ID
+    );
+
+    await wrapper.setProps({ abrechnungId: ERSTE_VERSION_ID });
+
+    expect(
+      wrapper.find('[aria-label="PDF der Abrechnung"]').attributes("href")
+    ).toBe(
+      `/api/backend/projekt/${PROJEKT_ID}/abrechnung/${ERSTE_VERSION_ID}/pdf`
+    );
+  });
+
   it("givenChangedAbrechnungIdInsideTheChain_thenReloadTheAbrechnungWithoutReloadingTheVersionen", async () => {
     const zweiteVersion: AbrechnungResponseDTO = {
       id: ZWEITE_VERSION_ID,
