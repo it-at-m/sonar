@@ -4,6 +4,16 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  security:
+    oauth2:
+      client:
+        provider:
+          sso:
+            token-uri: http://localhost/cosys/token
+        registration:
+          cosys:
+            client-id: test
+            client-secret: test
 
 logging:
   include-application-group: false # disabled because application group is only relevant when deployed
@@ -12,6 +22,8 @@ logging:
       console: # set to empty to disable structured logging for testing
 
 refarch:
+  cosys:
+    url: http://localhost/cosys
   # Currently only dummy values, will later be changed for testing security.
   security:
     # possible values: none, all, changing (With changing, only changing requests such as POST, PUT, DELETE are logged)
