@@ -8,6 +8,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungMast;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungNutzungsobjekt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
+import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungsergebnis;
 import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechengroessenstufe;
 import de.muenchen.oss.sonar.backend.berechnung.gebuehren.Flaechenzeitindex;
@@ -65,7 +66,7 @@ class BerechnungServiceTest {
             final Projekt projekt = new Projekt(PROJEKT_ID, "P-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, BEGINN, ENDE, new BigDecimal("42"), List.of(), null,
                     List.of(), List.of(), false, false);
 
-            unitUnderTest.calculateAndSave(projekt, abrechnung, List.of());
+            final Berechnungsergebnis result = unitUnderTest.calculateAndSave(projekt, abrechnung, List.of());
 
             final ArgumentCaptor<BerechnungEntity> savedCaptor = ArgumentCaptor.forClass(BerechnungEntity.class);
             verify(berechnungRepository).save(savedCaptor.capture());
@@ -78,6 +79,7 @@ class BerechnungServiceTest {
             assertThat(saved.getGebuehrVerwaltung()).isEqualByComparingTo("42");
             assertThat(saved.getGebuehrGesamt()).isEqualByComparingTo("317");
             assertThat(saved.getGebuehrZahlung()).isEqualByComparingTo("317");
+            assertThat(result.gebuehrGesamt()).isEqualByComparingTo(saved.getGebuehrGesamt());
             assertThat(saved.getFlaechenabschnitte()).singleElement().satisfies(flaechenabschnitt -> {
                 assertThat(flaechenabschnitt.getWocheBeginn()).isEqualTo(1);
                 assertThat(flaechenabschnitt.getWocheEnde()).isEqualTo(3);

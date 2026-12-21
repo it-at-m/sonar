@@ -90,6 +90,8 @@ services:
     depends_on:
       init-keycloak:
         condition: service_completed_successfully
+      init-rustfs:
+        condition: service_completed_successfully
     ports:
       - "8083:8080"
     environment:
@@ -143,6 +145,32 @@ services:
       - "8089:8080"
     volumes:
       - "./local-wiremock:/home/wiremock:ro"
+    security_opt: *security_settings
+
+  rustfs:
+    image: rustfs/rustfs:1.0.4@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2
+    environment:
+      - RUSTFS_ACCESS_KEY=admin
+      - RUSTFS_SECRET_KEY=admin
+    ports:
+      - "9000:9000" # API
+      - "9001:9001" # UI
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health/ready"]
+    security_opt: *security_settings
+
+  init-rustfs:
+    image: rustfs/rc:v0.1.38@sha256:3c080aff53f0d3b06554fd08711d05c80be40bd7e56001874d7df5e18d5ec88a
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        set -e;
+        rc alias set local http://rustfs:9000 admin admin;
+        rc mb --ignore-existing local/sonar;
+      "
     security_opt: *security_settings
 
 networks:

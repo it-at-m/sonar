@@ -16,6 +16,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungPosition;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.AbrechnungVersion;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnungsanschluss;
 import de.muenchen.oss.sonar.backend.berechnung.BerechnungService;
+import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungsergebnis;
 import de.muenchen.oss.sonar.backend.berechnung.domain.VorgaengerProjekt;
 import de.muenchen.oss.sonar.backend.common.Adressart;
 import de.muenchen.oss.sonar.backend.common.AdressdatenEmbeddable;
@@ -24,6 +25,7 @@ import de.muenchen.oss.sonar.backend.common.ConflictException;
 import de.muenchen.oss.sonar.backend.common.ForbiddenException;
 import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.common.Nutzung;
+import de.muenchen.oss.sonar.backend.pdf.PdfService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektService;
 import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
 import de.muenchen.oss.sonar.backend.projekt.VorgaengerService;
@@ -80,6 +82,9 @@ class AbrechnungServiceTest {
 
     @Mock
     private BerechnungService berechnungService;
+
+    @Mock
+    private PdfService pdfService;
 
     @Spy
     private final AbrechnungEntityMapper abrechnungEntityMapper = Mappers.getMapper(AbrechnungEntityMapper.class);
@@ -649,7 +654,7 @@ class AbrechnungServiceTest {
         }
 
         @Test
-        void givenAbrechnung_thenCreateTheBerechnungOfTheSavedAbrechnung() {
+        void givenAbrechnung_thenCreateTheBerechnungAndThePdfOfTheSavedAbrechnung() {
             final AbrechnungPosition position = new AbrechnungPosition(null, VON, BIS, new BigDecimal("12.00"),
                     new BigDecimal("3.00"), new BigDecimal("36.00"));
             final AbrechnungNutzungsobjekt nutzungsobjekt = new AbrechnungNutzungsobjekt(
@@ -660,6 +665,9 @@ class AbrechnungServiceTest {
 
             final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
                     List.of(), List.of(), false, false);
+            final Berechnungsergebnis ergebnis = new Berechnungsergebnis(1, VON, BIS, "Zusammenfassung", "Berechnungslog",
+                    new BigDecimal("162.00"), BigDecimal.ZERO, new BigDecimal("42.00"), new BigDecimal("204.00"), new BigDecimal("204.00"),
+                    List.of(), List.of());
             when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
@@ -668,10 +676,12 @@ class AbrechnungServiceTest {
                 toSave.getPositionen().forEach(gespeichertePosition -> gespeichertePosition.setId(UUID.randomUUID()));
                 return toSave;
             });
+            when(berechnungService.calculateAndSave(eq(projekt), any(Abrechnung.class), eq(List.of()))).thenReturn(ergebnis);
 
             final Abrechnung result = unitUnderTest.createAbrechnung(abrechnung);
 
             verify(berechnungService).calculateAndSave(projekt, result, List.of());
+            verify(pdfService).createAndStoreBerechnungPdf(result, ergebnis);
         }
 
         @Test
@@ -820,6 +830,7 @@ class AbrechnungServiceTest {
                     .isInstanceOf(ForbiddenException.class);
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
             verify(berechnungService, never()).calculateAndSave(any(), any(), any());
+            verify(pdfService, never()).createAndStoreBerechnungPdf(any(), any());
         }
 
         @Test
@@ -1308,7 +1319,7 @@ class AbrechnungServiceTest {
         }
 
         @Test
-        void givenVorgaenger_thenCreateTheBerechnungOfTheNextVersion() {
+        void givenVorgaenger_thenCreateTheBerechnungAndThePdfOfTheNextVersion() {
             final UUID vorgaengerId = UUID.randomUUID();
             final AbrechnungEntity vorgaenger = new AbrechnungEntity();
             vorgaenger.setId(vorgaengerId);
@@ -1331,6 +1342,9 @@ class AbrechnungServiceTest {
             when(abrechnungRepository.existsByVorgaengerAbrechnungId(vorgaengerId)).thenReturn(false);
             final Projekt projekt = new Projekt(PROJEKT_ID, "2026-0001", Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL, VON, BIS, BigDecimal.ZERO, List.of(), null,
                     List.of(), List.of(), false, false);
+            final Berechnungsergebnis ergebnis = new Berechnungsergebnis(1, VON, BIS, "Zusammenfassung", "Berechnungslog",
+                    new BigDecimal("202.50"), BigDecimal.ZERO, new BigDecimal("42.00"), new BigDecimal("244.50"), new BigDecimal("244.50"),
+                    List.of(), List.of());
             when(projektService.getProjekt(PROJEKT_ID)).thenReturn(projekt);
             when(abrechnungRepository.save(any(AbrechnungEntity.class))).thenAnswer(invocation -> {
                 final AbrechnungEntity toSave = invocation.getArgument(0);
@@ -1340,10 +1354,12 @@ class AbrechnungServiceTest {
                 toSave.getPositionen().forEach(gespeichertePosition -> gespeichertePosition.setId(UUID.randomUUID()));
                 return toSave;
             });
+            when(berechnungService.calculateAndSave(eq(projekt), any(Abrechnung.class), eq(List.of()))).thenReturn(ergebnis);
 
             final Abrechnung result = unitUnderTest.createNextVersion(vorgaengerId, geaenderteAbrechnung);
 
             verify(berechnungService).calculateAndSave(projekt, result, List.of());
+            verify(pdfService).createAndStoreBerechnungPdf(result, ergebnis);
         }
 
         @Test
@@ -1369,6 +1385,7 @@ class AbrechnungServiceTest {
                     .hasMessageContaining(vorgaengerId.toString());
             verify(abrechnungRepository, never()).save(any(AbrechnungEntity.class));
             verify(berechnungService, never()).calculateAndSave(any(), any(), any());
+            verify(pdfService, never()).createAndStoreBerechnungPdf(any(), any());
         }
 
         @Test
