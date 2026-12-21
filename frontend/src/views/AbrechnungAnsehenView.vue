@@ -13,6 +13,13 @@
       <h1 class="text-display-medium font-weight-bold">
         {{ title }}
       </h1>
+      <v-btn
+        aria-label="PDF der Abrechnung"
+        density="comfortable"
+        :href="`${BASE_API_PATH}/projekt/${projektId}/abrechnung/${abrechnungId}/pdf`"
+        :icon="mdiFilePdfBox"
+        variant="text"
+      />
       <v-spacer />
       <v-select
         v-if="versionen.length > 1"
@@ -62,7 +69,7 @@
 import type { AbrechnungResponseDTO } from "@/api/generated/sonar-backend";
 import type { AbrechnungVersion } from "@/types/abrechnung/AbrechnungVersion";
 
-import { mdiArrowLeft } from "@mdi/js";
+import { mdiArrowLeft, mdiFilePdfBox } from "@mdi/js";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
@@ -70,7 +77,7 @@ import { ApiFactory } from "@/api/ApiFactory";
 import { AbrechnungControllerApi } from "@/api/generated/sonar-backend";
 import AbrechnungTabs from "@/components/AbrechnungTabs.vue";
 import { useAbrechnungForm } from "@/composables/abrechnungForm";
-import { STATUS_INDICATORS } from "@/constants";
+import { BASE_API_PATH, STATUS_INDICATORS } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
 import { toAbrechnungForm } from "@/util/abrechnung/abrechnungMapper";
 import {

@@ -7,6 +7,7 @@ import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungVersionResponseDTO
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungsanschlussResponseDTO;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.NutzungsobjektResponseDTO;
 import de.muenchen.oss.sonar.backend.configuration.OpenAPIDocumentationConfiguration;
+import de.muenchen.oss.sonar.backend.pdf.PdfService;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.Explode;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -21,6 +22,8 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -42,6 +45,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AbrechnungController {
 
     private static final String PROJEKT_ID = "projektId";
+    private static final String ABRECHNUNG_ID = "abrechnungId";
     private static final String STATUS_FORBIDDEN = "403";
     private static final String STATUS_NOT_FOUND = "404";
     private static final String PROJEKT_NOT_FOUND = "the Projekt does not exist";
@@ -51,6 +55,7 @@ public class AbrechnungController {
     private final AbrechnungService abrechnungService;
     private final NutzungsobjektService nutzungsobjektService;
     private final AbrechnungDTOMapper abrechnungDTOMapper;
+    private final PdfService pdfService;
 
     /**
      * Retrieve the Abrechnungen of a Projekt with pagination.
@@ -155,7 +160,7 @@ public class AbrechnungController {
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
     @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt has no Abrechnung with that UUID", content = @Content)
     public AbrechnungResponseDTO getAbrechnung(@PathVariable(PROJEKT_ID) final UUID projektId,
-            @PathVariable("abrechnungId") final UUID abrechnungId) {
+            @PathVariable(ABRECHNUNG_ID) final UUID abrechnungId) {
         return abrechnungDTOMapper.toDTO(abrechnungService.getAbrechnung(projektId, abrechnungId));
     }
 
@@ -175,10 +180,29 @@ public class AbrechnungController {
     @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
     @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt has no Abrechnung with that UUID", content = @Content)
     public List<AbrechnungVersionResponseDTO> getAbrechnungVersionen(@PathVariable(PROJEKT_ID) final UUID projektId,
-            @PathVariable("abrechnungId") final UUID abrechnungId) {
+            @PathVariable(ABRECHNUNG_ID) final UUID abrechnungId) {
         return abrechnungService.getVersionenOfAbrechnung(projektId, abrechnungId).stream()
                 .map(abrechnungDTOMapper::toDTO)
                 .toList();
+    }
+
+    /**
+     * Retrieve the stored PDF of an Abrechnung.
+     * Every version got a PDF of its own when it was saved. This returns that PDF as it was stored,
+     * without generating it again.
+     *
+     * @param projektId the UUID of the Projekt the Abrechnung belongs to
+     * @param abrechnungId the UUID of the version whose PDF is requested
+     * @return the stored PDF
+     */
+    @GetMapping(value = "/{abrechnungId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    @ApiResponse(responseCode = STATUS_FORBIDDEN, description = PROJEKT_FORBIDDEN, content = @Content)
+    @ApiResponse(responseCode = STATUS_NOT_FOUND, description = "the Projekt has no Abrechnung with that UUID, or no PDF is stored for it", content = @Content)
+    @ApiResponse(responseCode = "502", description = "S3 failed, so the PDF could not be loaded", content = @Content)
+    public Resource getAbrechnungPdf(@PathVariable(PROJEKT_ID) final UUID projektId,
+            @PathVariable(ABRECHNUNG_ID) final UUID abrechnungId) {
+        return new ByteArrayResource(pdfService.getBerechnungPdf(projektId, abrechnungId));
     }
 
     /**
@@ -234,7 +258,7 @@ public class AbrechnungController {
     @ApiResponse(responseCode = "409", description = "the Abrechnung already has a newer version", content = @Content)
     @ApiResponse(responseCode = "502", description = PDF_NOT_CREATED, content = @Content)
     public AbrechnungResponseDTO saveAbrechnungVersion(@PathVariable(PROJEKT_ID) final UUID projektId,
-            @PathVariable("abrechnungId") final UUID abrechnungId,
+            @PathVariable(ABRECHNUNG_ID) final UUID abrechnungId,
             @Valid @RequestBody final AbrechnungRequestDTO abrechnungRequestDTO) {
         return abrechnungDTOMapper.toDTO(abrechnungService.createNextVersion(abrechnungId,
                 abrechnungDTOMapper.toAbrechnung(projektId, abrechnungRequestDTO)));
