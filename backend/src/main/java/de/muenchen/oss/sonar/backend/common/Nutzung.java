@@ -1,6 +1,8 @@
 package de.muenchen.oss.sonar.backend.common;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import lombok.Getter;
 
 @Getter
@@ -40,6 +42,10 @@ public enum Nutzung {
 
     public static List<Nutzung> distinctSorted(final List<Nutzung> nutzungen) {
         return nutzungen == null ? List.of() : nutzungen.stream().distinct().sorted().toList();
+    }
+
+    public static Optional<Nutzung> ofCode(final String code) {
+        return Arrays.stream(values()).filter(nutzung -> nutzung.code.equals(code)).findFirst();
     }
 
 }

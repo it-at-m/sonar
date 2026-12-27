@@ -1,0 +1,112 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/kookv/projects/2604233MMB0300"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "quitt": "000",
+      "projnr_ds": "26042330200300",
+      "projnr_bs": "2604233MMB0300",
+      "beendet": "",
+      "kunden_dateien": {
+        "name1": "Kiesgrund Tiefbau GmbH",
+        "name2": "",
+        "strkl": "Lerchenfeld",
+        "hnr": "004",
+        "bu": "",
+        "plz": "80999",
+        "ort": "Muenchen"
+      },
+      "bauleitung": {
+        "bauleiter_name": "Jonas Brandl"
+      },
+      "datum_beginn_ve": "20260415",
+      "datum_ende_ve": "20261031",
+      "datum_beginn_alte_ve": "20260415",
+      "datum_ende_alte_ve": "20261031",
+      "nutzungsart": {
+        "code": ["11", "07", "", "", "", "", "", "", "", "", "", ""],
+        "sonstiges_text": ""
+      },
+      "adressenperiode": [
+        {
+          "adresse": {
+            "strassenklartext": "",
+            "str_nr": "",
+            "hnr_von": "",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": "1203/4"
+          },
+          "lage": "",
+          "stadtbezirk": "023",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "1250.00",
+          "anzahl_masten": ""
+        },
+        {
+          "adresse": {
+            "strassenklartext": "",
+            "str_nr": "",
+            "hnr_von": "",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": "1203/5"
+          },
+          "lage": "",
+          "stadtbezirk": "023",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "380.50",
+          "anzahl_masten": ""
+        },
+        {
+          "adresse": {
+            "strassenklartext": "",
+            "str_nr": "",
+            "hnr_von": "",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": ""
+          },
+          "lage": "",
+          "stadtbezirk": "",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "",
+          "anzahl_masten": ""
+        },
+        {
+          "adresse": {
+            "strassenklartext": "",
+            "str_nr": "",
+            "hnr_von": "",
+            "bu_von": "",
+            "hnr_bis": ""
+          },
+          "flurstueck": {
+            "flurnr": ""
+          },
+          "lage": "",
+          "stadtbezirk": "",
+          "laenge": "",
+          "breite": "",
+          "flaeche": "",
+          "anzahl_masten": ""
+        }
+      ]
+    }
+  }
+}

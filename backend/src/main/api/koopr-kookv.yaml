@@ -142,6 +142,8 @@ components:
           $ref: "#/components/schemas/KookvFlurstueckDto"
         lage:
           type: string
+        stadtbezirk:
+          type: string
         laenge:
           type: string
         breite:

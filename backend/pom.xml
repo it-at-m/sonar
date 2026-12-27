@@ -68,6 +68,7 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version> <!-- Needed to make MapStruct and Lombok work together -->
         <springdoc-openapi-starter-webmvc-ui.version>3.2.1</springdoc-openapi-starter-webmvc-ui.version>
         <springdoc-openapi-maven-plugin.version>1.6</springdoc-openapi-maven-plugin.version>
+        <openapi-generator-maven-plugin.version>7.28.0</openapi-generator-maven-plugin.version>
         <therapi-runtime-javadoc.version>0.16.0</therapi-runtime-javadoc.version>
         <cxf.version>4.2.4</cxf.version> <!-- must match the version of the cxf-codegen-plugin below -->
 
@@ -324,6 +325,34 @@
                                     </extraargs>
                                 </wsdlOption>
                             </wsdlOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>${openapi-generator-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>spakoo-client</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/api/koopr-kookv.yaml</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <library>spring-http-interface</library>
+                            <apiPackage>de.muenchen.oss.sonar.backend.spakoo.api</apiPackage>
+                            <modelPackage>de.muenchen.oss.sonar.backend.spakoo.api</modelPackage>
+                            <apisToGenerate>KookvController</apisToGenerate>
+                            <modelsToGenerate>KookvAntwortDto,KookvAdressenperiodeDto,KookvAdresseDto,KookvFlurstueckDto,KookvNutzungsartDto,KookvBauleitungDto,KookvKundenDateienDto</modelsToGenerate>
+                            <configOptions>
+                                <useSpringBoot4>true</useSpringBoot4>
+                                <useJackson3>true</useJackson3>
+                                <useTags>true</useTags>
+                                <configPackage>de.muenchen.oss.sonar.backend.spakoo.api</configPackage>
+                            </configOptions>
                         </configuration>
                     </execution>
                 </executions>

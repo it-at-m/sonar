@@ -30,7 +30,7 @@
       "datum_beginn_alte_ve": "20250602",
       "datum_ende_alte_ve": "20260902",
       "nutzungsart": {
-        "code": ["13", "", "", "", "", "", "", "", "", "", "", ""],
+        "code": ["06", "11", "", "", "", "", "", "", "", "", "", ""],
         "sonstiges_text": ""
       },
       "adressenperiode": [
@@ -46,6 +46,7 @@
             "flurnr": ""
           },
           "lage": "",
+          "stadtbezirk": "017",
           "laenge": "",
           "breite": "",
           "flaeche": "746.80",
@@ -63,6 +64,7 @@
             "flurnr": ""
           },
           "lage": "SEITE FINKENBOGEN",
+          "stadtbezirk": "017",
           "laenge": "",
           "breite": "",
           "flaeche": "144.20",
@@ -80,6 +82,7 @@
             "flurnr": ""
           },
           "lage": "",
+          "stadtbezirk": "",
           "laenge": "",
           "breite": "",
           "flaeche": "",
@@ -97,6 +100,7 @@
             "flurnr": ""
           },
           "lage": "",
+          "stadtbezirk": "",
           "laenge": "",
           "breite": "",
           "flaeche": "",

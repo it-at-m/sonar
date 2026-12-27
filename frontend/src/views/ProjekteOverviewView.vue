@@ -3,13 +3,7 @@
     <div class="d-flex align-center flex-wrap mb-6">
       <h1 class="text-display-medium font-weight-bold">Projekte</h1>
       <v-spacer />
-      <v-btn
-        color="primary"
-        :prepend-icon="mdiPlus"
-        to="/projekte/anlegen"
-      >
-        Projekt anlegen
-      </v-btn>
+      <projekt-hinzufuegen-dialog />
     </div>
 
     <projekt-filter-bar v-model="filter" />
@@ -39,11 +33,11 @@ import type { DataTableSortItem } from "@/types/DataTableSortItem.ts";
 import type { ProjektFilter } from "@/types/projekt/ProjektFilter.ts";
 import type { ProjektTableRow } from "@/types/projekt/ProjektTableRow.ts";
 
-import { mdiPlus } from "@mdi/js";
 import { watchDebounced } from "@vueuse/core";
 import { computed, onMounted, ref, watch } from "vue";
 
 import ProjektFilterBar from "@/components/projekt/ProjektFilterBar.vue";
+import ProjektHinzufuegenDialog from "@/components/projekt/ProjektHinzufuegenDialog.vue";
 import ProjektTable from "@/components/projekt/ProjektTable.vue";
 import ProjektVerknuepfungDialog from "@/components/projekt/ProjektVerknuepfungDialog.vue";
 import { useProjekteListe } from "@/composables/projekteListe.ts";

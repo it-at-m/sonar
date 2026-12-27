@@ -52,6 +52,27 @@ describe("projektForm.ts", () => {
     });
   });
 
+  describe("useProjektForm", () => {
+    it("givenInitialProjekt_thenStartWithIt", () => {
+      const { projekt } = useProjektForm({
+        projektnummer: "2507318MMB0300",
+        stadtbezirk:
+          ProjektRequestDTOStadtbezirkEnum.BEZIRK_17_OBERGIESING_FASANGARTEN,
+        abrechnungBeginn: "2026-03-30",
+        abrechnungEnde: "2026-09-02",
+        adressen: [],
+      });
+
+      expect(projekt.projektnummer).toBe("2507318MMB0300");
+      expect(projekt.stadtbezirk).toBe(
+        ProjektRequestDTOStadtbezirkEnum.BEZIRK_17_OBERGIESING_FASANGARTEN
+      );
+      expect(projekt.abrechnungBeginn).toBe("2026-03-30");
+      expect(projekt.abrechnungEnde).toBe("2026-09-02");
+      expect(projekt.adressen).toEqual([]);
+    });
+  });
+
   describe("removeAdresse", () => {
     it("givenIndex_thenRemoveOnlyThatAdresse", () => {
       const { addAdresse, projekt, removeAdresse } = useProjektForm();

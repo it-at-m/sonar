@@ -785,6 +785,42 @@ paths:
                   - BEZIRK_25_LAIM
       security:
       - bearerAuth: []
+  /spakoo/projekt/{projektnummer}:
+    get:
+      tags:
+      - spakoo-controller
+      summary: "Retrieve a Projekt from SpaKoo, to take it over into Sonar."
+      description: |-
+        Retrieve a Projekt from SpaKoo, to take it over into Sonar.
+         Translates the KOOKV data of the Projekt into the fields of a Projekt.
+         A Projekt in a Stadtbezirk assigned to none of the roles of the user is refused.
+      operationId: getProjektVorlage
+      parameters:
+      - name: projektnummer
+        in: path
+        description: the Projektnummer in SpaKoo
+        required: true
+        schema:
+          maxLength: 14
+          minLength: 14
+          type: string
+      responses:
+        "400":
+          description: the Projektnummer does not have 14 characters
+        "403":
+          description: the Projekt lies outside the Stadtbezirke of the user
+        "404":
+          description: SpaKoo does not know the Projektnummer
+        "502":
+          description: SpaKoo could not be reached
+        "200":
+          description: the Projekt as SpaKoo knows it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjektVorlageResponseDTO"
+      security:
+      - bearerAuth: []
   /projekt/{projektId}:
     get:
       tags:
@@ -1933,6 +1969,88 @@ components:
             $ref: "#/components/schemas/TheEntityResponseDTO"
         page:
           $ref: "#/components/schemas/PageMetadata"
+    ProjektVorlageAdresseResponseDTO:
+      type: object
+      properties:
+        art:
+          type: string
+          enum:
+          - ADRESSE
+          - FLURSTUECK
+        adresse:
+          type: string
+        hausnummerVon:
+          type: string
+        hausnummerBis:
+          type: string
+        flurstueck:
+          type: string
+        nutzungen:
+          type: array
+          items:
+            type: string
+            enum:
+            - AUFZUEGE
+            - AUTOKRAENE
+            - BAGGER
+            - BAUWAGEN
+            - BAUZAUN
+            - CONTAINER
+            - BAUGERUESTE
+            - HAUSKANALANSCHLUSS
+            - KRAENE
+            - MATERIALLAGERUNG
+            - UEBERSPANNUNG
+            - HEBEBUEHNEN
+            - SONSTIGES
+        nutzungSonstiges:
+          type: string
+    ProjektVorlageResponseDTO:
+      type: object
+      properties:
+        projektnummer:
+          type: string
+        stadtbezirk:
+          type: string
+          enum:
+          - BEZIRK_01_ALTSTADT_LEHEL
+          - BEZIRK_02_LUDWIGSVORSTADT_ISARVORSTADT
+          - BEZIRK_03_MAXVORSTADT
+          - BEZIRK_04_SCHWABING_WEST
+          - BEZIRK_05_AU_HAIDHAUSEN
+          - BEZIRK_06_SENDLING
+          - BEZIRK_07_SENDLING_WESTPARK
+          - BEZIRK_08_SCHWANTHALERHOEHE
+          - BEZIRK_09_NEUHAUSEN_NYMPHENBURG
+          - BEZIRK_10_MOOSACH
+          - BEZIRK_11_MILBERTSHOFEN_AM_HART
+          - BEZIRK_12_SCHWABING_FREIMANN
+          - BEZIRK_13_BOGENHAUSEN
+          - BEZIRK_14_BERG_AM_LAIM
+          - BEZIRK_15_TRUDERING_RIEM
+          - BEZIRK_16_RAMERSDORF_PERLACH
+          - BEZIRK_17_OBERGIESING_FASANGARTEN
+          - BEZIRK_18_UNTERGIESING_HARLACHING
+          - BEZIRK_19_THALKIRCHEN_OBERSENDLING_FORSTENRIED_FUERSTENRIED_SOLLN
+          - BEZIRK_20_HADERN
+          - BEZIRK_21_PASING_OBERMENZING
+          - BEZIRK_22_AUBING_LOCHHAUSEN_LANGWIED
+          - BEZIRK_23_ALLACH_UNTERMENZING
+          - BEZIRK_24_FELDMOCHING_HASENBERGL
+          - BEZIRK_25_LAIM
+        abrechnungBeginn:
+          type: string
+          format: date
+        abrechnungEnde:
+          type: string
+          format: date
+        adressen:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjektVorlageAdresseResponseDTO"
+      description: |-
+        A Projekt as SpaKoo knows it, translated into the fields of a Projekt.
+         Every field may be empty.
     PagedModelProjektResponseDTO:
       required:
       - content

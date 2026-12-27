@@ -41,6 +41,13 @@ const routes = [
     meta: {},
   },
   {
+    path: "/projekte/spakoo/:spakooProjektnummer/anlegen",
+    name: "projekt-aus-spakoo-anlegen",
+    component: ProjektAnlegenView,
+    props: true,
+    meta: {},
+  },
+  {
     path: "/projekte/:projektId/abrechnungen",
     name: "abrechnungen",
     component: AbrechnungenOverviewView,

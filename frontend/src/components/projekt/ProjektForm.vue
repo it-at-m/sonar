@@ -1,6 +1,7 @@
 <template>
   <v-form
     ref="form"
+    :disabled="vorlage !== undefined"
     @submit.prevent="submit"
   >
     <v-row>
@@ -58,11 +59,12 @@
       :id-prefix="`adresse-${index}`"
       :model-value="adresse"
       :position="index + 1"
-      :removable="projekt.adressen.length > 1"
+      :removable="vorlage === undefined && projekt.adressen.length > 1"
       @remove="removeAdresse(index)"
     />
 
     <v-btn
+      v-if="vorlage === undefined"
       :prepend-icon="mdiPlus"
       variant="text"
       @click="addAdresse"
@@ -91,6 +93,7 @@
 
 <script setup lang="ts">
 import type { ProjektRequestDTO } from "@/api/generated/sonar-backend";
+import type { ProjektForm } from "@/types/projekt/ProjektForm";
 import type { StadtbezirkOption } from "@/types/projekt/StadtbezirkOption";
 
 import { mdiPlus } from "@mdi/js";
@@ -102,7 +105,11 @@ import { useProjektForm } from "@/composables/projektForm";
 import { toProjektRequestDTO } from "@/util/projekt/projektMapper";
 import { requiredRule } from "@/util/validationRules";
 
-defineProps<{ saving: boolean; stadtbezirkOptions: StadtbezirkOption[] }>();
+const { vorlage = undefined } = defineProps<{
+  vorlage?: ProjektForm;
+  saving: boolean;
+  stadtbezirkOptions: StadtbezirkOption[];
+}>();
 
 const emit = defineEmits<{
   save: [projekt: ProjektRequestDTO];
@@ -111,7 +118,7 @@ const emit = defineEmits<{
 
 const form = useTemplateRef("form");
 
-const { addAdresse, isDirty, projekt, removeAdresse } = useProjektForm();
+const { addAdresse, isDirty, projekt, removeAdresse } = useProjektForm(vorlage);
 
 async function submit(): Promise<void> {
   const validation = await form.value?.validate();

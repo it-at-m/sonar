@@ -2,13 +2,30 @@
   <v-container>
     <h1 class="text-display-medium font-weight-bold mb-6">Projekt anlegen</h1>
 
-    <projekt-form
-      ref="projektForm"
-      :saving="saving"
-      :stadtbezirk-options="stadtbezirkOptions"
-      @cancel="abbrechen"
-      @save="save"
+    <v-progress-circular
+      v-if="loadingVorlage"
+      color="primary"
+      indeterminate
     />
+
+    <template v-else>
+      <v-alert
+        v-if="vorlage"
+        class="mb-6"
+        text="Die Angaben aus SpaKoo können nicht geändert werden."
+        type="info"
+        variant="tonal"
+      />
+
+      <projekt-form
+        ref="projektForm"
+        :vorlage="vorlage"
+        :saving="saving"
+        :stadtbezirk-options="stadtbezirkOptions"
+        @cancel="abbrechen"
+        @save="save"
+      />
+    </template>
 
     <yes-no-dialog
       v-model="saveLeaveDialog"
@@ -22,6 +39,7 @@
 
 <script setup lang="ts">
 import type { ProjektRequestDTO } from "@/api/generated/sonar-backend";
+import type { ProjektForm as ProjektFormValues } from "@/types/projekt/ProjektForm";
 import type { StadtbezirkOption } from "@/types/projekt/StadtbezirkOption";
 
 import { onMounted, ref, useTemplateRef } from "vue";
@@ -37,7 +55,13 @@ import ProjektForm from "@/components/projekt/ProjektForm.vue";
 import { useSaveLeave } from "@/composables/saveLeave.ts";
 import { STATUS_INDICATORS } from "@/constants.ts";
 import { useSnackbarStore } from "@/stores/snackbar.ts";
+import { toProjektForm } from "@/util/projekt/projektVorlageMapper";
 import { fetchStadtbezirkOptionsOfCurrentUser } from "@/util/projekt/stadtbezirk";
+import { lookupProjektVorlage } from "@/util/spakoo/projektVorlageLookup";
+
+const { spakooProjektnummer = undefined } = defineProps<{
+  spakooProjektnummer?: string;
+}>();
 
 const router = useRouter();
 const snackbarStore = useSnackbarStore();
@@ -46,6 +70,8 @@ const projektForm =
   useTemplateRef<InstanceType<typeof ProjektForm>>("projektForm");
 const saving = ref(false);
 const stadtbezirkOptions = ref<StadtbezirkOption[]>([]);
+const loadingVorlage = ref(spakooProjektnummer !== undefined);
+const vorlage = ref<ProjektFormValues>();
 
 const {
   cancel,
@@ -79,6 +105,19 @@ async function loadStadtbezirkOptions(): Promise<void> {
   }
 }
 
+async function loadVorlage(projektnummer: string): Promise<void> {
+  const result = await lookupProjektVorlage(projektnummer);
+  if (result.data) {
+    vorlage.value = toProjektForm(result.data);
+  } else {
+    snackbarStore.push({
+      text: result.errorMessage,
+      color: STATUS_INDICATORS.ERROR,
+    });
+  }
+  loadingVorlage.value = false;
+}
+
 async function save(request: ProjektRequestDTO): Promise<void> {
   saving.value = true;
   try {
@@ -104,5 +143,10 @@ function abbrechen(): void {
   void router.push("/projekte");
 }
 
-onMounted(() => void loadStadtbezirkOptions());
+onMounted(() => {
+  void loadStadtbezirkOptions();
+  if (spakooProjektnummer !== undefined) {
+    void loadVorlage(spakooProjektnummer);
+  }
+});
 </script>
