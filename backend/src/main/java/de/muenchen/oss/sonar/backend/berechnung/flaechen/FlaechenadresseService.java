@@ -53,6 +53,18 @@ public final class FlaechenadresseService {
         return isChargedInOtherProjekt;
     }
 
+    /** Exact address measurements are combined before rounding to determine the fee tier. */
+    public static BigDecimal gesamtflaeche(final Flaechenadresse adresse, final int woche) {
+        if (woche > adresse.letzteWoche()) {
+            return BigDecimal.ZERO;
+        }
+        return adresse.flaechen().stream()
+                .filter(flaeche -> FlaecheService.hasTakenEffectBy(flaeche, woche))
+                .map(Flaeche::gesamtflaecheAdresse)
+                .reduce((vorher, aktuell) -> aktuell)
+                .orElse(BigDecimal.ZERO);
+    }
+
     public static List<Flaechenbeitrag> beitraege(final Flaechenadresse adresse, final int woche) {
 
         final List<Flaeche> flaechen = adresse.flaechen();

@@ -36,8 +36,8 @@ public final class FlaechenwocheService {
             zwischenabrechnungGrund.append(zwischenabrechnungGrund(adresse, beitraege));
         }
 
-        final BigDecimal baustellenflaecheQm = Stream.concat(verteilung.stream(), vorgaengerVerteilung.stream())
-                .map(Flaechenverteilung::flaecheQm)
+        final BigDecimal baustellenflaecheQm = Stream.concat(adressen.stream(), vorgaengerAdressen.stream())
+                .map(adresse -> FlaechenadresseService.gesamtflaeche(adresse, woche))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         final Flaechengroessenstufe flaechengroessenstufe = Flaechengroessenstufe
                 .from(baustellenflaecheQm.setScale(0, RoundingMode.CEILING).intValueExact());
