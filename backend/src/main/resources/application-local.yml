@@ -72,12 +72,23 @@ refarch:
   cosys:
     # The WireMock of the stack, see stack/local-wiremock.
     url: http://localhost:8089/cosys
+  s3:
+    url: http://localhost:9000
+    access-key: admin
+    secret-key: admin
   security:
     logging-mode: all
     client-id: ${sso.client}
     permissions-uri: ${sso.url}/auth/realms/${sso.realm}/protocol/openid-connect/token
 
 sonar:
+  cosys:
+    client: local
+    role: local
+    berechnung-template-guid: local
+  s3:
+    # Created by init-rustfs in the stack.
+    bucket: sonar
   geschaeftspartner:
     client:
       url: http://localhost/geschaeftspartner

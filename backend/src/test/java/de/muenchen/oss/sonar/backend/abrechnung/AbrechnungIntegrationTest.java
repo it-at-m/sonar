@@ -3,7 +3,23 @@ package de.muenchen.oss.sonar.backend.abrechnung;
 import static de.muenchen.oss.sonar.backend.TestConstants.SPRING_TEST_PROFILE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
+import de.muenchen.oss.refarch.integration.cosys.application.port.out.GenerateDocumentOutPort;
+import de.muenchen.oss.refarch.integration.cosys.domain.exception.DocumentGenerationException;
+import de.muenchen.oss.refarch.integration.cosys.domain.model.GenerateDocument;
+import de.muenchen.oss.refarch.integration.s3.application.port.out.S3OutPort;
+import de.muenchen.oss.refarch.integration.s3.domain.exception.S3Exception;
+import de.muenchen.oss.refarch.integration.s3.domain.model.FileReference;
 import de.muenchen.oss.sonar.backend.TestConstants;
 import de.muenchen.oss.sonar.backend.TestSecurityConfiguration;
 import de.muenchen.oss.sonar.backend.abrechnung.dto.AbrechnungMastRequestDTO;
@@ -27,7 +43,10 @@ import de.muenchen.oss.sonar.backend.projekt.ProjektAdresseEntity;
 import de.muenchen.oss.sonar.backend.projekt.ProjektEntity;
 import de.muenchen.oss.sonar.backend.projekt.ProjektRepository;
 import de.muenchen.oss.sonar.backend.stadtbezirk.Stadtbezirk;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,6 +55,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -46,12 +66,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import reactor.core.publisher.Mono;
+import tools.jackson.databind.JsonNode;
 
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -90,10 +113,19 @@ class AbrechnungIntegrationTest {
     @Autowired
     private TransactionTemplate transactionTemplate;
 
+    @MockitoBean
+    private GenerateDocumentOutPort generateDocumentOutPort;
+
+    @MockitoBean
+    private S3OutPort s3OutPort;
+
     private UUID projektId;
 
     @BeforeEach
-    public void setUp() {
+    public void setUp() throws DocumentGenerationException {
+        when(generateDocumentOutPort.generateCosysDocument(any()))
+                .thenReturn(Mono.fromSupplier(() -> new ByteArrayInputStream("%PDF-1.4".getBytes(StandardCharsets.US_ASCII))));
+
         berechnungRepository.deleteAll();
         final List<AbrechnungEntity> gespeicherteAbrechnungen = new ArrayList<>();
         abrechnungRepository.findAll().forEach(gespeicherteAbrechnungen::add);
@@ -1023,6 +1055,92 @@ class AbrechnungIntegrationTest {
 
             assertThat(abrechnungRepository.count()).isZero();
         }
+
+        @Test
+        void givenAbrechnung_thenStoreOnePdfOfItsDataAndItsBerechnung() throws Exception {
+            final LocalDate zeitraumVon = LocalDate.of(2026, 1, 5);
+            final LocalDate zeitraumBis = LocalDate.of(2026, 1, 25);
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(zeitraumVon, zeitraumBis, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, zeitraumVon, zeitraumBis,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            final AbrechnungResponseDTO responseDTO = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+
+            assertThat(responseDTO).isNotNull();
+            final ArgumentCaptor<GenerateDocument> documentCaptor = ArgumentCaptor.forClass(GenerateDocument.class);
+            verify(generateDocumentOutPort).generateCosysDocument(documentCaptor.capture());
+            final JsonNode variables = documentCaptor.getValue().variables();
+            assertThat(variables.get("abrechnung").get("id").asString()).isEqualTo(responseDTO.id().toString());
+            assertThat(variables.get("abrechnung").get("nutzungsobjekte").get(0).get("adresse").asString()).isEqualTo("Marienplatz");
+            assertThat(variables.get("berechnung").get("gebuehrGesamt").decimalValue()).isEqualByComparingTo("204");
+            verify(s3OutPort).saveFile(
+                    eq(new FileReference("sonar-test", "projekt/" + projektId + "/abrechnung/" + responseDTO.id() + ".pdf")),
+                    any(InputStream.class), anyLong());
+            verifyNoMoreInteractions(s3OutPort);
+        }
+
+        @Test
+        void givenCosysFails_thenReturnBadGatewayAndSaveNothing() throws Exception {
+            when(generateDocumentOutPort.generateCosysDocument(any())).thenReturn(Mono.error(new DocumentGenerationException("COSYS is down")));
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isEqualTo(HttpStatus.BAD_GATEWAY);
+
+            assertThat(abrechnungRepository.count()).isZero();
+            assertThat(berechnungRepository.count()).isZero();
+            verifyNoInteractions(s3OutPort);
+        }
+
+        @Test
+        void givenUploadFails_thenReturnBadGatewayAndSaveNothing() throws Exception {
+            doThrow(new S3Exception("S3 is down")).when(s3OutPort).saveFile(any(FileReference.class), any(InputStream.class), anyLong());
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isEqualTo(HttpStatus.BAD_GATEWAY);
+
+            assertThat(abrechnungRepository.count()).isZero();
+            assertThat(berechnungRepository.count()).isZero();
+        }
     }
 
     @Nested
@@ -1608,6 +1726,58 @@ class AbrechnungIntegrationTest {
                     .expectStatus().isForbidden();
 
             assertThat(abrechnungRepository.count()).isEqualTo(1);
+        }
+
+        @Test
+        void givenNewVersion_thenStoreAPdfOfItsOwnAndKeepTheOneOfTheVorgaenger() throws Exception {
+            final AbrechnungNutzungsobjektRequestDTO erstesNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO ersteVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(erstesNutzungsobjekt));
+
+            final AbrechnungResponseDTO ersteVersion = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(ersteVersionDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+            assertThat(ersteVersion).isNotNull();
+
+            final AbrechnungNutzungsobjektRequestDTO geaendertesNutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("15.00"), new BigDecimal("3.00"),
+                            new BigDecimal("45.00"))),
+                    List.of());
+            final AbrechnungRequestDTO neueVersionDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(geaendertesNutzungsobjekt));
+
+            final AbrechnungResponseDTO neueVersion = restTestClient.post()
+                    .uri(ABRECHNUNG_VERSION_PATH, projektId, ersteVersion.id())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(neueVersionDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+            assertThat(neueVersion).isNotNull();
+
+            final ArgumentCaptor<FileReference> pdfCaptor = ArgumentCaptor.forClass(FileReference.class);
+            verify(s3OutPort, times(2)).saveFile(pdfCaptor.capture(), any(InputStream.class), anyLong());
+            assertThat(pdfCaptor.getAllValues()).extracting(FileReference::path).containsExactly(
+                    "projekt/" + projektId + "/abrechnung/" + ersteVersion.id() + ".pdf",
+                    "projekt/" + projektId + "/abrechnung/" + neueVersion.id() + ".pdf");
+            verify(s3OutPort, never()).deleteFile(any(FileReference.class));
         }
     }
 

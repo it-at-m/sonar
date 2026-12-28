@@ -23,7 +23,7 @@ public class BerechnungService {
     private final BerechnungEntityMapper berechnungEntityMapper;
 
     @Transactional
-    public void calculateAndSave(final Projekt projekt, final Abrechnung abrechnung, final List<VorgaengerProjekt> vorgaengerProjekte) {
+    public Berechnungsergebnis calculateAndSave(final Projekt projekt, final Abrechnung abrechnung, final List<VorgaengerProjekt> vorgaengerProjekte) {
 
         final Berechnungslauf berechnungslauf = BerechnungslaufService.berechne(
                 projekt,
@@ -39,5 +39,6 @@ public class BerechnungService {
                 abrechnung.id(), abrechnung.projektId(), ergebnis.gebuehrFlaechen(), ergebnis.gebuehrUeberspannungen(),
                 ergebnis.gebuehrVerwaltung(), ergebnis.gebuehrGesamt());
         berechnungRepository.save(berechnungEntityMapper.toEntity(abrechnung.id(), ergebnis));
+        return ergebnis;
     }
 }
