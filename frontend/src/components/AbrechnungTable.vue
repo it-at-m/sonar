@@ -66,6 +66,17 @@
         :projekt-id="projektId"
       />
     </template>
+
+    <template #[`item.pdf`]="{ item }">
+      <v-btn
+        v-if="item.id"
+        aria-label="PDF der Abrechnung"
+        density="comfortable"
+        :href="`${BASE_API_PATH}/projekt/${projektId}/abrechnung/${item.id}/pdf`"
+        :icon="mdiFilePdfBox"
+        variant="text"
+      />
+    </template>
   </v-data-table-server>
 </template>
 
@@ -78,10 +89,12 @@ import {
   mdiChatPlus,
   mdiEye,
   mdiFileDocumentPlus,
+  mdiFilePdfBox,
 } from "@mdi/js";
 
 import AbrechnungVersionenMenu from "@/components/AbrechnungVersionenMenu.vue";
 import BerechnungDurchfuehrenButton from "@/components/berechnung/BerechnungDurchfuehrenButton.vue";
+import { BASE_API_PATH } from "@/constants";
 
 const HEADERS = [
   { title: "Geschäftspartner:in", key: "geschaeftspartnerId" },
@@ -93,6 +106,7 @@ const HEADERS = [
   { title: "Widerspruch", key: "widerspruch", sortable: false },
   { title: "Neue Version", key: "neueVersion", sortable: false },
   { title: "Berechnung", key: "berechnung", sortable: false },
+  { title: "PDF", key: "pdf", sortable: false },
 ];
 
 const ITEMS_PER_PAGE_OPTIONS = [10, 25, 50, 100];

@@ -898,6 +898,48 @@ paths:
                 $ref: "#/components/schemas/AbrechnungResponseDTO"
       security:
       - bearerAuth: []
+  /projekt/{projektId}/abrechnung/{abrechnungId}/pdf:
+    get:
+      tags:
+      - abrechnung-controller
+      summary: Retrieve the stored PDF of an Abrechnung.
+      description: |-
+        Retrieve the stored PDF of an Abrechnung.
+         Every version got a PDF of its own when it was saved. This returns that PDF as it was stored,
+         without generating it again.
+      operationId: getAbrechnungPdf
+      parameters:
+      - name: projektId
+        in: path
+        description: the UUID of the Projekt the Abrechnung belongs to
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: abrechnungId
+        in: path
+        description: the UUID of the version whose PDF is requested
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: the Projekt lies outside the Stadtbezirke of the user
+        "404":
+          description: "the Projekt has no Abrechnung with that UUID, or no PDF is\
+            \ stored for it"
+        "502":
+          description: "S3 failed, so the PDF could not be loaded"
+        "200":
+          description: the stored PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+      security:
+      - bearerAuth: []
   /projekt/{projektId}/abrechnung/nutzungsobjekt:
     get:
       tags:

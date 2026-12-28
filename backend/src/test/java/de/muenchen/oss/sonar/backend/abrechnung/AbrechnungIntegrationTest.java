@@ -89,6 +89,7 @@ class AbrechnungIntegrationTest {
     private static final String ABRECHNUNG_PATH = "/projekt/{projektId}/abrechnung";
     private static final String ABRECHNUNG_BY_ID_PATH = "/projekt/{projektId}/abrechnung/{abrechnungId}";
     private static final String ABRECHNUNG_VERSION_PATH = "/projekt/{projektId}/abrechnung/{abrechnungId}/version";
+    private static final String ABRECHNUNG_PDF_PATH = "/projekt/{projektId}/abrechnung/{abrechnungId}/pdf";
     private static final String NUTZUNGSOBJEKT_PATH = "/projekt/{projektId}/abrechnung/nutzungsobjekt";
     private static final String ABRECHNUNGSANSCHLUSS_PATH = "/projekt/{projektId}/abrechnung/anschluss";
 
@@ -1343,6 +1344,126 @@ class AbrechnungIntegrationTest {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Nord")
                     .exchange()
                     .expectStatus().isForbidden();
+        }
+    }
+
+    @Nested
+    class GetAbrechnungPdf {
+
+        @Test
+        void givenSavedAbrechnung_thenReturnThePdfStoredWithItWithoutGeneratingItAgain() throws Exception {
+            final AbrechnungNutzungsobjektRequestDTO nutzungsobjekt = new AbrechnungNutzungsobjektRequestDTO(null,
+                    Adressart.ADRESSE, "Marienplatz", "8", null, null, null, List.of(Nutzung.BAUZAUN), null,
+                    null, null, null, null, false,
+                    List.of(new AbrechnungPositionRequestDTO(VON, BIS, new BigDecimal("12.00"), new BigDecimal("3.00"),
+                            new BigDecimal("36.00"))),
+                    List.of());
+            final AbrechnungRequestDTO requestDTO = new AbrechnungRequestDTO("1000000001", false, null, null, VON, BIS,
+                    AbrechnungsArt.ENDABRECHNUNG, List.of(nutzungsobjekt));
+
+            final AbrechnungResponseDTO abrechnung = restTestClient.post()
+                    .uri(ABRECHNUNG_PATH, projektId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody(AbrechnungResponseDTO.class)
+                    .returnResult()
+                    .getResponseBody();
+            assertThat(abrechnung).isNotNull();
+
+            final FileReference pdfReference = new FileReference("sonar-test",
+                    "projekt/" + projektId + "/abrechnung/" + abrechnung.id() + ".pdf");
+            final ArgumentCaptor<InputStream> storedContent = ArgumentCaptor.forClass(InputStream.class);
+            verify(s3OutPort).saveFile(eq(pdfReference), storedContent.capture(), anyLong());
+            final byte[] storedPdf = storedContent.getValue().readAllBytes();
+            when(s3OutPort.fileExists(pdfReference)).thenReturn(true);
+            when(s3OutPort.getFileContent(pdfReference)).thenReturn(new ByteArrayInputStream(storedPdf));
+
+            restTestClient.get()
+                    .uri(ABRECHNUNG_PDF_PATH, projektId, abrechnung.id())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .accept(MediaType.APPLICATION_PDF)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectHeader().contentType(MediaType.APPLICATION_PDF)
+                    .expectBody(byte[].class)
+                    .value(pdf -> assertThat(pdf).isEqualTo(storedPdf));
+
+            verify(generateDocumentOutPort, times(1)).generateCosysDocument(any());
+        }
+
+        @Test
+        void givenNoStoredPdf_thenReturnNotFound() {
+            restTestClient.get()
+                    .uri(ABRECHNUNG_PDF_PATH, projektId, UUID.randomUUID())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .accept(MediaType.APPLICATION_PDF)
+                    .exchange()
+                    .expectStatus().isNotFound();
+        }
+
+        @Test
+        void givenPdfOfAnotherProjekt_thenReturnNotFound() throws Exception {
+            final UUID fremdeAbrechnungId = UUID.randomUUID();
+            final FileReference fremdesPdf = new FileReference("sonar-test",
+                    "projekt/" + projektId + "/abrechnung/" + fremdeAbrechnungId + ".pdf");
+            when(s3OutPort.fileExists(fremdesPdf)).thenReturn(true);
+            when(s3OutPort.getFileContent(fremdesPdf))
+                    .thenReturn(new ByteArrayInputStream("%PDF-1.4".getBytes(StandardCharsets.US_ASCII)));
+
+            final ProjektEntity anderesProjekt = new ProjektEntity();
+            anderesProjekt.setProjektnummer("2026-0002");
+            anderesProjekt.setStadtbezirk(Stadtbezirk.BEZIRK_01_ALTSTADT_LEHEL);
+            anderesProjekt.setAbrechnungBeginn(VON);
+            anderesProjekt.setAbrechnungEnde(BIS);
+
+            final ProjektAdresseEntity adresse = new ProjektAdresseEntity();
+            adresse.setAnzahlMahnungen(0);
+            adresse.setSondernutzungErlaubt(false);
+            adresse.getAdressdaten().setArt(Adressart.ADRESSE);
+            adresse.getAdressdaten().setAdresse("Sendlinger Straße");
+            adresse.getAdressdaten().setHausnummerVon("1");
+            anderesProjekt.addAdresse(adresse);
+
+            final UUID anderesProjektId = projektRepository.save(anderesProjekt).getId();
+
+            restTestClient.get()
+                    .uri(ABRECHNUNG_PDF_PATH, anderesProjektId, fremdeAbrechnungId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .accept(MediaType.APPLICATION_PDF)
+                    .exchange()
+                    .expectStatus().isNotFound();
+        }
+
+        @Test
+        void givenProjektInStadtbezirkOfAnotherRole_thenReturnForbidden() throws Exception {
+            final UUID abrechnungId = UUID.randomUUID();
+            final FileReference pdfReference = new FileReference("sonar-test",
+                    "projekt/" + projektId + "/abrechnung/" + abrechnungId + ".pdf");
+            when(s3OutPort.fileExists(pdfReference)).thenReturn(true);
+            when(s3OutPort.getFileContent(pdfReference))
+                    .thenReturn(new ByteArrayInputStream("%PDF-1.4".getBytes(StandardCharsets.US_ASCII)));
+
+            restTestClient.get()
+                    .uri(ABRECHNUNG_PDF_PATH, projektId, abrechnungId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Nord")
+                    .accept(MediaType.APPLICATION_PDF)
+                    .exchange()
+                    .expectStatus().isForbidden();
+        }
+
+        @Test
+        void givenStorageFails_thenReturnBadGateway() throws Exception {
+            when(s3OutPort.fileExists(any(FileReference.class))).thenThrow(new S3Exception("S3 is down"));
+
+            restTestClient.get()
+                    .uri(ABRECHNUNG_PDF_PATH, projektId, UUID.randomUUID())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer SB_Mitte")
+                    .accept(MediaType.APPLICATION_PDF)
+                    .exchange()
+                    .expectStatus().isEqualTo(HttpStatus.BAD_GATEWAY);
         }
     }
 

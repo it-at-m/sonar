@@ -414,4 +414,25 @@ describe("AbrechnungTable.vue", () => {
     );
     expect(berechnungButton(wrapper).props("projektId")).toBe(PROJEKT_ID);
   });
+
+  it("givenAbrechnungWithSeveralVersionen_thenLinkThePdfOfTheVersionInTheRow", () => {
+    const wrapper = mountTable([
+      {
+        id: "123e4567-e89b-12d3-a456-426614174001",
+        versionsnummer: 2,
+        geschaeftspartnerId: "1000000001",
+        zeitraumVon: "01.01.2026",
+        zeitraumBis: "31.03.2026",
+        abrechnungsArt: "Endabrechnung",
+        anzahlNutzungsobjekte: 1,
+        widerspruchVorhanden: false,
+      },
+    ]);
+
+    expect(
+      wrapper.find('[aria-label="PDF der Abrechnung"]').attributes("href")
+    ).toBe(
+      `/api/backend/projekt/${PROJEKT_ID}/abrechnung/123e4567-e89b-12d3-a456-426614174001/pdf`
+    );
+  });
 });

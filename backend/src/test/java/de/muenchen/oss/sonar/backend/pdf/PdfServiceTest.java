@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -19,8 +20,11 @@ import de.muenchen.oss.sonar.backend.abrechnung.AbrechnungsArt;
 import de.muenchen.oss.sonar.backend.abrechnung.domain.Abrechnung;
 import de.muenchen.oss.sonar.backend.berechnung.domain.Berechnungsergebnis;
 import de.muenchen.oss.sonar.backend.common.BadGatewayException;
+import de.muenchen.oss.sonar.backend.common.ForbiddenException;
+import de.muenchen.oss.sonar.backend.common.NotFoundException;
 import de.muenchen.oss.sonar.backend.configuration.CosysProperties;
 import de.muenchen.oss.sonar.backend.configuration.S3Properties;
+import de.muenchen.oss.sonar.backend.projekt.ProjektZugriffService;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -55,6 +59,9 @@ class PdfServiceTest {
     @Mock
     private S3OutPort s3OutPort;
 
+    @Mock
+    private ProjektZugriffService projektZugriffService;
+
     private PdfService unitUnderTest;
 
     @BeforeEach
@@ -66,7 +73,7 @@ class PdfServiceTest {
         final S3Properties s3Properties = new S3Properties();
         s3Properties.setBucket("sonar");
         unitUnderTest = new PdfService(generateDocumentOutPort, s3OutPort, JsonMapper.builder().build(),
-                cosysProperties, s3Properties);
+                cosysProperties, s3Properties, projektZugriffService);
     }
 
     @Nested
@@ -165,6 +172,68 @@ class PdfServiceTest {
             doThrow(s3Failure).when(s3OutPort).saveFile(any(FileReference.class), any(InputStream.class), anyLong());
 
             assertThatThrownBy(() -> unitUnderTest.createAndStoreBerechnungPdf(abrechnung, ergebnis))
+                    .isInstanceOf(BadGatewayException.class)
+                    .hasMessageContaining(ABRECHNUNG_ID.toString())
+                    .hasCause(s3Failure);
+        }
+    }
+
+    @Nested
+    class GetBerechnungPdf {
+
+        @Test
+        void givenStoredPdf_thenReturnItFromTheKeyOfTheVersion() throws Exception {
+            final FileReference pdfReference = new FileReference("sonar", "projekt/" + PROJEKT_ID + "/abrechnung/" + ABRECHNUNG_ID + ".pdf");
+            final byte[] pdf = "%PDF-1.4 Berechnung".getBytes(StandardCharsets.US_ASCII);
+            when(s3OutPort.fileExists(pdfReference)).thenReturn(true);
+            when(s3OutPort.getFileContent(pdfReference)).thenReturn(new ByteArrayInputStream(pdf));
+
+            final byte[] result = unitUnderTest.getBerechnungPdf(PROJEKT_ID, ABRECHNUNG_ID);
+
+            assertThat(result).isEqualTo(pdf);
+            verify(projektZugriffService).checkZugriffOnProjekt(PROJEKT_ID);
+            verifyNoInteractions(generateDocumentOutPort);
+        }
+
+        @Test
+        void givenProjektOutsideTheStadtbezirkeOfTheUser_thenThrowForbiddenWithoutLookingForThePdf() {
+            doThrow(new ForbiddenException("forbidden")).when(projektZugriffService).checkZugriffOnProjekt(PROJEKT_ID);
+
+            assertThatThrownBy(() -> unitUnderTest.getBerechnungPdf(PROJEKT_ID, ABRECHNUNG_ID))
+                    .isInstanceOf(ForbiddenException.class);
+            verifyNoInteractions(s3OutPort);
+        }
+
+        @Test
+        void givenNoStoredPdf_thenThrowNotFoundWithoutDownloading() throws Exception {
+            when(s3OutPort.fileExists(any(FileReference.class))).thenReturn(false);
+
+            assertThatThrownBy(() -> unitUnderTest.getBerechnungPdf(PROJEKT_ID, ABRECHNUNG_ID))
+                    .isInstanceOfSatisfying(NotFoundException.class,
+                            exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND))
+                    .hasMessageContaining(ABRECHNUNG_ID.toString());
+            verify(s3OutPort, never()).getFileContent(any(FileReference.class));
+        }
+
+        @Test
+        void givenExistenceCheckFails_thenThrowBadGateway() throws Exception {
+            final S3Exception s3Failure = new S3Exception("S3 is down");
+            when(s3OutPort.fileExists(any(FileReference.class))).thenThrow(s3Failure);
+
+            assertThatThrownBy(() -> unitUnderTest.getBerechnungPdf(PROJEKT_ID, ABRECHNUNG_ID))
+                    .isInstanceOfSatisfying(BadGatewayException.class,
+                            exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY))
+                    .hasMessageContaining(ABRECHNUNG_ID.toString())
+                    .hasCause(s3Failure);
+        }
+
+        @Test
+        void givenDownloadFails_thenThrowBadGateway() throws Exception {
+            final S3Exception s3Failure = new S3Exception("S3 is down");
+            when(s3OutPort.fileExists(any(FileReference.class))).thenReturn(true);
+            when(s3OutPort.getFileContent(any(FileReference.class))).thenThrow(s3Failure);
+
+            assertThatThrownBy(() -> unitUnderTest.getBerechnungPdf(PROJEKT_ID, ABRECHNUNG_ID))
                     .isInstanceOf(BadGatewayException.class)
                     .hasMessageContaining(ABRECHNUNG_ID.toString())
                     .hasCause(s3Failure);
